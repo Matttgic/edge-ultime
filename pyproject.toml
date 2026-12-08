@@ -1,0 +1,11 @@
+[project]
+name = "edge-ultime"
+version = "1.0.0"
+description = "Prompt ultime, audit des 7 dépôts et backtest multi-piliers sur 1 000 € de capital"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
