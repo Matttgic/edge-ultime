@@ -60,17 +60,18 @@ Maximiser la croissance géométrique du capital (ratio de Sharpe et espérance 
 
 ---
 
-## 3. ARCHITECTURE TECHNIQUE ZÉRO-COÛT & BASSE LATENCE
+## 3. ARCHITECTURE TECHNIQUE ZÉRO-COÛT & BASSE LATENCE (`docs/CONTABO_ET_PUSHOVER.md`)
 
-1. **Double boucle d'exécution résiliente (0 € d'API sharp payante au départ)** :
-   - **Daemon VPS US (Contabo)** : cycle rapide **60 s** (sources jouées + Sniper Pinnacle Phase 2 + Pushover fast-path avant écriture Git) et cycle complet **5 min** (toutes sources observées, Euria, Props, Dérivés, Règlement, Archivage). Processus lancés avec `start_new_session=True` et tués par `os.killpg(SIGKILL)` sur dépassement.
-   - **Failover automatique GitHub Actions** : le VPS pousse un heartbeat `serveur_direct.json` toutes les 5 min ; si le heartbeat dépasse `14 min`, le VPS se suspend et GitHub Actions (auto-relance 5–10 min) prend le relais sans jamais générer de doublons d'alertes.
-2. **Relais Supabase Edge Functions gratuits** :
+1. **Serveur Contabo US Central (2 vCPU / 4 Go, ~300 Mo utilisés) — 2 Services Systemd Isolés** :
+   - **`edge-ultime.service` (`Nice=5`, ~220 Mo RAM)** : cycle rapide **60 s** (sources jouées + Sniper Pinnacle Phase 2 + Anti-Steam SQLite WAL 24 h + WebSocket Polymarket CLOB `< 2 s` + Pushover **fast-path** `< 2 s` avant écriture Git) et cycle complet **5 min** (sources observées, Milieux Euria, Props US, EP+2/Dérivés, Règlement 5 sources gratuites + NHL API, archivage). Processus lancés avec `start_new_session=True` et tués par `os.killpg(SIGKILL)` sur dépassement.
+   - **`edge-ultime-turf.service` (`Nice=10`, ~80 Mo RAM)** : planificateur événementiel sur les heures exactes de départ PMU (`specialisation=INTERNET`), prenant les instantanés à **T-30 / T-10 / T-4 / T-2 / T-1** à la seconde près (impossible via cron GitHub Actions).
+   - **Consolidation & Failover anti-split-brain** : un seul collecteur mutualisé réduit les 429/403 (Kambi/DataDome). Le VPS pousse `serveur_direct.json` toutes les 5 min ; si le push échoue `14 min`, le VPS se suspend et **GitHub Actions reprend automatiquement à `15 min`** (zéro doublon d'alerte). Monitoring externe par **Healthchecks.io**.
+2. **Relais Supabase Edge Functions gratuits (combinés à l'IP US native pour Pinnacle/FanDuel/DraftKings)** :
    - `eu-west-3` (Paris) : `pinnacle-rechauffe`, `unibet-relais` (jeton LVS conservé jusqu'à 12 h), `france-relais` (Genybet/Betsson/Unibet).
    - `eu-west-1` (Irlande) : `betfair-relais` (contourne le geo-block FR/US/DE).
    - Sécurisés par `x-secret` en comparaison temps-constant et liste blanche stricte d'hôtes.
 3. **Stockage & Diffusion** :
-   - État historique léger en JSON/SQLite WAL (`quote_history` 24 h) + branche `donnees` + Releases mensuelles `.jsonl.gz`.
+   - Historique glissant 24 h en **SQLite WAL (`quote_history`)** + branche `donnees` + Releases mensuelles `.jsonl.gz`.
    - Frontend React/PWA sur **Cloudflare Workers + D1 + KV** (`/index.html` servi depuis D1 avec `Cache-Control: no-cache`, assets hashés depuis KV `immutable`), alimenté par snapshots compressés sous budget d'octets (`POST /api/ingest`).
 
 ---
@@ -159,11 +160,17 @@ Tu DOIS vérifier par tests automatisés que AUCUNE de ces erreurs n'est présen
 
 ---
 
-## 8. ANTI-LIMITATION ANJ, EXÉCUTION & UI
+## 8. ANTI-LIMITATION ANJ, EXÉCUTION, CONTABO & PUSHOVER
 
 - **Durée de vie des comptes ANJ** : arrondir systématiquement les mises à l'euro supérieur (`1 €`, jamais `7,43 €`), respecter la bankroll asymétrique (`+20 %` palier haut / `−10 %` baisse immédiate), privilégier les marchés liquides Pinnacle (`limite >= 300 €`), diversifier le flux sur les 5 comptes actifs + PMU Turf (0 limitation) + Grilles (0 limitation).
-- **Couverture horaire** : ~70 % des vraies values ≤ 60 s arrivent entre **01 h et 10 h Paris** (`00h–09h UTC`). Prévoir un résumé matinal + mode silencieux configurable + liens directs profonds vers chaque événement bookmaker.
-- **UI Mobile-First (Cloudflare + PWA)** : 5 onglets clairs : `Radar Live` (filtre par pilier, mise € calculée sur bankroll, bouton log 1-clic), `Bilan & CLV` (courbe réelle vs attendue par CLV jouable, découpage par pilier/book/fraîcheur), `Turf T-2/T-1` (couplés/SP UK avec rapport probable et mise plate 2–5 €), `Milieux & Promos` (Euria Phase A, Freebets SNR, Défis, Boosts couverts), `Santé & Règles` (état des 11+ flux, dérives, taux de règlement auto).
+- **Couverture horaire** : ~70 % des vraies values ≤ 60 s arrivent entre **01 h et 10 h Paris** (`00h–09h UTC`). En dehors du créneau actif, ne pas réveiller : passer en alerte silencieuse (`priority=0`) et envoyer un récapitulatif matinal unique à **07 h 45** (`priority=-1`).
+- **Matrice Pushover à 4 niveaux (`ttl=86400`, format `html=1`)** :
+  1. **Niveau 1 (`priority=1`, son `cashregister`, bypass heures calmes)** : Value Sport Pinnacle `< 60 s` + écart vérifié + cote **vérifiée live** avant envoi (ex. `verif_unibet.py` via relais résidentiel France : abandon silencieux si cote baissée / marché suspendu) ;
+  2. **Niveau 2 (`priority=0`, normal hors `23h30–07h30`)** : Euria Phase A exact-Pinnacle EV ≥ `+8 %`, Props US ≤ `60 s`, Milieux et Freebets/Promos EV > `+3 %` ;
+  3. **Niveau 3 (`priority=0`, express `ttl=90s`, uniquement après Porte 1 sur `P2`)** : Signaux Turf T-2 / T-1 min (`couplé >= 1.30`, `SP Placé >= 1.05`, mise plate `2–5 €`, plafond `22 paris/j`) avec lien direct PMU ;
+  4. **Niveau 4 (`priority=-1`, silencieux sans son)** : Résumé matinal `07 h 45` Paris, statut live (`Cote baissée` / `Plus jouable` édité sur le message d'origine), alerte dérive de modèles, et santé des 2 services systemd Contabo (`Healthchecks.io` + détection automatique de limitation ANJ `>= 3` paris plafonnés et `>= 30 %`).
+- **Liens profonds & Journal 1-tap** : chaque Pushover inclut le lien événement direct (`unibet://` / `pmu.fr` / `betclic.fr` / `winamax.fr`) et 4 actions 1-tap (`Joué` · `Refusé` · `Plafonné` · `Disparu`) écrites immédiatement dans Supabase pour tracer le taux de prise réel, la limitation ANJ et la **CLV jouable** à `t + 3 min`.
+- **UI Mobile-First (Cloudflare Pages + PWA)** : 5 onglets clairs : `Radar Live` (filtre par pilier, mise € calculée sur bankroll, bouton log 1-clic), `Bilan & CLV` (courbe réelle vs attendue par CLV jouable, découpage par pilier/book/fraîcheur), `Turf T-2/T-1` (couplés/SP UK avec rapport probable et mise plate 2–5 €), `Milieux & Promos` (Euria Phase A, Freebets SNR, Défis, Boosts couverts), `Santé & Règles` (état des services Contabo `edge-ultime.service` / `edge-ultime-turf.service`, bascule bail 14 min, dérives, taux de règlement auto).
 
 ---
 

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('edge-ultime-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <title>Edge Ultime — Synthèse 7 Dépôts, Backtest 1 000 €, Contabo &amp; Pushover</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2315459b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%23ffffff'%3EEU%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Audit forensique des 7 dépôts Matttgic, simulation Monte-Carlo 10 000 tirages sur 1 000 € de capital, architecture Contabo US + Pushover 4 niveaux et catalogue des 22 pièges corrigés." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+  <!-- Bandeau technique d'édition -->
+  <div class="top-strip">
+    <div class="top-strip-inner">
+      <div class="edition-meta">
+        <span>MONOGRAPHIE N° 01</span>
+        <span class="meta-sep">/</span>
+        <span>7 DÉPÔTS MATTTGIC AUDITÉS</span>
+        <span class="meta-sep">/</span>
+        <span id="meta-seed">MONTE-CARLO N=10 000 · SEED 20261208</span>
+        <span class="meta-sep">/</span>
+        <span id="meta-date">DONNÉES AU 08/12/2026</span>
+      </div>
+      <div class="top-actions">
+        <a class="gh-link" href="https://github.com/Matttgic/edge-ultime" target="_blank" rel="noopener">GitHub : Matttgic/edge-ultime</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Basculer le thème d'affichage">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2"></circle>
+            <path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"></path>
+          </svg>
+          <span id="theme-label">Thème</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- En-tête éditorial Broadsheet -->
+  <header class="masthead">
+    <div class="masthead-grid">
+      <div>
+        <p class="kicker">Système Unifié Multi-Piliers · Value ANJ, Turf PMU, Props, Euria &amp; Infra Live</p>
+        <h1>L'Ultime Projet d'Avantage Statistique sur 1 000 € de Capital</h1>
+        <p class="lead">
+          Synthèse mathématique, technique et opérationnelle des 7 dépôts <code>Matttgic</code> :
+          le prouvé hors échantillon, le bruit éliminé, 22 biais et bugs corrigés,
+          et l'exécution temps réel sur votre serveur Contabo US + Pushover.
+        </p>
+        <div class="callout-info-hint">
+          <button type="button" class="info-btn" data-info="kpi_capital" aria-label="Exemple d'infobulle">i</button>
+          <span>Cliquez sur n'importe quel bouton <strong>i</strong> à côté d'un chiffre, titre ou paramètre pour lire l'explication complète, la formule et la preuve empirique.</span>
+        </div>
+      </div>
+
+      <!-- Grille 6 KPI -->
+      <div class="kpi-ledger" role="region" aria-label="Indicateurs clés de la simulation 1 000 €">
+        <div class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Capital initial</span>
+            <button type="button" class="info-btn" data-info="kpi_capital" aria-label="Explication : Capital initial">i</button>
+          </div>
+          <div class="kpi-value">1 000 €</div>
+          <div class="kpi-sub">5 comptes ANJ + réserve FDJ PDV</div>
+        </div>
+
+        <div class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Profil B · Optimal 365 j</span>
+            <button type="button" class="info-btn" data-info="kpi_profil_b" aria-label="Explication : Profil B Optimal">i</button>
+          </div>
+          <div class="kpi-value pos" id="hero-b-gain">+2 678,6 €</div>
+          <div class="kpi-sub" id="hero-b-sub">30 j : +158,9 € · P(&gt;0) 98,8 %</div>
+        </div>
+
+        <div class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Profil A · Prudent Jour 1</span>
+            <button type="button" class="info-btn" data-info="kpi_profil_a" aria-label="Explication : Profil A Prudent">i</button>
+          </div>
+          <div class="kpi-value pos" id="hero-a-gain">+661,5 € / an</div>
+          <div class="kpi-sub">Sans Turf réel (Porte 1, 30 j : +45,8 €)</div>
+        </div>
+
+        <div class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Sharpe Multi-Piliers</span>
+            <button type="button" class="info-btn" data-info="kpi_sharpe" aria-label="Explication : Ratio de Sharpe">i</button>
+          </div>
+          <div class="kpi-value cobalt" id="hero-sharpe">2,473</div>
+          <div class="kpi-sub">vs 0,895 (Value seul) · 1,584 (Turf seul)</div>
+        </div>
+
+        <div class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Drawdown P95 (30 j)</span>
+            <button type="button" class="info-btn" data-info="kpi_p95_dd" aria-label="Explication : Drawdown P95">i</button>
+          </div>
+          <div class="kpi-value" id="hero-dd-p95">328,6 €</div>
+          <div class="kpi-sub">Médian : 157,9&nbsp;€ · P(DD &gt; 50&nbsp;%) = 0,12&nbsp;%</div>
+        </div>
+
+        <div class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Surcoût Infra Mensuel</span>
+            <button type="button" class="info-btn" data-info="kpi_infra" aria-label="Explication : Surcoût infrastructure">i</button>
+          </div>
+          <div class="kpi-value cobalt">0 € / mois</div>
+          <div class="kpi-sub">Contabo US + 3 relais Supabase + Pushover (~5 € once)</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Corps : Rail de Navigation Sticky + 7 Chapitres -->
+  <div class="shell">
+    <aside class="chapter-rail" aria-label="Index des chapitres">
+      <p class="rail-title">Sommaire</p>
+      <nav class="rail-nav">
+        <a class="rail-link active" href="#chap-01"><span class="num">01</span><span>Simulateur 1 000 €</span></a>
+        <a class="rail-link" href="#chap-02"><span class="num">02</span><span>6 Piliers &amp; Corrélations</span></a>
+        <a class="rail-link" href="#chap-03"><span class="num">03</span><span>Audit 7 Dépôts</span></a>
+        <a class="rail-link" href="#chap-04"><span class="num">04</span><span>Contabo US &amp; Pushover</span></a>
+        <a class="rail-link" href="#chap-05"><span class="num">05</span><span>22 Pièges &amp; Bugs</span></a>
+        <a class="rail-link" href="#chap-06"><span class="num">06</span><span>Plan Jour 1 &amp; 3 Portes</span></a>
+        <a class="rail-link" href="#chap-07"><span class="num">07</span><span>Studio Prompt Ultime</span></a>
+      </nav>
+      <div class="rail-foot">
+        <strong>Sources auditées :</strong><br />
+        8 064 paris Value · 509k Turf 2026 + 31k Holdout 24–25 · 19 730 Euria · 979 Boosts · 562 Lab · 719 Offline Turf.
+      </div>
+    </aside>
+
+    <main id="main-content" class="content-col">
+      <!-- ==================== CHAPITRE 01 : SIMULATEUR ==================== -->
+      <section id="chap-01" class="chapter" aria-labelledby="h-chap-01">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">Chapitre 01 · Simulation Empirique Bootstrap</span>
+            <h2 id="h-chap-01" class="with-info">
+              <span>Simulateur de Portefeuille 1 000 € &amp; Trajectoires Monte-Carlo</span>
+              <button type="button" class="info-btn" data-info="sim_controles" aria-label="Explication : Simulateur Monte-Carlo">i</button>
+            </h2>
+            <p class="chapter-sub">
+              10 000 trajectoires générées à partir des rendements journaliers réels des 6 piliers,
+              avec plafond de 5 % par match, capitalisation conditionnelle et décote prudente de 50 % sur l'edge Turf.
+            </p>
+          </div>
+        </div>
+
+        <!-- Barre de contrôles -->
+        <div class="controls-bar">
+          <div class="control-group">
+            <span class="control-label">Horizon</span>
+            <div class="segmented" role="group" aria-label="Choix de l'horizon">
+              <button type="button" class="seg-btn" data-horizon="30j">30 jours</button>
+              <button type="button" class="seg-btn" data-horizon="180j">180 jours</button>
+              <button type="button" class="seg-btn active" data-horizon="365j">365 jours</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="sim-profile-select" class="control-label">Profil actif</label>
+            <select id="sim-profile-select" class="select-input">
+              <option value="Profil_B_Optimal_Max_Sharpe" selected>Profil B — Optimal Max-Sharpe (6 Piliers)</option>
+              <option value="Profil_A_Prudent_Jour1">Profil A — Prudent Jour 1 (sans Turf réel)</option>
+              <option value="Profil_B_Stress_Turf_30pct">Profil B — Stress Turf (−70 % dilution)</option>
+              <option value="Profil_C_Croissance_Composee">Profil C — Croissance Kelly ¼ (Post-1 500 €)</option>
+              <option value="Benchmark_P1_Seul">Benchmark — P1 Value Sports Seul</option>
+              <option value="Benchmark_P2_Turf_Seul">Benchmark — P2 Turf PMU Seul</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="capital-slider" class="control-label">Capital projeté</label>
+            <div class="range-wrap">
+              <input type="range" id="capital-slider" min="500" max="10000" step="250" value="1000" />
+              <span class="cap-readout" id="capital-readout">1 000 €</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphe Fan Chart + Barres Piliers -->
+        <div class="sim-grid">
+          <article class="surface">
+            <div class="panel-head">
+              <h3 class="panel-title with-info">
+                <span>Éventail Monte-Carlo Profil B (365&nbsp;j · 1&nbsp;000&nbsp;€)</span>
+                <button type="button" class="info-btn" data-info="sim_fan_chart" aria-label="Explication : Lecture du graphe en éventail">i</button>
+              </h3>
+              <span class="tag tag-ok" id="fan-summary-badge">Médiane +2 483,7 €</span>
+            </div>
+            <div class="chart-frame">
+              <svg id="fan-svg" class="fan-svg" viewBox="0 0 640 275" role="img" aria-label="Graphique de dispersion Monte-Carlo de P5 à P95 sur 365 jours"></svg>
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch" style="background: var(--cobalt-band-1);"></span>Bande P5 – P95 (90 %)</span>
+                <span class="legend-item"><span class="swatch" style="background: var(--cobalt-band-2);"></span>Bande P25 – P75 (50 %)</span>
+                <span class="legend-item"><span class="swatch" style="background: var(--cobalt);"></span>Médiane P50</span>
+                <span class="legend-item"><span class="swatch" style="background: var(--crimson);"></span>Seuil 0 €</span>
+              </div>
+              <div class="chart-tooltip" id="fan-tooltip">
+                <span>Jour <strong id="tt-day">365</strong></span>
+                <span>P5 : <strong id="tt-p5">+534,0 €</strong></span>
+                <span>P25 : <strong id="tt-p25">+1 562,7 €</strong></span>
+                <span>Médiane : <strong id="tt-med">+2 483,7 €</strong></span>
+                <span>P75 : <strong id="tt-p75">+3 600,7 €</strong></span>
+                <span>P95 : <strong id="tt-p95">+5 536,3 €</strong></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="surface">
+            <div class="panel-head">
+              <h3 class="panel-title with-info">
+                <span id="pbar-panel-title">Contribution par Pilier (Profil B · 365 j)</span>
+                <button type="button" class="info-btn" data-info="sim_piliers_bar" aria-label="Explication : Ventilation par pilier">i</button>
+              </h3>
+              <span class="tag tag-info" id="pbar-total-badge">+2 678,6 €</span>
+            </div>
+            <div id="pillar-bars" class="pillar-bars"></div>
+
+            <!-- Projection capital variable + seuil PinnFeed -->
+            <div class="scaling-strip">
+              <div class="scale-mini">
+                <div class="scale-mini-k">Espérance / mois (<span id="scale-cap-label">1 000 €</span>)</div>
+                <div class="scale-mini-v pos" id="scale-monthly">+158,9 € / mois</div>
+              </div>
+              <div class="scale-mini">
+                <div class="scale-mini-k">Sports + Milieux + EP</div>
+                <div class="scale-mini-v" id="scale-sports">+67,5 €</div>
+              </div>
+              <div class="scale-mini">
+                <div class="scale-mini-k">Turf plafonné + Promos</div>
+                <div class="scale-mini-v" id="scale-turf-promos">+91,4 €</div>
+              </div>
+            </div>
+            <div id="pinnfeed-status" class="pinnfeed-note free">
+              <span><strong>Flux gratuit Sniper 2 phases optimal</strong> — PinnFeed payant (49 USD/mois) non rentable sous ~2 000 €.</span>
+              <button type="button" class="info-btn" data-info="sim_pinnfeed" aria-label="Explication : Seuil PinnFeed">i</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Tableau complet Booktabs Responsive -->
+        <div tabindex="0" role="region" aria-labelledby="tbl-sim-caption" class="table-wrapper">
+          <table class="ledger-table">
+            <caption id="tbl-sim-caption">
+              Comparaison complète des 6 profils simulés (Capital 1 000 €, <span id="tbl-horizon-label">Horizon 365 jours</span>)
+            </caption>
+            <thead>
+              <tr>
+                <th><span class="th-wrap"><span>Profil</span><button type="button" class="info-btn" data-info="col_profil" aria-label="Explication colonne Profil">i</button></span></th>
+                <th class="num"><span class="th-wrap"><span>Gain Moy.</span><button type="button" class="info-btn" data-info="col_gain_moy" aria-label="Explication Gain Moyen">i</button></span></th>
+                <th class="num"><span class="th-wrap"><span>Médiane</span><button type="button" class="info-btn" data-info="col_gain_med" aria-label="Explication Médiane">i</button></span></th>
+                <th class="num"><span class="th-wrap"><span>IC 90 % [P5 ; P95]</span><button type="button" class="info-btn" data-info="col_ic_90" aria-label="Explication IC 90%">i</button></span></th>
+                <th class="num"><span class="th-wrap"><span>P(&gt; 0)</span><button type="button" class="info-btn" data-info="col_proba_pos" aria-label="Explication Probabilité positive">i</button></span></th>
+                <th class="num"><span class="th-wrap"><span>DD Méd / P95</span><button type="button" class="info-btn" data-info="col_dd_p95" aria-label="Explication Drawdown">i</button></span></th>
+                <th class="num"><span class="th-wrap"><span>Sharpe</span><button type="button" class="info-btn" data-info="col_sharpe" aria-label="Explication Ratio de Sharpe">i</button></span></th>
+              </tr>
+            </thead>
+            <tbody id="sim-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPITRE 02 : 6 PILIERS & CORRÉLATIONS ==================== -->
+      <section id="chap-02" class="chapter" aria-labelledby="h-chap-02">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">Chapitre 02 · Architecture de Rendement</span>
+            <h2 id="h-chap-02" class="with-info">
+              <span>Les 6 Piliers Prouvés &amp; Matrice de Diversification</span>
+              <button type="button" class="info-btn" data-info="matrice_corr" aria-label="Explication : Architecture 6 piliers et corrélations">i</button>
+            </h2>
+            <p class="chapter-sub">
+              Inspectez chaque moteur individuellement (règles exactes, échantillons hors-optimisation, performance par bookmaker) et vérifiez pourquoi leur combinaison réduit la variance.
+            </p>
+          </div>
+        </div>
+
+        <div class="pillar-tabs" role="tablist" aria-label="Sélection des 6 piliers">
+          <button type="button" role="tab" class="ptab-btn active" data-pillar="P1" aria-selected="true">
+            <span class="ptab-code">P1 · Cœur</span>
+            <span class="ptab-name">Value Sports ≤60s</span>
+          </button>
+          <button type="button" role="tab" class="ptab-btn" data-pillar="P2" aria-selected="false">
+            <span class="ptab-code">P2 · 0 Limite</span>
+            <span class="ptab-name">Turf PMU T-2/T-1</span>
+          </button>
+          <button type="button" role="tab" class="ptab-btn" data-pillar="P3" aria-selected="false">
+            <span class="ptab-code">P3 · Haute EV</span>
+            <span class="ptab-name">Props NBA / NHL</span>
+          </button>
+          <button type="button" role="tab" class="ptab-btn" data-pillar="P4" aria-selected="false">
+            <span class="ptab-code">P4 · Phase A</span>
+            <span class="ptab-name">Milieux Euria</span>
+          </button>
+          <button type="button" role="tab" class="ptab-btn" data-pillar="P5" aria-selected="false">
+            <span class="ptab-code">P5 · Structurel</span>
+            <span class="ptab-name">EP+2 &amp; Dérivés</span>
+          </button>
+          <button type="button" role="tab" class="ptab-btn" data-pillar="P6" aria-selected="false">
+            <span class="ptab-code">P6 · Cashflow</span>
+            <span class="ptab-name">Promos &amp; Couverts</span>
+          </button>
+        </div>
+
+        <div class="pillar-detail-grid">
+          <article class="surface" id="pillar-detail-card"></article>
+
+          <article class="surface">
+            <div class="panel-head">
+              <h3 class="panel-title with-info">
+                <span>Corrélations Empiriques Quotidiennes</span>
+                <button type="button" class="info-btn" data-info="matrice_corr" aria-label="Explication : Matrice de corrélation empirique">i</button>
+              </h3>
+              <span class="tag tag-ok">Décorrélation confirmée</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--ink-secondary); margin: 0 0 0.65rem;">
+              Corrélation de Pearson sur jours communs réels : les valeurs négatives (<span class="val-pos">vert</span>) amortissent mécaniquement les drawdowns journaliers.
+            </p>
+            <div id="corr-matrix" class="corr-grid" role="region" aria-label="Matrice de corrélation entre P1, P2, P3 et P4"></div>
+            <div class="scale-mini" style="margin-top: 0.85rem;">
+              <div class="scale-mini-k with-info">
+                <span>Détail Clé P1 (OOS vs Brut) &amp; P2 (Harville)</span>
+                <button type="button" class="info-btn" data-info="p1_oos" aria-label="Explication : OOS post-20/11">i</button>
+                <button type="button" class="info-btn" data-info="p1_clv_jouable" aria-label="Explication : CLV Jouable +3 min">i</button>
+                <button type="button" class="info-btn" data-info="p2_harville" aria-label="Explication : Harville escompté">i</button>
+              </div>
+              <div style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 0.35rem;">
+                Post-20/11 P1 : <strong class="mono val-pos">+22,0 % ROI</strong> (<span class="mono">CLV +3,53 % ± 3,06 %</span>).
+                Turf P2 : verrou 4 sem. paper T-2/T-1 avant réel (<button type="button" class="info-btn" data-info="p2_gate" aria-label="Explication : Porte 1 Turf">i</button>).
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPITRE 03 : AUDIT 7 DÉPÔTS ==================== -->
+      <section id="chap-03" class="chapter" aria-labelledby="h-chap-03">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">Chapitre 03 · Extraction du Code &amp; Preuves</span>
+            <h2 id="h-chap-03">Audit Forensique des 7 Dépôts <code>Matttgic/</code></h2>
+            <p class="chapter-sub">
+              Ce qu'on garde exactement tel quel, ce qu'on corrige immédiatement, et ce qu'on abandonne définitivement pour ne garder que du signal vérifié.
+            </p>
+          </div>
+          <div class="segmented" role="group" aria-label="Filtrer les dépôts">
+            <button type="button" class="seg-btn active" data-repo-filter="all">Tous (7)</button>
+            <button type="button" class="seg-btn" data-repo-filter="core">Cœur Prod (3)</button>
+            <button type="button" class="seg-btn" data-repo-filter="rd">R&amp;D &amp; Milieux (2)</button>
+            <button type="button" class="seg-btn" data-repo-filter="guard">Garde-Fous (2)</button>
+          </div>
+        </div>
+
+        <div id="repo-cards" class="repo-cards"></div>
+      </section>
+
+      <!-- ==================== CHAPITRE 04 : CONTABO US & PUSHOVER ==================== -->
+      <section id="chap-04" class="chapter" aria-labelledby="h-chap-04">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">Chapitre 04 · Infrastructure Live &amp; Alerting Mobile</span>
+            <h2 id="h-chap-04" class="with-info">
+              <span>Serveur Contabo US (2 vCPU / 4 Go) &amp; Routage Pushover 4 Niveaux</span>
+              <button type="button" class="info-btn" data-info="contabo_verdict" aria-label="Explication : Verdict Contabo US">i</button>
+            </h2>
+            <p class="chapter-sub">
+              Verdict technique : sans votre VPS Contabo déjà actif, deux tiers de l'espérance de gain des Piliers 1, 2 et 3 s'évaporent sur GitHub Actions seul.
+            </p>
+          </div>
+        </div>
+
+        <!-- Comparatif GH Actions vs Contabo + Simulateur Téléphone Pushover -->
+        <div class="infra-split">
+          <article class="surface">
+            <div class="panel-head">
+              <h3 class="panel-title with-info">
+                <span>Architecture Double Service sur Contabo US</span>
+                <button type="button" class="info-btn" data-info="contabo_relais" aria-label="Explication : Géolocalisation et 3 relais Supabase">i</button>
+              </h3>
+              <span class="tag tag-ok">~300 Mo / 4 Go RAM · 0 € surcoût</span>
+            </div>
+
+            <div class="service-cards">
+              <div class="service-box">
+                <h4>
+                  <span><code>edge-ultime.service</code> (Nice=5)</span>
+                  <button type="button" class="info-btn" data-info="contabo_service_main" aria-label="Explication : edge-ultime.service">i</button>
+                </h4>
+                <ul>
+                  <li>Boucle rapide <strong>60 s</strong> (médiane 62 s) : Value ANJ + Sniper Pinnacle Phase 2 + Anti-Steam SQLite WAL.</li>
+                  <li>WebSocket Polymarket (&lt; 2 s) + fast-path Pushover <strong>avant</strong> le push Git.</li>
+                  <li>Cycle complet <strong>5 min</strong> : Euria Phase A, EP+2/Dérivés, Props US, Règlement 5 sources + NHL API.</li>
+                </ul>
+              </div>
+
+              <div class="service-box">
+                <h4>
+                  <span><code>edge-ultime-turf.service</code> (Nice=10)</span>
+                  <button type="button" class="info-btn" data-info="contabo_service_turf" aria-label="Explication : edge-ultime-turf.service">i</button>
+                </h4>
+                <ul>
+                  <li>Planificateur événementiel PMU <code>specialisation=INTERNET</code> (~80 Mo RAM).</li>
+                  <li>Snapshots automatiques <strong>T-30 / T-10 / T-4 / T-2 / T-1</strong> exacts.</li>
+                  <li>4 semaines paper (0 € réel) avant déblocage alertes express <code>ttl=90s</code>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="scaling-strip" style="margin-top: 0.9rem;">
+              <div class="scale-mini">
+                <div class="scale-mini-k with-info"><span>Failover GitHub</span><button type="button" class="info-btn" data-info="contabo_bail" aria-label="Explication : Bail 14 min">i</button></div>
+                <div class="scale-mini-v">Bail 14 min</div>
+              </div>
+              <div class="scale-mini">
+                <div class="scale-mini-k with-info"><span>Relais EU Gratuits</span><button type="button" class="info-btn" data-info="contabo_relais" aria-label="Explication : Relais Supabase">i</button></div>
+                <div class="scale-mini-v">3 Edge Functions</div>
+              </div>
+              <div class="scale-mini">
+                <div class="scale-mini-k with-info"><span>Pic Nocturne Paris</span><button type="button" class="info-btn" data-info="contabo_nuit" aria-label="Explication : Flux nocturne 01h-10h">i</button></div>
+                <div class="scale-mini-v">~70 % (01h–10h)</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Aperçu interactif Pushover -->
+          <aside class="pushover-sim">
+            <div class="panel-head">
+              <h3 class="panel-title with-info">
+                <span>Aperçu Mobile Pushover</span>
+                <button type="button" class="info-btn" data-info="pushover_matrice" aria-label="Explication : Routage Pushover 4 niveaux">i</button>
+                <button type="button" class="info-btn" data-info="pushover_verif_live" aria-label="Explication : Vérif live Unibet pré-envoi">i</button>
+              </h3>
+              <span class="tag tag-info">10 000 msg / mois</span>
+            </div>
+
+            <div class="control-group">
+              <label for="push-scenario-select" class="control-label">Scénario</label>
+              <select id="push-scenario-select" class="select-input" style="flex: 1;">
+                <option value="niv1_value">Niveau 1 (priority=1) — Value Pinnacle &lt;60 s vérifiée live</option>
+                <option value="niv1_freeroll">Niveau 1 (priority=1) — Milieu Euria Freeroll (hors ≥ 0)</option>
+                <option value="niv0_props">Niveau 0 (priority=0) — Props NBA Consensus Exact</option>
+                <option value="niv0_turf">Niveau 0 Express (ttl=90s) — PMU Turf Couplé T-1</option>
+                <option value="niv_recap">Niveau −1 (silencieux) — Récap Matinal 07h45</option>
+                <option value="niv_limite">Niveau −1 (silencieux) — Alerte Limitation ANJ</option>
+              </select>
+            </div>
+
+            <div class="phone-bezel">
+              <div class="phone-statusbar">
+                <span id="push-meta-prio">priority = 1 · cashregister</span>
+                <span id="push-meta-ttl">TTL : coup d'envoi · vérif live OK</span>
+              </div>
+              <div id="push-notif-box" class="push-notif prio-1">
+                <div class="push-title">
+                  <span id="push-title-text">PMU Sport +9,4 % · Tennis ATP (Age 18 s)</span>
+                  <button type="button" class="info-btn" data-info="pushover_journal" aria-label="Explication : Actions 1-tap et liens profonds">i</button>
+                </div>
+                <div id="push-body-text" class="push-body"></div>
+                <div class="push-actions">
+                  <button type="button" class="push-action-pill" data-tap="Joué">Joué</button>
+                  <button type="button" class="push-action-pill" data-tap="Refusé">Refusé</button>
+                  <button type="button" class="push-action-pill" data-tap="Plafonné">Plafonné</button>
+                  <button type="button" class="push-action-pill" data-tap="Disparu">Disparu</button>
+                  <button type="button" class="info-btn" data-info="pushover_limitation" aria-label="Explication : Détection automatique limitation ANJ">i</button>
+                </div>
+                <div id="push-tap-feedback" class="push-journal-feedback" aria-live="polite"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Tableau Matrice Pushover 4 niveaux -->
+        <div tabindex="0" role="region" aria-labelledby="tbl-pushover-caption" class="table-wrapper">
+          <table class="ledger-table">
+            <caption id="tbl-pushover-caption">
+              Matrice complète de routage Pushover (<code>ttl = 86 400 s</code> max, <code>html = 1</code>, déduplication 3 jours)
+            </caption>
+            <thead>
+              <tr>
+                <th>Niveau &amp; Priorité</th>
+                <th>Son</th>
+                <th>Déclencheurs exacts</th>
+                <th>Heures Calmes (23h30–07h30)</th>
+                <th>Règle pré-envoi &amp; expiration</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Niveau"><span class="tag tag-bad">Niv. 1 · priority = 1</span></td>
+                <td data-label="Son" class="mono">cashregister</td>
+                <td data-label="Déclencheurs">Freerolls Euria (<code>hors&nbsp;≥&nbsp;0</code>), Boosts arithmétiquement couverts, Values Sports <code>≥&nbsp;10&nbsp;%</code> ou <code>≥&nbsp;2</code> sources (<code>≤&nbsp;60&nbsp;s</code>)</td>
+                <td data-label="Heures Calmes"><strong>Ignorées</strong> (réveil justifié uniquement pour EV certifiée / freeroll)</td>
+                <td data-label="Règle">Fast-path &lt;&nbsp;2&nbsp;s, revérif live <code>verif_unibet.py</code> + Sniper Pinnacle juste avant sonnerie</td>
+              </tr>
+              <tr>
+                <td data-label="Niveau"><span class="tag tag-info">Niv. 2 · priority = 0</span></td>
+                <td data-label="Son" class="mono">pushover</td>
+                <td data-label="Déclencheurs">Value Sports <code>4–9,9&nbsp;%</code> (<code>≤&nbsp;60&nbsp;s</code>), Props US Consensus exact, Euria Phase A (<code>EV&nbsp;≥&nbsp;1&nbsp;%</code>), Football EP+2</td>
+                <td data-label="Heures Calmes"><strong>Respectées</strong> (livrées en silence au réveil)</td>
+                <td data-label="Règle"><code>ttl = coup d'envoi</code> (max 24&nbsp;h) · plafond 5&nbsp;% / ticket &amp; 5&nbsp;% / match contrôlé</td>
+              </tr>
+              <tr>
+                <td data-label="Niveau"><span class="tag tag-ok">Niv. 3 · priority = 0</span></td>
+                <td data-label="Son" class="mono">bike</td>
+                <td data-label="Déclencheurs">Turf PMU Couplés CG/CP &amp; SP UK à <strong>T-2 / T-1</strong> <em>(désactivé pendant Porte 1 paper)</em></td>
+                <td data-label="Heures Calmes">Respectées</td>
+                <td data-label="Règle"><strong><code>ttl = 90&nbsp;s</code></strong> : l'alerte expire avant le départ (0 notification périmée)</td>
+              </tr>
+              <tr>
+                <td data-label="Niveau"><span class="tag tag-warn">Niv. 4 · priority = −1</span></td>
+                <td data-label="Son" class="mono">none</td>
+                <td data-label="Déclencheurs">Statut live (<em>Cote baissée / Plus jouable</em>), <strong>Récap Matinal 07h45</strong>, Dérives HTTP 200, Healthchecks.io</td>
+                <td data-label="Heures Calmes">Respectées</td>
+                <td data-label="Règle">Zéro sonnerie ; alerte auto ANJ dès <code>≥&nbsp;3</code> plafonds ET <code>≥&nbsp;30&nbsp;%</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPITRE 05 : 22 PIÈGES & BUGS ==================== -->
+      <section id="chap-05" class="chapter" aria-labelledby="h-chap-05">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">Chapitre 05 · Liste Noire Empirique &amp; Correctifs</span>
+            <h2 id="h-chap-05" class="with-info">
+              <span>Les 22 Pièges Statistiques, Biais &amp; Bugs Éliminés</span>
+              <button type="button" class="info-btn" data-info="pieges_intro" aria-label="Explication : Méthodologie des 22 pièges">i</button>
+            </h2>
+            <p class="chapter-sub">
+              Chaque piège ci-dessous a été mesuré dans les données ou découvert ligne à ligne dans le code des 7 dépôts. Aucun n'est toléré dans le système unifié.
+            </p>
+          </div>
+          <div class="control-group">
+            <div class="segmented" role="group" aria-label="Filtrer par catégorie de piège">
+              <button type="button" class="seg-btn active" data-pitfall-cat="all">Tous (22)</button>
+              <button type="button" class="seg-btn" data-pitfall-cat="stat">Biais Stats (12)</button>
+              <button type="button" class="seg-btn" data-pitfall-cat="bug">Bugs Code &amp; Règles (10)</button>
+            </div>
+            <input type="search" id="pitfall-search" class="search-input" placeholder="Filtrer (Harville, Pinnacle, Turf…)" aria-label="Rechercher parmi les 22 pièges" />
+          </div>
+        </div>
+
+        <div id="pitfalls-grid" class="pitfalls-grid"></div>
+      </section>
+
+      <!-- ==================== CHAPITRE 06 : PLAN JOUR 1 & 3 PORTES ==================== -->
+      <section id="chap-06" class="chapter" aria-labelledby="h-chap-06">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">Chapitre 06 · Exécution Disciplinée</span>
+            <h2 id="h-chap-06">Plan d'Action Jour 1 (1 000 €), Paliers Capital &amp; 3 Portes</h2>
+            <p class="chapter-sub">
+              On ne saute aucune étape : déblocage progressif conditionné à la preuve réelle en production plutôt qu'aux promesses d'un backtest.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Portes -->
+        <div class="gates-grid">
+          <article class="gate-card">
+            <div class="gate-head">
+              <span class="gate-step">Porte 1 · Semaines 1 à 4</span>
+              <button type="button" class="info-btn" data-info="porte_1" aria-label="Explication : Porte 1 Turf T-2/T-1">i</button>
+            </div>
+            <h3>Validation Paper Turf T-2 / T-1</h3>
+            <p>Contabo enregistre à blanc T-30/10/4/2/1 sans engager 1 € réel Turf (<strong>Profil A actif</strong> : ~+46 €/mois). Déblocage 2 €/pari (22/j) uniquement si ROI T-1 ≥ +5 %.</p>
+          </article>
+
+          <article class="gate-card gate-p2">
+            <div class="gate-head">
+              <span class="gate-step">Porte 2 · ≥ 200 Paris OOS</span>
+              <button type="button" class="info-btn" data-info="porte_2" aria-label="Explication : Porte 2 CLV Jouable">i</button>
+            </div>
+            <h3>CLV Jouable (+3 min) Strictement &gt; 0</h3>
+            <p>Audit sur ≥ 200 paris OOS unifiés + Euria Phase A strictement compté à 1 meilleur EV/match. Aucune tolérance sur les règlements manuels (&lt; 5 %).</p>
+          </article>
+
+          <article class="gate-card gate-p3">
+            <div class="gate-head">
+              <span class="gate-step">Porte 3 · ≥ 1 500 € &amp; 150 Paris</span>
+              <button type="button" class="info-btn" data-info="porte_3" aria-label="Explication : Porte 3 passage Profil C">i</button>
+            </div>
+            <h3>Passage à Profil C (Kelly ¼) &amp; Turf 3–5 €</h3>
+            <p>Si BR ≥ 1 500 € ET CLV jouable ≥ +2,5 % sur 150 paris : Kelly porté à ¼, Turf porté à 3–5 € plats max, et arbitrage PinnFeed à 2 000 €.</p>
+          </article>
+        </div>
+
+        <div class="day1-grid">
+          <div tabindex="0" role="region" aria-labelledby="tbl-day1-caption" class="table-wrapper">
+            <table class="ledger-table">
+              <caption id="tbl-day1-caption" class="with-info">
+                <span>Répartition Jour 1 sur 1 000 €</span>
+                <button type="button" class="info-btn" data-info="jour1_repartition" aria-label="Explication : Répartition Jour 1">i</button>
+                <button type="button" class="info-btn" data-info="jour1_anj" aria-label="Explication : Règles anti-limitation ANJ">i</button>
+              </caption>
+              <thead>
+                <tr>
+                  <th>Compte / Poche</th>
+                  <th class="num">Dépôt €</th>
+                  <th class="num">Part</th>
+                  <th>Rôle Exact</th>
+                </tr>
+              </thead>
+              <tbody id="day1-table-body"></tbody>
+            </table>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="tbl-roadmap-caption" class="table-wrapper">
+            <table class="ledger-table">
+              <caption id="tbl-roadmap-caption" class="with-info">
+                <span>Feuille de route 1 000 → 10 000 €</span>
+                <button type="button" class="info-btn" data-info="roadmap_paliers" aria-label="Explication : Feuille de route capital">i</button>
+              </caption>
+              <thead>
+                <tr>
+                  <th class="num">Capital</th>
+                  <th class="num">Espérance / mois</th>
+                  <th class="num">Sports+Milieux</th>
+                  <th class="num">Turf ≤5€</th>
+                  <th>Seuil API</th>
+                </tr>
+              </thead>
+              <tbody id="roadmap-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPITRE 07 : STUDIO PROMPT ULTIME ==================== -->
+      <section id="chap-07" class="chapter" aria-labelledby="h-chap-07">
+        <div class="chapter-head">
+          <div>
+            <span class="chapter-num">Chapitre 07 · Document Exécutable Complet</span>
+            <h2 id="h-chap-07" class="with-info">
+              <span>Studio <code>PROMPT_ULTIME.md</code></span>
+              <button type="button" class="info-btn" data-info="prompt_mode" aria-label="Explication : Utilisation du Prompt Ultime">i</button>
+            </h2>
+            <p class="chapter-sub">
+              Cahier des charges complet prêt à coller pour construire le dépôt unifié (avec architecture Contabo double service et Pushover 4 niveaux intégrés).
+            </p>
+          </div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-toolbar">
+            <span class="mono" style="font-size: 0.8rem; color: var(--ink-secondary);">
+              Source directe : <strong>./data/PROMPT_ULTIME.md</strong> (<span id="prompt-lines-count">—</span> lignes)
+            </span>
+            <div class="control-group">
+              <button type="button" class="info-btn" data-info="prompt_copy" aria-label="Explication : Copie du Prompt Ultime">i</button>
+              <button type="button" id="copy-prompt-btn" class="btn-primary">Copier le Prompt complet</button>
+              <a class="btn-ghost" href="./data/PROMPT_ULTIME.md" download="PROMPT_ULTIME.md">Télécharger (.md)</a>
+            </div>
+          </div>
+          <pre id="prompt-viewer" class="prompt-pre">Chargement de PROMPT_ULTIME.md…</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Matttgic/edge-ultime</strong> — Backtest reproductible (<code>python3 -m backtest.rapport</code>), tests automatisés (<code>pytest</code>), publié via GitHub Actions.
+    </div>
+    <div class="mono">
+      Aucune promesse magique · Décision guidée par CLV jouable &amp; validation OOS · <a href="https://github.com/Matttgic/edge-ultime/blob/main/docs/CONTABO_ET_PUSHOVER.md" target="_blank" rel="noopener">Docs Contabo &amp; Pushover</a>
+    </div>
+  </footer>
+
+  <!-- Popover Natif Partagé pour tous les boutons « i » (Top Layer, zéro duplication DOM) -->
+  <div id="info-popover" popover="auto" role="dialog" aria-labelledby="info-popover-title">
+    <div class="pop-inner">
+      <div class="pop-head">
+        <div>
+          <span id="info-popover-cat" class="pop-cat"></span>
+          <h3 id="info-popover-title" class="pop-title"></h3>
+        </div>
+        <button type="button" id="info-popover-close" class="pop-close" aria-label="Fermer l'explication">&times;</button>
+      </div>
+      <p id="info-popover-body" class="pop-body"></p>
+      <div id="info-popover-proof" class="pop-proof"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

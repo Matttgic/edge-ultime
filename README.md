@@ -2,6 +2,8 @@
 
 Dépôt de synthèse regroupant l'audit empirique complet des 7 projets (`cotes-value`, `valedge-fr`, `turf`, `cotes-lab`, `Euria`, `cotes-boostees`, `valuebet-fr`), un **moteur de backtest reproductible sur données réelles** (`10 000` trajectoires Monte Carlo pour `1 000 €` de capital), le catalogue des **22 pièges et bugs critiques découverts**, et le **prompt parfait** prêt à exécuter.
 
+> **Site Interactif (GitHub Pages)** : [**https://matttgic.github.io/edge-ultime/**](https://matttgic.github.io/edge-ultime/) — Simulateur 1 000 €, 6 piliers, audit des 7 dépôts, architecture Contabo + Pushover, liste noire des 22 pièges (avec infobulles `i` détaillées) et studio du Prompt Ultime.
+>
 > **Livrable principal** : [**`PROMPT_ULTIME.md`**](PROMPT_ULTIME.md) — cahier des charges complet, autonome et directement copiable pour bâtir le projet unifié.
 
 ---
@@ -34,13 +36,15 @@ Calculés par `python3 -m backtest.rapport` directement sur les historiques rée
 
 ## 2. Documentation & Structure du Dépôt
 
+- [`site/`](site/) — Application Web statique éditoriale (publiée via `.github/workflows/pages.yml` sur GitHub Pages).
 - [`PROMPT_ULTIME.md`](PROMPT_ULTIME.md) — Le prompt parfait complet, autonome et copiable pour bâtir l'architecture ultime.
+- [`docs/CONTABO_ET_PUSHOVER.md`](docs/CONTABO_ET_PUSHOVER.md) — Verdict opérationnel sur le serveur Contabo US (2 services systemd) et routage Pushover à 4 niveaux.
 - [`docs/BACKTEST_1000EUR.md`](docs/BACKTEST_1000EUR.md) — Rapport détaillé des rejeux historiques (P1–P6), corrélations inter-piliers, stress tests argent tardif et trajectoire `1 000 € → 10 000 €`.
 - [`docs/AUDIT_7_DEPOTS.md`](docs/AUDIT_7_DEPOTS.md) — Comparaison forensique des 7 dépôts : ce qu'on garde, ce qu'on corrige, ce qu'on élimine.
 - [`docs/PIEGES_ET_BUGS.md`](docs/PIEGES_ET_BUGS.md) — Catalogue des **22 pièges statistiques et bugs techniques** identifiés dans le code des 7 dépôts (avec localisation et correctifs).
 - [`docs/ARCHITECTURE_ET_CARTE_CODE.md`](docs/ARCHITECTURE_ET_CARTE_CODE.md) — Diagramme d'architecture zéro-coût (VPS 60 s + GH Actions failover + Relais Supabase + Cloudflare Workers/D1/KV) et carte fichier-par-fichier de réutilisation.
 - [`backtest/`](backtest/) — Code Python 3.12 sans dépendance externe (`math_utils.py`, `loaders.py`, `piliers.py`, `portfolio.py`, `rapport.py`).
-- [`tests/test_backtest.py`](tests/test_backtest.py) — Suite de tests unitaires et d'intégrité (`pytest`).
+- [`tests/`](tests/) — Suites de tests unitaires et d'intégrité (`pytest`).
 
 ---
 
