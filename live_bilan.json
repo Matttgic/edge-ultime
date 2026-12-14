@@ -1,14 +1,36 @@
 {
   "schema_version": 1,
   "status": "live",
-  "updated_at": "2026-12-14T22:13:18.527103+00:00",
+  "updated_at": "2026-12-14T22:17:38.886639+00:00",
   "server": {
     "bankroll_eur": 1000.0,
     "periode_s": 60,
     "publication_s": 300,
     "turf_mode": "paper",
-    "cycles_done": 862,
+    "cycles_done": 864,
     "last_cycles": [
+      {
+        "id": 909,
+        "mode": "complete",
+        "finished_at": "2026-12-14T22:17:38.734159+00:00",
+        "duration_s": 133.34,
+        "sharp_quotes": 33693,
+        "book_quotes": 52956,
+        "matched_matches": 342,
+        "opportunities_count": 0,
+        "sniper_refreshed": 0
+      },
+      {
+        "id": 908,
+        "mode": "fast",
+        "finished_at": "2026-12-14T22:15:23.846519+00:00",
+        "duration_s": 118.53,
+        "sharp_quotes": 33759,
+        "book_quotes": 35484,
+        "matched_matches": 299,
+        "opportunities_count": 0,
+        "sniper_refreshed": 0
+      },
       {
         "id": 907,
         "mode": "complete",
@@ -96,38 +118,16 @@
         "matched_matches": 299,
         "opportunities_count": 0,
         "sniper_refreshed": 1
-      },
-      {
-        "id": 898,
-        "mode": "fast",
-        "finished_at": "2026-12-14T21:55:38.811574+00:00",
-        "duration_s": 111.21,
-        "sharp_quotes": 33806,
-        "book_quotes": 35523,
-        "matched_matches": 299,
-        "opportunities_count": 3,
-        "sniper_refreshed": 1
-      },
-      {
-        "id": 897,
-        "mode": "complete",
-        "finished_at": "2026-12-14T21:53:40.913550+00:00",
-        "duration_s": 132.3,
-        "sharp_quotes": 33770,
-        "book_quotes": 52919,
-        "matched_matches": 342,
-        "opportunities_count": 0,
-        "sniper_refreshed": 0
       }
     ],
     "sports_heartbeat": {
       "service": "edge-ultime-sports",
-      "updated_at": "2026-12-14T22:13:18.526501+00:00",
-      "cycle_id": 907,
+      "updated_at": "2026-12-14T22:17:38.885942+00:00",
+      "cycle_id": 909,
       "mode": "complete",
-      "duration_s": 142.05,
-      "sharp_quotes": 33732,
-      "book_quotes": 52512,
+      "duration_s": 133.34,
+      "sharp_quotes": 33693,
+      "book_quotes": 52956,
       "matched_matches": 342,
       "opportunities_jouer": 0,
       "opportunities_surveiller": 0,
@@ -143,21 +143,26 @@
         "enabled": true,
         "quotes": 2012,
         "age_s": 25,
-        "error": null,
-        "requetes": 5
+        "error": "basketball: HTTP 403 (sport_not_in_plan)",
+        "requetes": 2
       }
     },
     "turf_heartbeat": {
       "service": "edge-ultime-turf",
-      "updated_at": "2026-12-14T22:13:03.326276+00:00",
+      "updated_at": "2026-12-14T22:17:24.647821+00:00",
       "turf_mode": "paper",
       "stake_eur": 2.0,
       "max_bets_day": 22,
       "date": "2026-12-14",
-      "daily_bets": 22,
+      "daily_bets": 5,
+      "daily_bets_by_window": {
+        "T-4": 0,
+        "T-2": 0,
+        "T-1": 5
+      },
       "active_courses": 52,
       "snapshots_taken": 1,
-      "signals_recorded": 0,
+      "signals_recorded": 5,
       "push_sent": 0,
       "settled_yesterday": 0,
       "history_days": 5
@@ -169,39 +174,39 @@
       "display_name": "Matchbook Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 1449,
-      "matches_count": 71,
-      "latency_ms": 3599,
+      "quotes_count": 1466,
+      "matches_count": 74,
+      "latency_ms": 4399,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "pinnacle",
       "display_name": "Pinnacle",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 30127,
-      "matches_count": 595,
-      "latency_ms": 7018,
-      "age_median_s": 386,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "quotes_count": 30059,
+      "matches_count": 594,
+      "latency_ms": 7494,
+      "age_median_s": 655,
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "polymarket",
       "display_name": "Polymarket (Corroboration)",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 2128,
-      "matches_count": 125,
-      "latency_ms": 3851,
+      "quotes_count": 2140,
+      "matches_count": 129,
+      "latency_ms": 5331,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "smarkets",
@@ -209,12 +214,12 @@
       "role": "sharp",
       "ok": true,
       "quotes_count": 28,
-      "matches_count": 7,
-      "latency_ms": 9394,
+      "matches_count": 8,
+      "latency_ms": 9512,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "betclic",
@@ -223,11 +228,11 @@
       "ok": true,
       "quotes_count": 5512,
       "matches_count": 202,
-      "latency_ms": 15615,
+      "latency_ms": 15279,
       "age_median_s": null,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "netbet",
@@ -236,11 +241,11 @@
       "ok": false,
       "quotes_count": 0,
       "matches_count": 0,
-      "latency_ms": 903,
+      "latency_ms": 1011,
       "age_median_s": null,
       "last_ok_at": null,
-      "last_error": "tennis: HTTP 403; football: HTTP 403",
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "last_error": "hockey: HTTP 403; tennis: HTTP 403",
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "olybet",
@@ -249,11 +254,11 @@
       "ok": true,
       "quotes_count": 8564,
       "matches_count": 198,
-      "latency_ms": 3391,
+      "latency_ms": 3208,
       "age_median_s": null,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "pmu",
@@ -262,24 +267,24 @@
       "ok": true,
       "quotes_count": 11692,
       "matches_count": 151,
-      "latency_ms": 14165,
+      "latency_ms": 13790,
       "age_median_s": null,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "unibet_psel",
       "display_name": "Unibet / Parions Sport",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 1667,
+      "quotes_count": 2111,
       "matches_count": 219,
-      "latency_ms": 33179,
+      "latency_ms": 33852,
       "age_median_s": null,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "vbet",
@@ -288,11 +293,11 @@
       "ok": true,
       "quotes_count": 8808,
       "matches_count": 205,
-      "latency_ms": 3801,
+      "latency_ms": 2983,
       "age_median_s": null,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     },
     {
       "source_name": "winamax",
@@ -301,11 +306,11 @@
       "ok": true,
       "quotes_count": 16269,
       "matches_count": 232,
-      "latency_ms": 25932,
+      "latency_ms": 26662,
       "age_median_s": null,
-      "last_ok_at": "2026-12-14T22:10:56.288299+00:00",
+      "last_ok_at": "2026-12-14T22:15:25.393956+00:00",
       "last_error": null,
-      "updated_at": "2026-12-14T22:10:56.288299+00:00"
+      "updated_at": "2026-12-14T22:15:25.393956+00:00"
     }
   ],
   "current_opportunities": [
@@ -1716,16 +1721,16 @@
     "stake_eur": 2.0,
     "max_bets_day": 22,
     "history_days": 5,
-    "total_signals": 22,
+    "total_signals": 27,
     "settled": 0,
-    "pending": 22,
+    "pending": 27,
     "won": 0,
     "lost": 0,
     "staked_eur": 0.0,
     "profit_eur": 0.0,
     "roi_pct": 0.0,
     "t1": {
-      "n": 0,
+      "n": 5,
       "settled": 0,
       "roi_pct": 0.0,
       "profit_eur": 0.0
@@ -1746,13 +1751,27 @@
     "by_strategy": [
       {
         "strategie": "modele_G_1.05",
-        "n": 7,
+        "n": 8,
         "settled": 0,
         "roi_pct": 0.0,
         "profit_eur": 0.0
       },
       {
         "strategie": "matin_G_1.15",
+        "n": 4,
+        "settled": 0,
+        "roi_pct": 0.0,
+        "profit_eur": 0.0
+      },
+      {
+        "strategie": "drz_P_1.05",
+        "n": 3,
+        "settled": 0,
+        "roi_pct": 0.0,
+        "profit_eur": 0.0
+      },
+      {
+        "strategie": "modele_G_1.15",
         "n": 3,
         "settled": 0,
         "roi_pct": 0.0,
@@ -1766,13 +1785,6 @@
         "profit_eur": 0.0
       },
       {
-        "strategie": "drz_P_1.05",
-        "n": 2,
-        "settled": 0,
-        "roi_pct": 0.0,
-        "profit_eur": 0.0
-      },
-      {
         "strategie": "matrice_CG_1.30",
         "n": 2,
         "settled": 0,
@@ -1780,8 +1792,8 @@
         "profit_eur": 0.0
       },
       {
-        "strategie": "modele_G_1.15",
-        "n": 2,
+        "strategie": "drz_P_fav",
+        "n": 1,
         "settled": 0,
         "roi_pct": 0.0,
         "profit_eur": 0.0
@@ -1810,6 +1822,91 @@
     ],
     "curve": [],
     "recent_bets": [
+      {
+        "date": "2026-12-14",
+        "course_id": "2026-12-14_R7C5",
+        "fenetre": "T-1",
+        "strategie": "matin_G_1.15",
+        "pari": "G",
+        "num": 6,
+        "nom": "TITAN TIME",
+        "cote_vue": 2.2,
+        "ev": 2.477,
+        "mise_eur": 2.0,
+        "regle": false,
+        "gain": null,
+        "profit_eur": null,
+        "mode": "paper",
+        "recorded_at": "2026-12-14T22:17:23.150344+00:00"
+      },
+      {
+        "date": "2026-12-14",
+        "course_id": "2026-12-14_R7C5",
+        "fenetre": "T-1",
+        "strategie": "modele_G_1.05",
+        "pari": "G",
+        "num": 5,
+        "nom": "CAVARADOSSI",
+        "cote_vue": 13.0,
+        "ev": 1.2381,
+        "mise_eur": 2.0,
+        "regle": false,
+        "gain": null,
+        "profit_eur": null,
+        "mode": "paper",
+        "recorded_at": "2026-12-14T22:17:23.150344+00:00"
+      },
+      {
+        "date": "2026-12-14",
+        "course_id": "2026-12-14_R7C5",
+        "fenetre": "T-1",
+        "strategie": "modele_G_1.15",
+        "pari": "G",
+        "num": 5,
+        "nom": "CAVARADOSSI",
+        "cote_vue": 13.0,
+        "ev": 1.2381,
+        "mise_eur": 2.0,
+        "regle": false,
+        "gain": null,
+        "profit_eur": null,
+        "mode": "paper",
+        "recorded_at": "2026-12-14T22:17:23.150344+00:00"
+      },
+      {
+        "date": "2026-12-14",
+        "course_id": "2026-12-14_R7C5",
+        "fenetre": "T-1",
+        "strategie": "drz_P_fav",
+        "pari": "P",
+        "num": 6,
+        "nom": "TITAN TIME",
+        "cote_vue": 2.2,
+        "ev": 1.0721,
+        "mise_eur": 2.0,
+        "regle": false,
+        "gain": null,
+        "profit_eur": null,
+        "mode": "paper",
+        "recorded_at": "2026-12-14T22:17:23.150344+00:00"
+      },
+      {
+        "date": "2026-12-14",
+        "course_id": "2026-12-14_R7C5",
+        "fenetre": "T-1",
+        "strategie": "drz_P_1.05",
+        "pari": "P",
+        "num": 6,
+        "nom": "TITAN TIME",
+        "cote_vue": 2.2,
+        "ev": 1.0721,
+        "mise_eur": 2.0,
+        "regle": false,
+        "gain": null,
+        "profit_eur": null,
+        "mode": "paper",
+        "recorded_at": "2026-12-14T22:17:23.150344+00:00"
+      },
       {
         "date": "2026-12-14",
         "course_id": "2026-12-14_R1C1",
