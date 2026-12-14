@@ -1,4 +1,4 @@
-import { EXPLICATIONS } from "./explications.js";
+import { EXPLICATIONS } from "./explications.js?v=2";
 
 // ============================================================================
 // État global & données chargées depuis ./data/
@@ -324,21 +324,63 @@ function renderMastheadStats() {
   document.getElementById("hero-dd-p95").textContent = fmtEur(b30.dd_max_p95_eur, false);
 }
 
+function computeScaling(cap) {
+  const sims = state.data?.portefeuille_1000eur?.simulations_1000eur;
+  const b30 = sims?.Profil_B_Optimal_Max_Sharpe?.horizons?.["30j"];
+  if (!b30) return null;
+  const p2_30 = b30.contribution_moyenne_piliers_eur.P2_Turf_PMU || 0;
+  const p6_30 = b30.contribution_moyenne_piliers_eur.P6_Freebets_Defis_BoostsCouverts || 0;
+  const scalable_30 = b30.gain_moyen_eur - p2_30 - p6_30;
+
+  const mult = cap / 1000.0;
+  const turfCap = p2_30 * Math.min(2.5, mult);
+  const promoCap = p6_30 * Math.min(1.8, Math.max(0.5, 1.0 + 0.25 * (mult - 1.0)));
+  const effMult = cap <= 5000 ? mult : 5.0 + 0.7 * (mult - 5.0);
+  const sportsMilieux = scalable_30 * effMult;
+  const totalMonthly = sportsMilieux + turfCap + promoCap;
+  const scaleFactor = b30.gain_moyen_eur ? totalMonthly / b30.gain_moyen_eur : 1;
+  return { turfCap, promoCap, sportsMilieux, totalMonthly, scaleFactor };
+}
+
 function renderFanChart() {
   const svg = document.getElementById("fan-svg");
-  const curve = state.data?.portefeuille_1000eur?.simulations_1000eur?.Profil_B_Optimal_Max_Sharpe?.horizons?.["365j"]?.fan_curve;
-  if (!svg || !Array.isArray(curve) || curve.length === 0) return;
+  const rawCurve = state.data?.portefeuille_1000eur?.simulations_1000eur?.Profil_B_Optimal_Max_Sharpe?.horizons?.["365j"]?.fan_curve;
+  if (!svg || !Array.isArray(rawCurve) || rawCurve.length === 0) return;
+
+  const maxDay = state.horizon === "30j" ? 30 : state.horizon === "180j" ? 180 : 365;
+  const scaling = computeScaling(state.capital);
+  const scaleFactor = scaling ? scaling.scaleFactor : 1;
+
+  const curve = rawCurve
+    .filter((d) => d.jour <= maxDay)
+    .map((d) => ({
+      jour: d.jour,
+      p5: d.p5 * scaleFactor,
+      p25: d.p25 * scaleFactor,
+      median: d.median * scaleFactor,
+      p75: d.p75 * scaleFactor,
+      p95: d.p95 * scaleFactor,
+    }));
+  if (curve.length === 0) return;
+
+  const titleEl = document.getElementById("fan-panel-title");
+  if (titleEl) {
+    titleEl.textContent = `Éventail Monte-Carlo (${maxDay} j · ${state.capital.toLocaleString("fr-FR")} €)`;
+  }
 
   const W = 640;
   const H = 275;
-  const m = { top: 16, right: 20, bottom: 30, left: 62 };
+  const m = { top: 18, right: 48, bottom: 30, left: 64 };
   const pw = W - m.left - m.right;
   const ph = H - m.top - m.bottom;
 
-  const minY = Math.min(-350, ...curve.map((d) => d.p5));
-  const maxY = Math.max(5600, ...curve.map((d) => d.p95));
+  const rawMin = Math.min(0, ...curve.map((d) => d.p5));
+  const rawMax = Math.max(100, ...curve.map((d) => d.p95));
+  const span = Math.max(200, rawMax - rawMin);
+  const minY = rawMin < 0 ? rawMin - Math.max(40, span * 0.08) : -Math.max(30, span * 0.06);
+  const maxY = rawMax + Math.max(40, span * 0.09);
 
-  const xScale = (jour) => m.left + ((jour - 1) / 364) * pw;
+  const xScale = (jour) => m.left + ((jour - 1) / Math.max(1, maxDay - 1)) * pw;
   const yScale = (val) => m.top + ph - ((val - minY) / (maxY - minY)) * ph;
 
   const areaPath = (lowKey, highKey) => {
@@ -350,15 +392,37 @@ function renderFanChart() {
   const linePath = (key) =>
     "M " + curve.map((d) => `${xScale(d.jour).toFixed(1)},${yScale(d[key]).toFixed(1)}`).join(" L ");
 
-  const yTicks = [0, 1000, 2500, 4000, 5500];
-  const xTicks = [1, 30, 90, 180, 270, 365];
+  const stepCandidates = [50, 100, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000];
+  const rawStep = maxY / 4;
+  const yStep = stepCandidates.find((s) => s >= rawStep) || 20000;
+  const yTicks = [0];
+  for (let v = yStep; v <= maxY * 0.96; v += yStep) yTicks.push(v);
+
+  const xTicks =
+    maxDay === 30
+      ? [1, 7, 15, 30]
+      : maxDay === 180
+        ? [1, 30, 60, 90, 120, 180]
+        : [1, 30, 90, 180, 270, 365];
   const zeroY = yScale(0).toFixed(1);
+
+  const fmtAxisEur = (v) => {
+    if (v === 0) return "0 €";
+    if (v >= 1000) {
+      const k = v / 1000;
+      return `+${Number.isInteger(k) ? k : k.toFixed(1).replace(".", ",")}k €`;
+    }
+    return `+${v} €`;
+  };
 
   const gridLines = yTicks
     .map((v) => {
       const y = yScale(v).toFixed(1);
-      return `<line x1="${m.left}" y1="${y}" x2="${W - m.right}" y2="${y}" stroke="var(--rule-light)" stroke-dasharray="${v === 0 ? "" : "3 3"}" />
-              <text x="${m.left - 8}" y="${Number(y) + 4}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10.5">${v >= 1000 ? `+${v / 1000}k €` : `${v} €`}</text>`;
+      if (v === 0) {
+        return `<text x="${m.left - 8}" y="${Number(y) + 4}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10.5">0 €</text>`;
+      }
+      return `<line x1="${m.left}" y1="${y}" x2="${W - m.right}" y2="${y}" stroke="var(--rule-light)" stroke-dasharray="2 3" />
+              <text x="${m.left - 8}" y="${Number(y) + 4}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10.5">${fmtAxisEur(v)}</text>`;
     })
     .join("");
 
@@ -370,22 +434,44 @@ function renderFanChart() {
     })
     .join("");
 
-  const activeIdx = state.hoverDayIndex !== null ? state.hoverDayIndex : curve.length - 1;
+  const activeIdx =
+    state.hoverDayIndex !== null ? Math.min(curve.length - 1, Math.max(0, state.hoverDayIndex)) : curve.length - 1;
   const pt = curve[activeIdx] || curve[curve.length - 1];
+  const lastPt = curve[curve.length - 1];
   const hx = xScale(pt.jour).toFixed(1);
   const hyMed = yScale(pt.median).toFixed(1);
 
+  const yP95 = yScale(lastPt.p95);
+  const yMed = yScale(lastPt.median);
+  const yP5 = yScale(lastPt.p5);
+  const lblP95Y = Math.min(yP95, yMed - 12);
+  const lblP5Y = Math.max(yP5, yMed + 12);
+  const rightX = (W - m.right + 7).toFixed(1);
+
   svg.innerHTML = `
-    <rect x="${m.left}" y="${m.top}" width="${pw}" height="${ph}" fill="var(--bg-paper)" stroke="var(--rule-light)" />
+    <defs>
+      <linearGradient id="fanGradOuter" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.04" />
+      </linearGradient>
+      <linearGradient id="fanGradInner" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.10" />
+      </linearGradient>
+    </defs>
+    <line x1="${m.left}" y1="${m.top + ph}" x2="${W - m.right}" y2="${m.top + ph}" stroke="var(--rule-mid)" />
     ${gridLines}
     <line x1="${m.left}" y1="${zeroY}" x2="${W - m.right}" y2="${zeroY}" stroke="var(--crimson)" stroke-width="1.15" stroke-dasharray="4 3" />
-    <path d="${areaPath("p5", "p95")}" fill="var(--cobalt-band-1)" />
-    <path d="${areaPath("p25", "p75")}" fill="var(--cobalt-band-2)" />
-    <path d="${linePath("p5")}" fill="none" stroke="var(--cobalt)" stroke-width="1" stroke-dasharray="3 3" opacity="0.7" />
-    <path d="${linePath("p95")}" fill="none" stroke="var(--cobalt)" stroke-width="1" stroke-dasharray="3 3" opacity="0.7" />
-    <path d="${linePath("median")}" fill="none" stroke="var(--cobalt)" stroke-width="2.5" />
-    <line x1="${hx}" y1="${m.top}" x2="${hx}" y2="${m.top + ph}" stroke="var(--ink-primary)" stroke-width="1" stroke-dasharray="2 2" opacity="0.55" />
-    <circle cx="${hx}" cy="${hyMed}" r="4.5" fill="var(--cobalt)" stroke="var(--bg-surface)" stroke-width="2" />
+    <path d="${areaPath("p5", "p95")}" fill="url(#fanGradOuter)" />
+    <path d="${areaPath("p25", "p75")}" fill="url(#fanGradInner)" />
+    <path d="${linePath("p5")}" fill="none" stroke="var(--accent)" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" />
+    <path d="${linePath("p95")}" fill="none" stroke="var(--accent)" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.55" />
+    <path d="${linePath("median")}" fill="none" stroke="var(--accent)" stroke-width="2.4" />
+    <line x1="${hx}" y1="${m.top}" x2="${hx}" y2="${m.top + ph}" stroke="var(--ink-primary)" stroke-width="1" stroke-dasharray="2 2" opacity="0.45" />
+    <circle cx="${hx}" cy="${hyMed}" r="4.5" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="2" />
+    <text x="${rightX}" y="${(lblP95Y + 3).toFixed(1)}" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">P95</text>
+    <text x="${rightX}" y="${(yMed + 3).toFixed(1)}" fill="var(--accent)" font-family="var(--font-mono)" font-weight="600" font-size="10">Méd.</text>
+    <text x="${rightX}" y="${(lblP5Y + 3).toFixed(1)}" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">P5</text>
     ${xLabels}
   `;
 
@@ -395,12 +481,12 @@ function renderFanChart() {
   document.getElementById("tt-med").textContent = fmtEur(pt.median);
   document.getElementById("tt-p75").textContent = fmtEur(pt.p75);
   document.getElementById("tt-p95").textContent = fmtEur(pt.p95);
-  document.getElementById("fan-summary-badge").textContent = `J365 Médiane ${fmtEur(curve[curve.length - 1].median)}`;
+  document.getElementById("fan-summary-badge").textContent = `J${maxDay} Médiane ${fmtEur(lastPt.median)}`;
 
   const onMove = (clientX) => {
     const rect = svg.getBoundingClientRect();
     const relX = ((clientX - rect.left) / rect.width) * W;
-    const estDay = Math.max(1, Math.min(365, Math.round(((relX - m.left) / pw) * 364 + 1)));
+    const estDay = Math.max(1, Math.min(maxDay, Math.round(((relX - m.left) / pw) * Math.max(1, maxDay - 1) + 1)));
     let bestIdx = 0;
     let bestDist = Infinity;
     curve.forEach((d, idx) => {
@@ -438,7 +524,7 @@ function renderPillarBarsAndScaling() {
   const maxAbs = Math.max(1, ...entries.map(([, v]) => Math.abs(v)));
 
   const shortName = (PROFILE_LABELS[state.profile] || state.profile).split("—")[0].trim();
-  document.getElementById("pbar-panel-title").textContent = `Contribution par Pilier (${shortName} · ${state.horizon})`;
+  document.getElementById("pbar-panel-title").textContent = `Piliers (${shortName} · ${state.horizon})`;
   document.getElementById("pbar-total-badge").textContent = fmtEur(hData.gain_moyen_eur);
 
   const barsEl = document.getElementById("pillar-bars");
@@ -456,23 +542,14 @@ function renderPillarBarsAndScaling() {
     })
     .join("");
 
-  // Formule exacte de scaling capital extraite de backtest/portfolio.py (roadmap_capital)
-  const b30 = sims.Profil_B_Optimal_Max_Sharpe.horizons["30j"];
-  const p2_30 = b30.contribution_moyenne_piliers_eur.P2_Turf_PMU || 0;
-  const p6_30 = b30.contribution_moyenne_piliers_eur.P6_Freebets_Defis_BoostsCouverts || 0;
-  const scalable_30 = b30.gain_moyen_eur - p2_30 - p6_30;
-
+  const scaling = computeScaling(state.capital);
+  if (!scaling) return;
+  const { turfCap, promoCap, sportsMilieux, totalMonthly } = scaling;
   const cap = state.capital;
-  const mult = cap / 1000.0;
-  const turfCap = p2_30 * Math.min(2.5, mult);
-  const promoCap = p6_30 * Math.min(1.8, Math.max(0.5, 1.0 + 0.25 * (mult - 1.0)));
-  const effMult = cap <= 5000 ? mult : 5.0 + 0.7 * (mult - 5.0);
-  const sportsMilieux = scalable_30 * effMult;
-  const totalMonthly = sportsMilieux + turfCap + promoCap;
 
   document.getElementById("capital-readout").textContent = `${cap.toLocaleString("fr-FR")} €`;
   document.getElementById("scale-cap-label").textContent = `${cap.toLocaleString("fr-FR")} €`;
-  document.getElementById("scale-monthly").textContent = `${fmtEur(totalMonthly)} / mois`;
+  document.getElementById("scale-monthly").textContent = `${fmtEur(totalMonthly)}/mois`;
   document.getElementById("scale-sports").textContent = fmtEur(sportsMilieux);
   document.getElementById("scale-turf-promos").textContent = fmtEur(turfCap + promoCap);
 
@@ -828,7 +905,7 @@ function renderRepos() {
         <div class="repo-top">
           <div>
             <a class="repo-name" href="https://github.com/Matttgic/${r.id}" target="_blank" rel="noopener">Matttgic/${r.id}</a>
-            <span style="font-size:0.82rem; color:var(--ink-muted); margin-left:0.5rem;">${escapeHtml(r.role)}</span>
+            <span class="repo-role">${escapeHtml(r.role)}</span>
           </div>
           <div class="with-info">
             <span class="tag ${r.badgeCls}">${escapeHtml(r.badge)}</span>
@@ -839,13 +916,13 @@ function renderRepos() {
           <strong>${escapeHtml(r.dataSpan)}</strong> · ${escapeHtml(r.oos)}
         </div>
         <div class="repo-split">
-          <div class="repo-col-keep">
-            <span class="repo-col-label" style="color:var(--emerald);">À Conserver / Unifier</span>
-            <span>${escapeHtml(r.keep)}</span>
+          <div>
+            <span class="repo-col-label"><span class="dot dot-ok"></span> À conserver / unifier</span>
+            <div>${escapeHtml(r.keep)}</div>
           </div>
-          <div class="repo-col-drop">
-            <span class="repo-col-label" style="color:var(--crimson);">Corrigé / Éliminé</span>
-            <span>${escapeHtml(r.drop)}</span>
+          <div>
+            <span class="repo-col-label"><span class="dot dot-bad"></span> Corrigé / éliminé</span>
+            <div>${escapeHtml(r.drop)}</div>
           </div>
         </div>
       </article>
@@ -963,9 +1040,9 @@ function renderPitfalls() {
       (p) => `
       <article class="pitfall-card">
         <div class="pitfall-top">
-          <div class="pitfall-title">
-            <span class="tag ${p.cat === "stat" ? "tag-warn" : "tag-bad"}" style="margin-right:0.35rem;">#${String(p.id).padStart(2, "0")} · ${p.cat === "stat" ? "Biais" : "Bug"}</span>
-            ${escapeHtml(p.title)}
+          <div>
+            <div class="pitfall-meta"><span class="dot ${p.cat === "stat" ? "dot-warn" : "dot-bad"}"></span> #${String(p.id).padStart(2, "0")} · ${p.cat === "stat" ? "Biais" : "Bug"}</div>
+            <div class="pitfall-title">${escapeHtml(p.title)}</div>
           </div>
           <button type="button" class="info-btn" data-info="${p.key}" aria-label="Explication piège ${p.id}">i</button>
         </div>
@@ -1049,7 +1126,9 @@ function wireControls() {
   document.querySelectorAll("[data-horizon]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.horizon = btn.dataset.horizon;
+      state.hoverDayIndex = null;
       document.querySelectorAll("[data-horizon]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderFanChart();
       renderPillarBarsAndScaling();
       renderSimulationTable();
     });
@@ -1063,6 +1142,7 @@ function wireControls() {
 
   document.getElementById("capital-slider")?.addEventListener("input", (e) => {
     state.capital = Number(e.target.value);
+    renderFanChart();
     renderPillarBarsAndScaling();
   });
 
@@ -1086,9 +1166,36 @@ function wireControls() {
     });
   });
 
-  document.getElementById("push-scenario-select")?.addEventListener("change", (e) => {
-    state.pushScenario = e.target.value;
-    renderPushScenario();
+  document.querySelectorAll("[data-push-scenario]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.pushScenario = btn.dataset.pushScenario;
+      document.querySelectorAll("[data-push-scenario]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderPushScenario();
+    });
+  });
+
+  document.getElementById("copy-deploy-btn")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const cmdEl = document.getElementById("contabo-deploy-cmd");
+    if (!cmdEl) return;
+    const cmdText = cmdEl.textContent.trim();
+    try {
+      await navigator.clipboard.writeText(cmdText);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = cmdText;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    const prev = btn.textContent;
+    btn.textContent = "Copié ✓";
+    setTimeout(() => {
+      btn.textContent = prev;
+    }, 1800);
   });
 
   document.querySelectorAll(".push-action-pill").forEach((pill) => {

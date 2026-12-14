@@ -52,7 +52,7 @@ export const EXPLICATIONS = {
   sim_fan_chart: {
     cat: "Courbe d'Éventail Monte-Carlo",
     titre: "Lecture de l'éventail P5 – P95 sur 365 jours",
-    texte: "La ligne centrale bleue trace la trajectoire médiane (50ᵉ percentile). La bande intérieure bleu soutenu couvre P25 à P75 (50 % des cas centraux). L'enveloppe extérieure couvre P5 à P95 (90 % des 10 000 simulations). Passez la souris ou touchez un point du graphe pour lire les quantiles exacts à ce jour.",
+    texte: "La ligne centrale vert pin trace la trajectoire médiane (50ᵉ percentile). La bande intérieure soutenue couvre P25 à P75 (50 % des cas centraux). L'enveloppe extérieure couvre P5 à P95 (90 % des 10 000 simulations). Passez la souris ou touchez un point du graphe pour lire les quantiles exacts à ce jour.",
     preuve: "Profil B au jour 365 : P5 = +534,0 € · P25 = +1 562,7 € · Médiane = +2 483,7 € · P75 = +3 600,7 € · P95 = +5 536,3 €."
   },
   sim_piliers_bar: {
