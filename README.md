@@ -5,6 +5,8 @@ Dépôt de synthèse regroupant l'audit empirique complet des 7 projets (`cotes-
 > **Site Interactif (GitHub Pages)** : [**https://matttgic.github.io/edge-ultime/**](https://matttgic.github.io/edge-ultime/) — Simulateur 1 000 €, 6 piliers, audit des 7 dépôts, architecture Contabo + Pushover, liste noire des 22 pièges (avec infobulles `i` détaillées) et studio du Prompt Ultime.
 >
 > **Livrable principal** : [**`PROMPT_ULTIME.md`**](PROMPT_ULTIME.md) — cahier des charges complet, autonome et directement copiable pour bâtir le projet unifié.
+>
+> **Mise en ligne Contabo (Termius en 4 commandes)** : [**`docs/GUIDE_TERMIUS_CONTABO.md`**](docs/GUIDE_TERMIUS_CONTABO.md) — code de production dans [`edge_ultime/`](edge_ultime/) + installeur auto [`serveur/installer.sh`](serveur/installer.sh).
 
 ---
 

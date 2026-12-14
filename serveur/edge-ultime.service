@@ -1,0 +1,29 @@
+[Unit]
+Description=Edge Ultime — Scanner Sports, Euria Phase A, EP+2 et Pushover
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=edge
+Group=edge
+WorkingDirectory=/opt/edge-ultime
+EnvironmentFile=/etc/edge-ultime.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/edge-ultime/.venv/bin/python -m edge_ultime.cli run-sports
+Restart=always
+RestartSec=15
+Nice=5
+MemoryMax=900M
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/edge-ultime
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=edge-ultime
+
+[Install]
+WantedBy=multi-user.target

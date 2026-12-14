@@ -1,10 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "edge-ultime"
-version = "1.0.0"
-description = "Prompt ultime, audit des 7 dépôts et backtest multi-piliers sur 1 000 € de capital"
+version = "2.0.0"
+description = "Moteur unifié Edge Ultime (Value ANJ, Turf PMU, Euria Phase A, EP+2, Pushover 4 niveaux & Contabo)"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  "httpx>=0.27.0",
+  "curl_cffi>=0.7.0",
+  "pydantic>=2.9.0",
+  "requests>=2.31.0",
+  "numpy>=1.26.0",
+  "pandas>=2.1.0",
+]
+
+[project.scripts]
+edge-ultime = "edge_ultime.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["edge_ultime*", "backtest*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

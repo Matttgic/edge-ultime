@@ -1,0 +1,29 @@
+[Unit]
+Description=Edge Ultime Turf — Veille PMU T-30..T-1 (Porte 1 paper par defaut)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=edge
+Group=edge
+WorkingDirectory=/opt/edge-ultime
+EnvironmentFile=/etc/edge-ultime.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/edge-ultime/.venv/bin/python -m edge_ultime.cli run-turf
+Restart=always
+RestartSec=20
+Nice=10
+MemoryMax=512M
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/edge-ultime
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=edge-ultime-turf
+
+[Install]
+WantedBy=multi-user.target
