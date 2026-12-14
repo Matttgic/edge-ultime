@@ -1,11 +1,22 @@
-import { EXPLICATIONS } from "./explications.js?v=2";
+import { EXPLICATIONS } from "./explications.js?v=5";
 
 // ============================================================================
 // État global & données chargées depuis ./data/
 // ============================================================================
+let closePopover = () => {};
+
 const state = {
   data: null,
   promptText: "",
+  activePage: "accueil",
+  subtabs: {
+    bilan: "live",
+    audit: "repos",
+    plan: "jour1",
+  },
+  liveBilan: null,
+  liveBetFilter: "all",
+  liveRefreshing: false,
   horizon: "365j",
   profile: "Profil_B_Optimal_Max_Sharpe",
   capital: 1000,
@@ -122,7 +133,7 @@ function setupThemeToggle() {
 }
 
 // ============================================================================
-// 2. Scroll Progress Fallback + Rail Navigation Tracker
+// 2. Scroll Progress Fallback (Modern Web Guidance)
 // ============================================================================
 function setupScrollIndicators() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -138,28 +149,6 @@ function setupScrollIndicators() {
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update, { passive: true });
     update();
-  }
-
-  const railLinks = Array.from(document.querySelectorAll(".rail-link"));
-  const sections = railLinks
-    .map((a) => document.querySelector(a.getAttribute("href")))
-    .filter(Boolean);
-
-  if ("IntersectionObserver" in window && sections.length > 0) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const id = `#${entry.target.id}`;
-            for (const link of railLinks) {
-              link.classList.toggle("active", link.getAttribute("href") === id);
-            }
-          }
-        }
-      },
-      { rootMargin: "-22% 0px -65% 0px" }
-    );
-    sections.forEach((sec) => observer.observe(sec));
   }
 }
 
@@ -203,6 +192,7 @@ function setupInfoPopover() {
       state.activeInfoTrigger = null;
     }
   }
+  closePopover = closePop;
 
   function positionDesktop(trigger) {
     if (window.innerWidth < 640) {
@@ -1120,9 +1110,638 @@ function setupPromptStudio(text) {
 }
 
 // ============================================================================
-// 10. Liaison des contrôles & Initialisation
+// 10. Routeur Multi-Pages, Sous-Onglets & Bilan Live / Historique
+// ============================================================================
+const PAGE_ORDER = ["accueil", "bilan", "simulateur", "piliers", "contabo", "audit", "plan"];
+
+const LEGACY_HASH_MAP = {
+  "chap-01": { page: "simulateur" },
+  "chap-02": { page: "piliers" },
+  "chap-03": { page: "audit", subtab: "repos" },
+  "chap-04": { page: "contabo" },
+  "chap-05": { page: "audit", subtab: "pieges" },
+  "chap-06": { page: "plan", subtab: "jour1" },
+  "chap-07": { page: "plan", subtab: "prompt" },
+};
+
+async function copyTextSafe(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+}
+
+function setSubTab(group, subtab) {
+  if (!group || !subtab) return;
+  state.subtabs[group] = subtab;
+  document.querySelectorAll(`[data-subtab-group="${group}"][data-subtab]`).forEach((btn) => {
+    const isOn = btn.dataset.subtab === subtab;
+    btn.classList.toggle("active", isOn);
+    if (btn.getAttribute("role") === "tab") {
+      btn.setAttribute("aria-selected", String(isOn));
+    }
+  });
+  document.querySelectorAll(`[data-subpanel-group="${group}"][data-subpanel]`).forEach((panel) => {
+    panel.classList.toggle("active", panel.dataset.subpanel === subtab);
+  });
+}
+
+function setActivePage(pageId, { updateHash = true, scrollTop = true } = {}) {
+  const target = PAGE_ORDER.includes(pageId) ? pageId : "accueil";
+  state.activePage = target;
+  closePopover();
+
+  document.querySelectorAll(".page-view[data-page]").forEach((sec) => {
+    sec.classList.toggle("active", sec.dataset.page === target);
+  });
+  document.querySelectorAll("[data-page-tab]").forEach((tab) => {
+    const isOn = tab.dataset.pageTab === target;
+    tab.classList.toggle("active", isOn);
+    tab.setAttribute("aria-selected", String(isOn));
+  });
+
+  if (updateHash && window.location.hash !== `#${target}`) {
+    try {
+      history.replaceState(null, "", `#${target}`);
+    } catch (_) {
+      window.location.hash = `#${target}`;
+    }
+  }
+  if (scrollTop) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  if (target === "simulateur") {
+    renderFanChart();
+  } else if (target === "bilan" && state.liveBilan) {
+    renderLiveEquitySvg(state.liveBilan?.sports_ledger?.all?.curve || []);
+  }
+}
+
+function resolveRouteFromLocation() {
+  const rawHash = (window.location.hash || "").replace(/^#/, "").trim();
+  const params = new URLSearchParams(window.location.search);
+
+  if (LEGACY_HASH_MAP[rawHash]) {
+    const mapped = LEGACY_HASH_MAP[rawHash];
+    if (mapped.subtab) setSubTab(mapped.page, mapped.subtab);
+    setActivePage(mapped.page, { updateHash: false, scrollTop: false });
+  } else if (PAGE_ORDER.includes(rawHash)) {
+    setActivePage(rawHash, { updateHash: false, scrollTop: false });
+  } else {
+    setActivePage("accueil", { updateHash: false, scrollTop: false });
+  }
+
+  const journalAction = params.get("r");
+  const journalBook = params.get("book");
+  if (journalAction) {
+    setActivePage("contabo", { updateHash: false, scrollTop: false });
+    const fb = document.getElementById("push-tap-feedback");
+    if (fb) {
+      fb.textContent = `Lien Pushover 1-tap détecté (« ${journalAction} »${journalBook ? ` sur ${journalBook}` : ""}). Exécutez vos actions directement depuis Contabo / CLI.`;
+    }
+  }
+}
+
+function formatRelativeTimeFr(isoStr) {
+  if (!isoStr) return "non synchronisé";
+  const dt = new Date(isoStr);
+  if (Number.isNaN(dt.getTime())) return String(isoStr);
+  const diffMin = Math.round((Date.now() - dt.getTime()) / 60000);
+  if (diffMin < 1) return "à l'instant";
+  if (diffMin < 60) return `il y a ${diffMin} min`;
+  const diffH = Math.round(diffMin / 60);
+  if (diffH < 48) return `il y a ${diffH} h`;
+  return dt.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+async function fetchLiveBilan(forceFresh = false) {
+  if (state.liveRefreshing) return;
+  state.liveRefreshing = true;
+  const btn = document.getElementById("refresh-live-btn");
+  if (btn) btn.textContent = "Sync…";
+
+  const isLocal =
+    ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ||
+    window.location.protocol === "file:";
+
+  const urls = isLocal
+    ? [forceFresh ? `./data/live_bilan.json?t=${Date.now()}` : "./data/live_bilan.json"]
+    : [
+        ...(forceFresh
+          ? ["https://api.github.com/repos/Matttgic/edge-ultime/contents/live_bilan.json?ref=donnees"]
+          : []),
+        `https://raw.githubusercontent.com/Matttgic/edge-ultime/donnees/live_bilan.json?t=${
+          forceFresh ? Date.now() : Math.floor(Date.now() / 60000)
+        }`,
+        "./data/live_bilan.json",
+      ];
+
+  try {
+    for (const url of urls) {
+      try {
+        const headers = url.includes("api.github.com")
+          ? { Accept: "application/vnd.github.raw+json" }
+          : undefined;
+        const resp = await fetch(url, { headers, cache: forceFresh ? "no-store" : "default" });
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        if (data && typeof data === "object") {
+          state.liveBilan = data;
+          renderLiveBilan();
+          return;
+        }
+      } catch (_) {
+        continue;
+      }
+    }
+  } finally {
+    state.liveRefreshing = false;
+    if (btn) btn.textContent = "Rafraîchir";
+  }
+}
+
+function renderLiveEquitySvg(curve) {
+  const svg = document.getElementById("live-equity-svg");
+  if (!svg) return;
+
+  const W = 640;
+  const H = 190;
+  if (!Array.isArray(curve) || curve.length === 0) {
+    svg.innerHTML = `
+      <line x1="48" y1="115" x2="612" y2="115" stroke="var(--rule-light)" stroke-dasharray="3 3" />
+      <text x="330" y="96" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="11.5">
+        Courbe P&amp;L en attente des premiers paris réglés (0 pari clôturé pour l'instant)
+      </text>
+    `;
+    return;
+  }
+
+  const m = { top: 18, right: 24, bottom: 26, left: 56 };
+  const pw = W - m.left - m.right;
+  const ph = H - m.top - m.bottom;
+
+  const vals = curve.flatMap((d) => [Number(d.profit_u || 0), Number(d.expected_u || 0), 0]);
+  const minY = Math.min(-1, ...vals) - 0.5;
+  const maxY = Math.max(1, ...vals) + 0.5;
+  const n = Math.max(1, curve.length - 1);
+
+  const xScale = (i) => m.left + (i / n) * pw;
+  const yScale = (v) => m.top + ph - ((v - minY) / Math.max(0.1, maxY - minY)) * ph;
+
+  const profitPath = "M " + curve.map((d, i) => `${xScale(i).toFixed(1)},${yScale(d.profit_u || 0).toFixed(1)}`).join(" L ");
+  const evPath = "M " + curve.map((d, i) => `${xScale(i).toFixed(1)},${yScale(d.expected_u || 0).toFixed(1)}`).join(" L ");
+  const zeroY = yScale(0).toFixed(1);
+  const last = curve[curve.length - 1];
+  const lx = xScale(curve.length - 1).toFixed(1);
+  const ly = yScale(last.profit_u || 0).toFixed(1);
+
+  svg.innerHTML = `
+    <line x1="${m.left}" y1="${zeroY}" x2="${W - m.right}" y2="${zeroY}" stroke="var(--rule-mid)" stroke-dasharray="3 3" />
+    <text x="${m.left - 8}" y="${Number(zeroY) + 4}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">0 u</text>
+    <path d="${evPath}" fill="none" stroke="var(--ink-muted)" stroke-width="1.4" stroke-dasharray="4 3" />
+    <path d="${profitPath}" fill="none" stroke="var(--accent)" stroke-width="2.4" />
+    <circle cx="${lx}" cy="${ly}" r="4" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="2" />
+    <text x="${m.left}" y="${H - 6}" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">#1 (${escapeHtml(last.date || "")})</text>
+    <text x="${W - m.right}" y="${H - 6}" text-anchor="end" fill="var(--accent)" font-family="var(--font-mono)" font-size="10">Cumul ${(last.profit_u >= 0 ? "+" : "") + Number(last.profit_u || 0).toFixed(2)} u</text>
+  `;
+}
+
+function renderLiveBilan() {
+  const data = state.liveBilan;
+  if (!data) return;
+
+  const srv = data.server || {};
+  const cyclesDone = Number(srv.cycles_done || 0);
+  const isLive = data.status === "live" && (cyclesDone > 0 || Boolean(srv.sports_heartbeat) || Boolean(srv.turf_heartbeat));
+  const updatedDt = data.updated_at ? new Date(data.updated_at) : null;
+  const ageMin = updatedDt && !Number.isNaN(updatedDt.getTime()) ? (Date.now() - updatedDt.getTime()) / 60000 : null;
+  const isFresh = isLive && ageMin !== null && ageMin < 30;
+
+  // Topbar pill & nav indicator
+  const pill = document.getElementById("topbar-live-pill");
+  const pillDot = document.getElementById("topbar-live-dot");
+  const pillText = document.getElementById("topbar-live-text");
+  const navDot = document.getElementById("nav-bilan-dot");
+  if (pill && pillDot && pillText) {
+    pill.className = `live-pill ${isFresh ? "online" : "offline"}`;
+    pillDot.className = `dot ${isFresh ? "dot-ok" : "dot-warn"}`;
+    pillText.textContent = isFresh
+      ? `Contabo · Live (${cyclesDone} c.)`
+      : isLive
+        ? `Contabo · ${formatRelativeTimeFr(data.updated_at)}`
+        : "Contabo · Attente synchro";
+  }
+  if (navDot) {
+    navDot.className = `tab-dot ${isFresh ? "ok" : "warn"}`;
+  }
+
+  const updBadge = document.getElementById("live-updated-badge");
+  if (updBadge) {
+    updBadge.className = `tag ${isFresh ? "tag-ok" : "tag-info"}`;
+    updBadge.textContent = data.updated_at ? `Synchro : ${formatRelativeTimeFr(data.updated_at)}` : "Synchro : non activée";
+  }
+
+  // Bandeau Accueil
+  const accDot = document.getElementById("accueil-live-dot");
+  const accTitle = document.getElementById("accueil-live-title");
+  const accSub = document.getElementById("accueil-live-sub");
+  const sportsAll = data.sports_ledger?.all || {};
+  const kpis = sportsAll.kpis || {};
+  const userKpis = data.user_bets?.kpis || {};
+  const turf = data.turf_ledger || {};
+  const opps = Array.isArray(data.current_opportunities) ? data.current_opportunities : [];
+
+  if (accDot && accTitle && accSub) {
+    accDot.className = `dot ${isFresh ? "dot-ok" : "dot-warn"}`;
+    if (isLive) {
+      const shb = srv.sports_heartbeat || {};
+      accTitle.innerHTML = `Contabo actif — ${cyclesDone} cycles complétés · ${opps.length} opportunité(s) active(s)`;
+      accSub.textContent = `Dernier scan ${formatRelativeTimeFr(data.updated_at)} · ${shb.matched_matches || 0} matchs croisés · Paper Sports : ${kpis.total || 0} paris · Turf T-1 : ${turf.gate1?.current_settled || 0}/100 (${String(turf.turf_mode || "paper").toUpperCase()}).`;
+    } else {
+      accTitle.innerHTML = `Statut Contabo : en attente de synchronisation vers la branche <code>donnees</code>`;
+      accSub.innerHTML = `Votre bot scanne sur Contabo mais aucune mise n'est jouée automatiquement : activez <code>EDGE_GITHUB_TOKEN</code> sur le serveur pour remonter le live ici toutes les 5 min.`;
+    }
+  }
+
+  // Status banner inside Bilan & Live
+  const banner = document.getElementById("live-status-banner");
+  if (banner) {
+    if (isLive) {
+      const shb = srv.sports_heartbeat || {};
+      banner.className = "status-banner online";
+      banner.innerHTML = `
+        <div class="status-banner-main">
+          <div style="font-weight: 600; font-size: 0.94rem;">
+            Serveur Contabo synchronisé (${escapeHtml(formatRelativeTimeFr(data.updated_at))}) — ${cyclesDone} cycles exécutés
+          </div>
+          <p style="margin: 0.3rem 0 0; font-size: 0.83rem; color: var(--ink-secondary);">
+            Bankroll : <strong class="mono">${Number(srv.bankroll_eur || 1000).toLocaleString("fr-FR")} €</strong> ·
+            Dernier cycle : <span class="mono">${shb.sharp_quotes || 0} cotes sharp / ${shb.book_quotes || 0} cotes ANJ (${shb.matched_matches || 0} matchs)</span> ·
+            Turf : <code>${escapeHtml(String(turf.turf_mode || "paper").toUpperCase())}</code> ·
+            Alertes envoyées (72 h) : <strong class="mono">${data.alerts?.sent_72h || 0}</strong> (file récap : ${data.alerts?.pending_recap || 0}).
+          </p>
+        </div>
+      `;
+    } else {
+      banner.className = "status-banner pending";
+      banner.innerHTML = `
+        <div class="status-banner-main">
+          <div style="font-weight: 600; font-size: 0.94rem;">En attente de la première synchronisation automatique depuis Contabo</div>
+          <p style="margin: 0.35rem 0 0; font-size: 0.84rem; color: var(--ink-secondary); max-width: 74ch;">
+            Votre bot tourne déjà sur Contabo, mais deux choses expliquent « 0 pari » :
+            <strong>(1)</strong> le moteur n'exécute jamais de mise automatique sans vous alerter sur Pushover,
+            et <strong>(2)</strong> la synchro vers cet onglet (<code>EDGE_GITHUB_TOKEN</code> → branche <code>donnees</code>) vient d'être ajoutée dans cette mise à jour.
+          </p>
+          <div class="sync-cmd-row">
+            <code class="deploy-cmd" id="sync-deploy-cmd">sudo bash -c 'git -C /opt/edge-ultime pull --ff-only &amp;&amp; bash /opt/edge-ultime/serveur/installer.sh'</code>
+            <button type="button" id="copy-sync-cmd-btn" class="btn-ghost" style="padding: 0.28rem 0.65rem; font-size: 0.75rem; white-space: nowrap;">Copier</button>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // 4 KPI Cards
+  document.getElementById("live-kpi-paper-cnt").textContent = String(kpis.total || 0);
+  document.getElementById("live-kpi-paper-sub").textContent = `${data.sports_ledger?.jouer_kpis?.total || 0} JOUER · ${kpis.pending || 0} en attente · ${(kpis.won || 0) + (kpis.lost || 0)} réglés`;
+
+  const roiEl = document.getElementById("live-kpi-roi");
+  const roiPct = Number(kpis.roi_pct || 0);
+  roiEl.textContent = fmtRawPct(roiPct);
+  roiEl.className = `kpi-value ${roiPct > 0 ? "pos" : ""}`;
+  document.getElementById("live-kpi-profit-sub").textContent = `${(kpis.profit_u >= 0 ? "+" : "") + Number(kpis.profit_u || 0).toFixed(2)} u · EV attendue ${(kpis.expected_u >= 0 ? "+" : "") + Number(kpis.expected_u || 0).toFixed(2)} u`;
+
+  const clvTxt = kpis.avg_clv_pct != null ? fmtRawPct(Number(kpis.avg_clv_pct), true, 2) : "—";
+  const pclvTxt = kpis.avg_playable_clv_pct != null ? fmtRawPct(Number(kpis.avg_playable_clv_pct), true, 2) : "—";
+  document.getElementById("live-kpi-clv").textContent = `${clvTxt} / ${pclvTxt}`;
+  document.getElementById("live-kpi-clv-sub").textContent = `${kpis.clv_samples || 0} échantillons · battu ${kpis.clv_beat_rate_pct != null ? fmtRawPct(Number(kpis.clv_beat_rate_pct), false) : "—"}`;
+
+  document.getElementById("live-kpi-real").textContent = fmtEur(Number(userKpis.profit_eur || 0), true, 2);
+  document.getElementById("live-kpi-real-sub").textContent = `${userKpis.total || 0} ticket(s) · misé ${fmtEur(Number(userKpis.staked_eur || 0), false, 0)} · edge-ultime add-bet`;
+
+  // Sources Health
+  const sources = Array.isArray(data.sources) ? data.sources : [];
+  const srcGrid = document.getElementById("live-sources-grid");
+  const srcBadge = document.getElementById("live-sources-badge");
+  if (srcGrid && srcBadge) {
+    if (sources.length === 0) {
+      srcBadge.textContent = "En attente";
+      srcBadge.className = "tag tag-info";
+      srcGrid.innerHTML = `<div class="empty-inline">Aucune remontée de flux enregistrée pour le moment dans <code>live_bilan.json</code>.</div>`;
+    } else {
+      const okCount = sources.filter((s) => s.ok).length;
+      srcBadge.textContent = `${okCount}/${sources.length} OK`;
+      srcBadge.className = `tag ${okCount >= sources.length - 1 ? "tag-ok" : "tag-warn"}`;
+      srcGrid.innerHTML = sources
+        .map(
+          (s) => `
+          <div class="source-item">
+            <span class="source-name"><span class="dot ${s.ok ? "dot-ok" : "dot-bad"}"></span>${escapeHtml(s.display_name || s.source_name)}</span>
+            <span class="mono" style="color: var(--ink-muted); font-size: 0.72rem; white-space: nowrap;">
+              ${s.ok ? `${Number(s.quotes_count || 0).toLocaleString("fr-FR")} q${s.age_median_s != null ? ` · ${s.age_median_s}s` : ""}` : escapeHtml(s.last_error || "KO")}
+            </span>
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  // ANJ Limitations
+  const anj = Array.isArray(data.anj_limitations) ? data.anj_limitations : [];
+  const anjGrid = document.getElementById("live-anj-grid");
+  if (anjGrid) {
+    const activeAnj = anj.filter((a) => (a.total || 0) > 0 || a.limited);
+    if (activeAnj.length === 0) {
+      anjGrid.innerHTML = `<div class="empty-inline">0 alerte plafonnée journalisée sur vos comptes ANJ.</div>`;
+    } else {
+      anjGrid.innerHTML = activeAnj
+        .map(
+          (a) => `
+          <div class="anj-item">
+            <span><strong>${escapeHtml(a.bookmaker)}</strong></span>
+            <span class="mono ${a.limited ? "val-neg" : ""}">${a.plafonnes}/${a.total} (${Math.round((a.ratio || 0) * 100)} %)</span>
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  // Turf Porte 1
+  const gate1 = turf.gate1 || {};
+  const settledT1 = Number(gate1.current_settled || 0);
+  const targetT1 = Number(gate1.target_settled || 100);
+  const pctT1 = Math.min(100, Math.round((settledT1 / Math.max(1, targetT1)) * 100));
+  const modeTag = document.getElementById("live-turf-mode-tag");
+  if (modeTag) {
+    const isPaper = String(turf.turf_mode || "paper") !== "live";
+    modeTag.className = `tag ${isPaper ? "tag-warn" : "tag-ok"}`;
+    modeTag.textContent = isPaper ? `MODE PAPER (${Number(turf.stake_eur || 2)} € virtuel)` : `MODE LIVE (${Number(turf.stake_eur || 2)} €)`;
+  }
+  document.getElementById("live-turf-gate1-text").textContent = `${settledT1} / ${targetT1} paris T-1 réglés (${pctT1} %)`;
+  document.getElementById("live-turf-t1-roi").textContent = `ROI T-1 : ${settledT1 > 0 ? fmtRawPct(Number(gate1.current_roi_t1_pct || 0)) : "—"} (cible ≥ +5,0 %)`;
+  document.getElementById("live-turf-progress-bar").style.width = `${pctT1}%`;
+  document.getElementById("live-turf-hist-days").textContent = `${turf.history_days || 0} j`;
+  document.getElementById("live-turf-signals").textContent = `${turf.total_signals || 0} (${turf.t1?.n || 0} T-1)`;
+  document.getElementById("live-turf-profit").textContent = fmtEur(Number(turf.profit_eur || 0));
+
+  const turfStrats = Array.isArray(turf.by_strategy) ? turf.by_strategy : [];
+  const stratsEl = document.getElementById("live-turf-strats");
+  if (stratsEl) {
+    stratsEl.innerHTML =
+      turfStrats.length === 0
+        ? "Le daemon <code>edge-ultime-turf.service</code> enregistre automatiquement les signaux PMU T-4 / T-2 / T-1 sans miser d'euro réel."
+        : turfStrats
+            .slice(0, 6)
+            .map(
+              (s) =>
+                `<span class="tag tag-info" style="margin: 0.15rem 0.25rem 0 0;">${escapeHtml(s.strategie)} · ${s.settled}/${s.n} · ${s.settled > 0 ? fmtRawPct(s.roi_pct) : "paper"}</span>`
+            )
+            .join("");
+  }
+
+  // Active opportunities table
+  const oppsCount = document.getElementById("live-opps-count");
+  const oppsBody = document.getElementById("live-opps-tbody");
+  if (oppsCount && oppsBody) {
+    oppsCount.textContent = `${opps.length} active(s)`;
+    oppsCount.className = `tag ${opps.some((o) => o.verdict === "JOUER") ? "tag-ok" : "tag-info"}`;
+    if (opps.length === 0) {
+      oppsBody.innerHTML = `
+        <tr>
+          <td colspan="7" style="color: var(--ink-muted); padding: 1rem 0.75rem; white-space: normal;">
+            Aucune opportunité active sur ce cycle (seuil strict ≤ 60 s, edge ≥ +3,5 %, Anti-Steam). Sur 8 064 détections brutes passées, seules ~5/jour passaient tous les filtres.
+          </td>
+        </tr>`;
+    } else {
+      oppsBody.innerHTML = opps
+        .slice(0, 30)
+        .map((o) => {
+          const lineStr = o.line != null ? ` (${o.line})` : "";
+          const badgeCls = o.verdict === "JOUER" ? "tag-ok" : o.verdict === "SURVEILLER" ? "tag-warn" : "tag-bad";
+          return `
+            <tr>
+              <td data-label="Match"><strong>${escapeHtml(o.home || "")} – ${escapeHtml(o.away || "")}</strong><div class="mono" style="font-size:0.72rem;color:var(--ink-muted);">${escapeHtml(o.sport || "")} · ${escapeHtml(o.market || "")} ${escapeHtml(o.outcome || "")}${escapeHtml(lineStr)}</div></td>
+              <td data-label="Bookmaker">${escapeHtml(o.bookmaker_label || o.bookmaker || "")}</td>
+              <td data-label="Cote / Juste" class="num">${Number(o.book_odds || 0).toFixed(2)} <span style="color:var(--ink-muted);">(${Number(o.fair_odds || 0).toFixed(2)})</span></td>
+              <td data-label="Edge brut" class="num val-pos">+${((o.raw_edge || 0) * 100).toFixed(1)} %</td>
+              <td data-label="Kelly" class="num">${fmtEur(Number(o.kelly_stake_eur || 0), false, 0)}</td>
+              <td data-label="Sources"><span class="mono" style="font-size:0.74rem;">${escapeHtml((o.sharp_sources || []).join(", "))}${o.sharp_age_s != null ? ` · ${o.sharp_age_s}s` : ""}</span></td>
+              <td data-label="Verdict"><span class="tag ${badgeCls}">${escapeHtml(o.verdict || "")}</span></td>
+            </tr>`;
+        })
+        .join("");
+    }
+  }
+
+  // Equity SVG + Journal table
+  const curve = Array.isArray(sportsAll.curve) ? sportsAll.curve : [];
+  const curveBadge = document.getElementById("live-curve-badge");
+  if (curveBadge) {
+    curveBadge.textContent = `${(kpis.won || 0) + (kpis.lost || 0)} pari(s) réglé(s)`;
+  }
+  renderLiveEquitySvg(curve);
+  renderLiveBetsTable();
+}
+
+function renderLiveBetsTable() {
+  const data = state.liveBilan;
+  const tbody = document.getElementById("live-bets-tbody");
+  if (!tbody || !data) return;
+
+  const filter = state.liveBetFilter;
+  const sportsBets = Array.isArray(data.sports_ledger?.all?.bets) ? data.sports_ledger.all.bets : [];
+  const userBets = Array.isArray(data.user_bets?.bets) ? data.user_bets.bets : [];
+  const turfBets = Array.isArray(data.turf_ledger?.recent_bets) ? data.turf_ledger.recent_bets : [];
+
+  let rows = [];
+  if (filter === "real") {
+    rows = userBets.map((b) => ({
+      date: String(b.created_at || "").slice(0, 10),
+      label: b.match_label || "",
+      sub: `${b.sport || ""} · ${b.selection || ""}`,
+      book: b.bookmaker || "",
+      odds: Number(b.odds || 0).toFixed(2),
+      stake: fmtEur(Number(b.stake_eur || 0), false, 1),
+      clv: "Réel",
+      status: b.status || "pending",
+      gain: b.profit_eur != null ? fmtEur(Number(b.profit_eur), true, 2) : "En attente",
+    }));
+  } else if (filter === "turf") {
+    rows = turfBets.map((b) => ({
+      date: String(b.date || "").slice(0, 10),
+      label: `Course ${b.course_id || ""} · #${b.num || "?"} ${b.nom || ""}`,
+      sub: `${b.pari || ""} · ${b.fenetre || "T-4"} (${b.mode || "paper"})`,
+      book: b.strategie || "",
+      odds: b.cote_vue != null ? Number(b.cote_vue).toFixed(2) : "—",
+      stake: `${fmtEur(Number(b.mise_eur || 2), false, 0)}`,
+      clv: b.ev != null ? fmtRawPct((Number(b.ev) - 1) * 100, true, 1) : "—",
+      status: b.regle ? (Number(b.profit_eur || 0) >= 0 ? "won" : "lost") : "pending",
+      gain: b.regle && b.profit_eur != null ? fmtEur(Number(b.profit_eur), true, 2) : "Paper",
+    }));
+  } else {
+    const baseSports = filter === "jouer" ? sportsBets.filter((b) => b.verdict === "JOUER") : sportsBets;
+    rows = baseSports.map((b) => ({
+      date: String(b.created_at || "").slice(0, 10),
+      label: `${b.home || ""} – ${b.away || ""}`,
+      sub: `${b.sport || ""} · ${b.market || ""} ${b.outcome || ""}${b.line != null ? ` (${b.line})` : ""}`,
+      book: `${b.bookmaker_label || b.bookmaker || ""} (${b.verdict || ""})`,
+      odds: Number(b.book_odds || 0).toFixed(2),
+      stake: `+${((b.raw_edge || 0) * 100).toFixed(1)}% · ${((b.kelly_stake_pct || 0) * 100).toFixed(1)}%`,
+      clv: b.clv != null ? fmtPct(Number(b.clv), true, 2) : "—",
+      status: b.status || "pending",
+      gain: b.profit_units != null ? `${b.profit_units >= 0 ? "+" : ""}${Number(b.profit_units).toFixed(2)} u` : "En attente",
+    }));
+  }
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="color: var(--ink-muted); padding: 1rem 0.75rem; white-space: normal;">
+          Aucun pari dans cette catégorie pour le moment (consultez « Historique 7 dépôts » pour les 343 paris audités passés).
+        </td>
+      </tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .slice(0, 50)
+    .map((r) => {
+      const cls = r.status === "won" ? "val-pos" : r.status === "lost" ? "val-neg" : "";
+      return `
+        <tr>
+          <td data-label="Date" class="mono">${escapeHtml(r.date)}</td>
+          <td data-label="Match / Course"><strong>${escapeHtml(r.label)}</strong><div class="mono" style="font-size:0.71rem;color:var(--ink-muted);">${escapeHtml(r.sub)}</div></td>
+          <td data-label="Book / Stratégie">${escapeHtml(r.book)}</td>
+          <td data-label="Cote" class="num">${escapeHtml(r.odds)}</td>
+          <td data-label="Edge / Mise" class="num">${escapeHtml(r.stake)}</td>
+          <td data-label="CLV" class="num">${escapeHtml(r.clv)}</td>
+          <td data-label="Statut" class="num ${cls}">${escapeHtml(r.gain)}</td>
+        </tr>`;
+    })
+    .join("");
+}
+
+function renderHistoricalBilan() {
+  if (!state.data?.piliers) return;
+  const p = state.data.piliers;
+  const p1 = p.P1_value_sports.jouee_60s_kelly_1_8;
+  const p2 = p.P2_turf_pmu;
+  const p3 = p.P3_props_us;
+  const p4 = p.P4_euria_milieux;
+  const p56 = p.P5_P6_boosts_lab;
+
+  document.getElementById("hist-kpi-p1-roi").textContent = fmtPct(p1.full.roi);
+  document.getElementById("hist-kpi-p1-sub").textContent = `${fmtEur(p1.full.gain)} gain · CLV ${fmtPct(p1.full.clv_match, true, 2)}`;
+  document.getElementById("hist-kpi-oos-roi").textContent = fmtPct(p1.oos_post_20_11.roi);
+  document.getElementById("hist-kpi-oos-sub").textContent = `${fmtEur(p1.oos_post_20_11.gain)} gain · CLV ${fmtPct(p1.oos_post_20_11.clv_match, true, 2)}`;
+  document.getElementById("hist-kpi-p4-roi").textContent = fmtPct(p4.phase_a_stricte_upm.roi_100, true, 2);
+
+  const booksBody = document.getElementById("hist-bookmakers-tbody");
+  if (booksBody && p1.par_bookmaker) {
+    const entries = Object.entries(p1.par_bookmaker).sort((a, b) => Number(b[1].gain || 0) - Number(a[1].gain || 0));
+    booksBody.innerHTML = entries
+      .map(
+        ([name, r]) => `
+        <tr>
+          <td data-label="Bookmaker"><strong>${escapeHtml(name)}</strong></td>
+          <td data-label="Paris" class="num">${r.n}</td>
+          <td data-label="Mises €" class="num">${fmtEur(r.mises, false)}</td>
+          <td data-label="Gain €" class="num ${r.gain >= 0 ? "val-pos" : "val-neg"}">${fmtEur(r.gain)}</td>
+          <td data-label="ROI" class="num ${r.roi >= 0 ? "val-pos" : "val-neg"}">${fmtPct(r.roi)}</td>
+          <td data-label="CLV Match" class="num">${fmtPct(r.clv_match, true, 2)}</td>
+          <td data-label="DD Max €" class="num">${fmtEur(r.max_dd_eur, false)}</td>
+          <td data-label="Sharpe" class="num">${Number(r.sharpe_annuel || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        </tr>`
+      )
+      .join("");
+  }
+
+  const pillarsBody = document.getElementById("hist-pillars-tbody");
+  if (pillarsBody) {
+    const summaryRows = [
+      ["P1 · Value Sports ≤60s", "8 064 bruts → 343 joués (05/10 → 08/12/2026)", `${fmtEur(p1.full.gain)} (${fmtPct(p1.full.roi)}) · OOS +22,0 %`, "Actif 60s sur Contabo"],
+      ["P2 · Turf PMU INTERNET", "509k partants 2026 + 31k Holdout 24–25", `CG +15,0 % (z 3,7) · CP +10,0 % (z 3,2) · 2026 ${fmtPct(p2.strategies["couple_CG_1.30"].roi_2026)}`, "Porte 1 Paper en cours"],
+      ["P3 · Props NBA / NHL", "148 papier (cotes-value) + 16 réglés (props_us)", `CLV +3,23 % papier · ${fmtPct(p3.cotes_lab_props_us.roi)} (${fmtEur(p3.cotes_lab_props_us.gain)})`, "Actif via Contabo US"],
+      ["P4 · Milieux Euria Phase A", "19 730 épisodes audités", `Phase A ${fmtPct(p4.phase_a_stricte_upm.roi_100, true, 2)} · Pinnacle 2L ${fmtPct(p4.pinnacle_exact_ev_pos_upm.roi_100, true, 2)}`, "Actif 300s (1 EV/match)"],
+      ["P5 · Football EP+2", "regles_speciales cotes-lab + Dixon-Coles", `${fmtPct(p56.cotes_lab_live.regles_speciales.roi)} (n=3) · +1,5 % à +4 % edge`, "Actif Winamax / Betclic"],
+      ["P6 · Boosts & Promos", "979 boosts historiques vs 95 couverts/filtrés", `À l'aveugle −6,6 % → Filtrés ${fmtPct(p56.cotes_value_boosts_95.roi)} (${fmtEur(p56.cotes_value_boosts_95.gain)})`, "Couvert arithmétique seul"],
+    ];
+    pillarsBody.innerHTML = summaryRows
+      .map(
+        (r) => `
+        <tr>
+          <td data-label="Pilier"><strong>${escapeHtml(r[0])}</strong></td>
+          <td data-label="Échantillon">${escapeHtml(r[1])}</td>
+          <td data-label="Résultat net" class="mono">${escapeHtml(r[2])}</td>
+          <td data-label="Statut"><span class="tag tag-info">${escapeHtml(r[3])}</span></td>
+        </tr>`
+      )
+      .join("");
+  }
+}
+
+// ============================================================================
+// 11. Liaison des contrôles & Initialisation
 // ============================================================================
 function wireControls() {
+  document.querySelectorAll("[data-page-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setActivePage(btn.dataset.pageTab);
+    });
+  });
+
+  document.querySelectorAll("[data-go-page]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      if (el.tagName === "A") e.preventDefault();
+      if (el.dataset.goSubtab) {
+        setSubTab(el.dataset.goPage, el.dataset.goSubtab);
+      }
+      setActivePage(el.dataset.goPage);
+    });
+  });
+
+  document.querySelectorAll("[data-subtab-group][data-subtab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setSubTab(btn.dataset.subtabGroup, btn.dataset.subtab);
+    });
+  });
+
+  window.addEventListener("hashchange", resolveRouteFromLocation);
+
+  document.getElementById("refresh-live-btn")?.addEventListener("click", () => {
+    fetchLiveBilan(true);
+  });
+
+  document.querySelectorAll("[data-live-bet-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.liveBetFilter = btn.dataset.liveBetFilter;
+      document.querySelectorAll("[data-live-bet-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderLiveBetsTable();
+    });
+  });
+
+  document.addEventListener("click", async (ev) => {
+    const syncBtn = ev.target.closest("#copy-sync-cmd-btn");
+    if (syncBtn) {
+      const el = document.getElementById("sync-deploy-cmd");
+      if (!el) return;
+      await copyTextSafe(el.textContent.trim());
+      const prev = syncBtn.textContent;
+      syncBtn.textContent = "Copié ✓";
+      setTimeout(() => {
+        syncBtn.textContent = prev;
+      }, 1800);
+    }
+  });
+
   document.querySelectorAll("[data-horizon]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.horizon = btn.dataset.horizon;
@@ -1178,19 +1797,7 @@ function wireControls() {
     const btn = e.currentTarget;
     const cmdEl = document.getElementById("contabo-deploy-cmd");
     if (!cmdEl) return;
-    const cmdText = cmdEl.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(cmdText);
-    } catch (_) {
-      const ta = document.createElement("textarea");
-      ta.value = cmdText;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    }
+    await copyTextSafe(cmdEl.textContent.trim());
     const prev = btn.textContent;
     btn.textContent = "Copié ✓";
     setTimeout(() => {
@@ -1234,11 +1841,12 @@ async function init() {
   setupScrollIndicators();
   setupInfoPopover();
   wireControls();
+  resolveRouteFromLocation();
   renderRepos();
   renderPushScenario();
   renderPitfalls();
 
-  const [jsonRes, mdRes] = await Promise.allSettled([
+  const [jsonRes, mdRes, liveRes] = await Promise.allSettled([
     fetch("./data/backtest_1000eur.json").then((r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
@@ -1247,6 +1855,7 @@ async function init() {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.text();
     }),
+    fetchLiveBilan(false),
   ]);
 
   if (jsonRes.status === "fulfilled") {
@@ -1258,6 +1867,7 @@ async function init() {
     renderPillarDetail();
     renderCorrelationMatrix();
     renderDay1AndRoadmap();
+    renderHistoricalBilan();
   }
 
   if (mdRes.status === "fulfilled") {
@@ -1266,6 +1876,8 @@ async function init() {
   } else {
     setupPromptStudio("Impossible de charger ./data/PROMPT_ULTIME.md depuis cet environnement.");
   }
+
+  void liveRes;
 }
 
 init();

@@ -480,5 +480,37 @@ export const EXPLICATIONS = {
     titre: "Contenu exact servi depuis `./data/PROMPT_ULTIME.md`",
     texte: "Le texte affiché provient directement du fichier `PROMPT_ULTIME.md` versionné sur la branche `main` (incluant la dernière mise à jour des sections 3 et 8 pour Contabo US et Pushover).",
     preuve: "Copie via navigator.clipboard.writeText avec fallback automatique."
+  },
+
+  // === ONGLET BILAN & LIVE ===
+  bilan_live_sync: {
+    cat: "Synchronisation Contabo",
+    titre: "Comment Contabo pousse ce bilan toutes les 5 minutes",
+    texte: "À chaque cycle complet (toutes les 300 s), votre serveur Contabo construit `live_bilan.json` depuis SQLite WAL et les logs Turf paper, puis le pousse sur la branche `donnees` du dépôt GitHub via `EDGE_GITHUB_TOKEN`. Cette page lit ce fichier directement sans rebuilder GitHub Pages.",
+    preuve: "Aucun secret exposé : seul le bilan chiffré agrégé (cotes, CLV, heartbeats, KPIs) est exporté."
+  },
+  bilan_clv_live: {
+    cat: "Vérification Edge Réel",
+    titre: "CLV Théorique vs CLV Jouable (+3 min)",
+    texte: "La CLV simple compare votre cote d'alerte au prix juste Pinnacle juste avant le coup d'envoi (hors clôture figée < 20 min). La `clv_jouable` mesure la même cote sur le bookmaker français exactement 3 minutes après l'alerte pour prouver que la fenêtre est humainement jouable.",
+    preuve: "Seule la CLV jouable > 0 sur ≥ 200 paris OOS valide la Porte 2 avant passage en Kelly ¼."
+  },
+  bilan_turf_porte1: {
+    cat: "Turf PMU · Porte 1",
+    titre: "Pourquoi 100 paris T-1 paper avant le premier euro réel",
+    texte: "En pari mutuel PMU, 41 % des enjeux arrivent dans la dernière minute avant le départ : l'espérance affichée à T-4 est optimiste tant que la dilution finale n'est pas mesurée en conditions réelles. Contabo enregistre chaque course à T-4, T-2 et T-1 à blanc (0 € engagé) et règle le rapport payé.",
+    preuve: "Critère automatique Porte 1 : ≥ 100 paris T-1 réglés avec ROI ≥ +5,0 %."
+  },
+  bilan_historique_reels: {
+    cat: "Journalisation Réelle & 7 Dépôts",
+    titre: "Pourquoi « 0 € parié réel » tant que vous ne validez pas un ticket",
+    texte: "Par sécurité légale et anti-bug, Edge Ultime n'exécute jamais de mise automatique sur vos comptes ANJ : il scanne 24/7 sur Contabo et vous alerte sur Pushover uniquement quand toutes les conditions strictes sont réunies. Ajoutez vos tickets réels via `edge-ultime add-bet` pour suivre votre P&L réel séparément du paper trading.",
+    preuve: "La sous-vue « Historique 7 dépôts » expose dès maintenant l'intégralité des résultats audités (P1..P6)."
+  },
+  bilan_opportunites: {
+    cat: "Filtre Strict en Temps Réel",
+    titre: "Pourquoi le tableau des opportunités est souvent vide",
+    texte: "C'est normal : la règle stricte exige Pinnacle/Bourse frais ≤ 60 s (ou ≥ 2 sharps concordants), écart brut ≥ +3,5 % (+6–10 % sur Betclic solo), Anti-Steam WAL négatif et mise Kelly ⅛ ≥ 0,4 %. Sur 8 064 détections brutes passées, seuls 343 paris (~5/jour) passaient le filtre — d'où +17,1 % de ROI réel.",
+    preuve: "Aucune alerte inutile = protection du capital et économie du quota Pushover."
   }
 };

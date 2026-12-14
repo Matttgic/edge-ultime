@@ -115,3 +115,19 @@ def test_js_modules_syntaxe_valide(tmp_path: Path) -> None:
         proc = subprocess.run(["node", "--check", str(tmp_mjs)], capture_output=True, text=True)
         assert proc.returncode == 0, f"Erreur syntaxe ESM dans {fname} :\n{proc.stderr}"
 
+
+def test_multipage_views_et_live_bilan_fallback() -> None:
+    out = build_site()
+    assert out["live"].exists()
+    live_doc = json.loads(out["live"].read_text(encoding="utf-8"))
+    assert "schema_version" in live_doc
+    assert "sports_ledger" in live_doc
+    assert "turf_ledger" in live_doc
+
+    html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+    expected_pages = ("accueil", "bilan", "simulateur", "piliers", "contabo", "audit", "plan")
+    for p in expected_pages:
+        assert f'data-page="{p}"' in html, f"Page manquante : {p}"
+        assert f'data-page-tab="{p}"' in html, f"Onglet manquant : {p}"
+
+

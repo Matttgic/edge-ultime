@@ -845,3 +845,101 @@ def test_health_alert_core_only_and_streak_5(tmp_path: Path):
     assert len(alerts) == 1
     assert "Pinnacle" in alerts[0]["title"]
 
+
+def test_live_publisher_payload_turf_gate1_and_github_mock(tmp_path: Path, monkeypatch, capsys):
+    from types import SimpleNamespace
+    from edge_ultime.publisher import build_live_payload, export_and_publish, publish_to_github, write_live_snapshot
+
+    ddir = tmp_path / "live_data"
+    ddir.mkdir()
+    db = Database(ddir / "edge_ultime.db")
+    now = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+
+    # Seed cycles, sources, sports paper bets, user bets, alert log
+    opp = _make_opp(detected_at=now)
+    ledger = LedgerService(db)
+    ledger.record_cycle_opportunities([opp], now=now)
+    ledger.settle_paper_manual(1, "won", "2-1")
+    with db.connect() as conn:
+        conn.execute(
+            "INSERT INTO cycles(started_at, finished_at, mode, duration_s, sharp_quotes, book_quotes, matched_matches, opportunities_count, status) VALUES (?, ?, 'complete', 12.4, 5000, 8000, 120, 1, 'done')",
+            (now.isoformat(), now.isoformat()),
+        )
+        conn.execute(
+            "INSERT INTO current_opportunities(id, payload_json, updated_at) VALUES (?, ?, ?)",
+            (opp.id, json.dumps(opp.model_dump(mode="json")), now.isoformat()),
+        )
+    db.upsert_source_health(
+        {"source_name": "pinnacle", "display_name": "Pinnacle", "role": "sharp", "ok": True, "quotes_count": 5000, "matches_count": 90, "latency_ms": 210, "last_ok_at": now.isoformat(), "last_error": None, "age_median_s": 12, "updated_at": now.isoformat()}
+    )
+    db.mark_alert_sent("push|val|opp1", now)
+
+    # Turf Store with T-1 settled bets (+10 % ROI) & T-2 pending
+    store = Store(ddir / "turf")
+    today_d = now.date()
+    df_turf = pd.DataFrame(
+        [
+            {"ts": 1000, "date": today_d.isoformat(), "course_id": "R1C1", "fenetre": "T-1", "strategie": "couple_CG_1.30", "pari": "CG", "num": 4, "nom": "4-9", "cote_vue": 5.0, "ev": 1.25, "mise_eur": 2.0, "regle": True, "gain": 0.15, "mode": "paper"},
+            {"ts": 2000, "date": today_d.isoformat(), "course_id": "R1C2", "fenetre": "T-1", "strategie": "sp_P_1.05", "pari": "P", "num": 2, "nom": "A", "cote_vue": 2.1, "ev": 1.12, "mise_eur": 2.0, "regle": True, "gain": 0.05, "mode": "paper"},
+            {"ts": 3000, "date": today_d.isoformat(), "course_id": "R1C3", "fenetre": "T-2", "strategie": "couple_CP_1.30", "pari": "CP", "num": 1, "nom": "1-3", "cote_vue": 3.4, "ev": 1.18, "mise_eur": 2.0, "regle": False, "gain": float("nan"), "mode": "paper"},
+        ]
+    )
+    store.write("paper", today_d, df_turf)
+
+    # CLI add-bet + bilan
+    rc_bet = cli_main(["--data-dir", str(ddir), "add-bet", "--sport", "tennis", "--match", "Sinner vs Alcaraz", "--bookmaker", "pmu", "--selection", "Sinner", "--odds", "2.10", "--stake", "15"])
+    assert rc_bet == 0
+    capsys.readouterr()
+
+    payload = build_live_payload(ddir, db, env={"EDGE_BANKROLL": "1000", "EDGE_GITHUB_TOKEN": "secret-should-not-leak"}, now=now)
+    raw_txt = json.dumps(payload)
+    assert "secret-should-not-leak" not in raw_txt
+    assert payload["status"] == "live"
+    assert payload["server"]["cycles_done"] == 1
+    assert len(payload["current_opportunities"]) == 1
+    assert payload["sports_ledger"]["all"]["kpis"]["won"] == 1
+    assert payload["user_bets"]["kpis"]["total"] == 1
+    assert payload["turf_ledger"]["gate1"]["current_settled"] == 2
+    assert payload["turf_ledger"]["gate1"]["current_roi_t1_pct"] == 10.0
+    assert payload["turf_ledger"]["gate1"]["passed"] is False  # < 100 paris réglés
+
+    snap = write_live_snapshot(ddir, payload)
+    assert snap.exists()
+
+    # Mock GitHub GET 200 -> PUT 200
+    calls: list[tuple[str, str, dict]] = []
+
+    def fake_gh_ok(method, url, **kwargs):
+        calls.append((method, url, kwargs))
+        if method == "GET":
+            return SimpleNamespace(status_code=200, json=lambda: {"sha": "deadbeef123"})
+        return SimpleNamespace(status_code=200, json=lambda: {"commit": {"sha": "newsha"}})
+
+    pub_ok = export_and_publish(ddir, db, env={"EDGE_GITHUB_TOKEN": "tok", "EDGE_GITHUB_BRANCH": "donnees"}, http_request=fake_gh_ok, now=now)
+    assert pub_ok["published"] is True
+    assert len(calls) == 2
+    assert calls[1][0] == "PUT"
+    assert calls[1][2]["json"]["sha"] == "deadbeef123"
+    assert calls[1][2]["json"]["branch"] == "donnees"
+
+    # Mock GitHub 403 ne doit jamais planter
+    def fake_gh_403(_method, _url, **_kwargs):
+        return SimpleNamespace(status_code=403, json=lambda: {})
+
+    pub_err = publish_to_github(payload, env={"EDGE_GITHUB_TOKEN": "tok"}, http_request=fake_gh_403)
+    assert pub_err["published"] is False
+    assert "403" in pub_err["reason"]
+
+    # CLI bilan & publish
+    assert cli_main(["--data-dir", str(ddir), "bilan"]) == 0
+    out_bilan = json.loads(capsys.readouterr().out)
+    assert out_bilan["status"] == "live"
+    assert out_bilan["user_bets_kpis"]["total"] == 1
+
+    monkeypatch.delenv("EDGE_GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    assert cli_main(["--data-dir", str(ddir), "publish"]) == 0
+    out_pub = json.loads(capsys.readouterr().out)
+    assert out_pub["detail"]["skipped"] is True
+
+

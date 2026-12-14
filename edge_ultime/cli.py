@@ -22,8 +22,11 @@ from edge_ultime.config import (
 )
 from edge_ultime.db import Database
 from edge_ultime.engine.daemon import run_sports_daemon
+from edge_ultime.engine.ledger import LedgerService
 from edge_ultime.engine.scanner import EdgeScanner
 from edge_ultime.engine.turf_daemon import run_turf_daemon
+from edge_ultime.models import UserBetCreate
+from edge_ultime.publisher import build_live_payload, export_and_publish
 
 
 def _mask(val: str) -> str:
@@ -40,6 +43,8 @@ def cmd_doctor(data_dir: Path) -> int:
     unibet_relay = env_str(None, "UNIBET_RELAIS_URL")
     betfair_relay = env_str(None, "BETFAIR_RELAIS_URL")
     hc = env_str(None, "HC_PING_URL", "EDGE_HC_PING_URL")
+    gh_pub_token = env_str(None, "EDGE_GITHUB_TOKEN", "GITHUB_TOKEN")
+    gh_pub_repo = env_str(None, "EDGE_GITHUB_REPO", default="Matttgic/edge-ultime")
 
     db = Database(data_dir / "edge_ultime.db")
     diag = {
@@ -57,6 +62,8 @@ def cmd_doctor(data_dir: Path) -> int:
         "unibet_relay_url": "SET" if unibet_relay else "ABSENT",
         "betfair_relay_url": "SET" if betfair_relay else "ABSENT",
         "hc_ping_url": "SET" if hc else "ABSENT",
+        "github_publish_token": _mask(gh_pub_token),
+        "github_publish_repo": gh_pub_repo,
         "sources_recorded": len(db.list_source_health()),
     }
     print(json.dumps(diag, indent=2, ensure_ascii=False))
@@ -111,6 +118,53 @@ def cmd_status(data_dir: Path) -> int:
     return 0
 
 
+def cmd_publish(data_dir: Path) -> int:
+    db = Database(data_dir / "edge_ultime.db")
+    res = export_and_publish(data_dir, db)
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_bilan(data_dir: Path) -> int:
+    db = Database(data_dir / "edge_ultime.db")
+    payload = build_live_payload(data_dir, db)
+    summary = {
+        "status": payload["status"],
+        "updated_at": payload["updated_at"],
+        "server": {
+            "bankroll_eur": payload["server"]["bankroll_eur"],
+            "cycles_done": payload["server"]["cycles_done"],
+            "turf_mode": payload["server"]["turf_mode"],
+        },
+        "active_opportunities": len(payload["current_opportunities"]),
+        "sports_kpis": payload["sports_ledger"]["all"]["kpis"],
+        "user_bets_kpis": payload["user_bets"]["kpis"],
+        "turf_gate1": payload["turf_ledger"]["gate1"],
+    }
+    print(json.dumps(summary, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_add_bet(data_dir: Path, args: argparse.Namespace) -> int:
+    db = Database(data_dir / "edge_ultime.db")
+    ledger = LedgerService(db)
+    bet = ledger.create_user_bet(
+        UserBetCreate(
+            sport=args.sport,
+            match_label=args.match,
+            bookmaker=args.bookmaker,
+            selection=args.selection,
+            odds=args.odds,
+            stake_eur=args.stake,
+            notes=args.notes,
+            url=args.url,
+        )
+    )
+    pub = export_and_publish(data_dir, db)
+    print(json.dumps({"bet": bet, "publish": pub}, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="edge-ultime", description="Bot de production Edge Ultime (Sports + Euria + EP+2 + Turf).")
     ap.add_argument("--data-dir", default=None, help="Dossier SQLite & heartbeats (défaut : $EDGE_DATA_DIR ou ./data)")
@@ -130,6 +184,18 @@ def main(argv: list[str] | None = None) -> int:
     p_tf.add_argument("--once", action="store_true")
 
     sub.add_parser("status", help="Affiche l'état complet (heartbeats, cycles, sources, paper bets)")
+    sub.add_parser("publish", help="Exporte live_bilan.json et pousse sur la branche GitHub donnees")
+    sub.add_parser("bilan", help="Affiche le bilan consolidé Sports, Turf Porte 1 et Paris réels")
+
+    p_bet = sub.add_parser("add-bet", help="Ajoute un pari réel dans user_bets et synchronise le site")
+    p_bet.add_argument("--sport", required=True)
+    p_bet.add_argument("--match", required=True)
+    p_bet.add_argument("--bookmaker", required=True)
+    p_bet.add_argument("--selection", required=True)
+    p_bet.add_argument("--odds", required=True, type=float)
+    p_bet.add_argument("--stake", required=True, type=float)
+    p_bet.add_argument("--notes", default="")
+    p_bet.add_argument("--url", default="")
 
     args = ap.parse_args(argv)
     logging.basicConfig(
@@ -153,6 +219,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "status":
         return cmd_status(ddir)
+    if args.cmd == "publish":
+        return cmd_publish(ddir)
+    if args.cmd == "bilan":
+        return cmd_bilan(ddir)
+    if args.cmd == "add-bet":
+        return cmd_add_bet(ddir, args)
     return 1
 
 

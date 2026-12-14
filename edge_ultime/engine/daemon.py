@@ -16,6 +16,7 @@ from edge_ultime.config import env_str, get_data_dir, get_periode_s, get_publica
 from edge_ultime.db import Database
 from edge_ultime.engine.scanner import EdgeScanner
 from edge_ultime.models import ScanSummary
+from edge_ultime.publisher import export_and_publish
 
 log = logging.getLogger("edge_ultime.daemon")
 
@@ -100,6 +101,12 @@ def run_sports_daemon(
             pushover.send_morning_recap(now=datetime.now(UTC))
             _write_heartbeat(ddir, summary, env=env)
             _ping_healthcheck(env)
+            if mode == "complete":
+                try:
+                    pub = export_and_publish(ddir, db, env=env)
+                    log.info("Synchro live_bilan.json : published=%s (%s)", pub.get("published"), pub.get("detail", {}).get("reason", "ok"))
+                except Exception as exc:
+                    log.warning("Synchro live_bilan.json échouée : %s", exc)
             log.info(
                 "Cycle #%s [%s] en %.1fs | sharps=%d books=%d matchs=%d JOUER=%d SURV=%d MID=%d EP2=%d push=%d(+%d récap)",
                 summary.cycle_id,

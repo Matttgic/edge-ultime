@@ -44,6 +44,9 @@ MIGRATE_KEYS = [
     "HC_PING_URL",
     "PERIODE_S",
     "PUBLICATION_S",
+    "EDGE_GITHUB_TOKEN",
+    "EDGE_GITHUB_REPO",
+    "EDGE_GITHUB_BRANCH",
 ]
 
 def parse_env(path: Path) -> dict[str, str]:
