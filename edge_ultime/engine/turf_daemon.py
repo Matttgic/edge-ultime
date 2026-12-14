@@ -28,17 +28,23 @@ from edge_ultime.turf.store import Store
 
 log = logging.getLogger("edge_ultime.turf_daemon")
 
-# Stratégies priorisées en cas d'approche du plafond quotidien
+# Stratégies bannis (biais favori, steam perdants, placemod_P_trot surajusté +0,6 % Holdout)
+_BANNED_STRATS: frozenset[str] = frozenset({"favori_G", "favori_P", "steam_G", "steam_P", "placemod_P_trot"})
+
+# Stratégies priorisées en cas d'approche du plafond (Holdout 2024-25 en tête)
 _STRAT_PRIO: dict[str, int] = {
-    "placemod_P_trot": 0,
-    "drz_P_fav": 1,
-    "placemod_P_fav": 2,
-    "placemod_P_1.05": 3,
-    "placemod_P_1.10": 4,
-    "sp_P_1.05": 5,
-    "sp_G_1.10": 6,
-    "modele_G_1.15": 7,
-    "modele_G_1.05": 8,
+    "couple_CG_1.30": 0,
+    "couple_CP_1.30": 1,
+    "sp_P_1.05": 2,
+    "sp_G_1.10": 3,
+    "matrice_CG_1.30": 4,
+    "drz_P_1.05": 5,
+    "drz_P_fav": 6,
+    "placemod_P_fav": 7,
+    "placemod_P_1.05": 8,
+    "placemod_P_1.10": 9,
+    "modele_G_1.15": 10,
+    "modele_G_1.05": 11,
 }
 
 
@@ -59,10 +65,17 @@ def _bootstrap_if_needed(client: PmuClient, store: Store, target_days: int = 14,
 
 
 def _active_window(mins_to_start: float) -> str | None:
-    """Retourne le palier T-30/T-10/T-4/T-2/T-1 correspondant à la distance au départ."""
-    for name, target_m in live.RELEVES.items():
-        if (target_m - 0.85) <= mins_to_start <= (target_m + 1.15):
-            return name
+    """Retourne le palier disjoint T-1 / T-2 / T-4 / T-10 / T-30 correspondant à la distance au départ."""
+    if 0.15 <= mins_to_start <= 1.45:
+        return "T-1"
+    if 1.45 < mins_to_start <= 2.65:
+        return "T-2"
+    if 3.15 <= mins_to_start <= 4.85:
+        return "T-4"
+    if 9.0 <= mins_to_start <= 11.2:
+        return "T-10"
+    if 28.5 <= mins_to_start <= 31.5:
+        return "T-30"
     return None
 
 
@@ -125,7 +138,9 @@ def process_turf_cycle(
             ctx = None
 
     count_key = f"turf_bets_count|{today_str}"
-    daily_bets = int(db.get_meta(count_key, "0") or "0")
+    win_counts: dict[str, int] = {
+        w: int(db.get_meta(f"{count_key}|{w}", "0") or "0") for w in live.DECISIONS
+    }
 
     prog = client.programme(today) or {}
     courses = [c for c in nz.courses_du_programme(prog, today) if c.get("offre_sg") and c.get("depart_ts")]
@@ -172,9 +187,11 @@ def process_turf_cycle(
         sig_df = sig_df.sort_values(["_prio", "ev"], ascending=[True, False])
 
         for _idx, row in sig_df.iterrows():
-            if daily_bets >= max_bets_day:
+            if win_counts.get(fenetre, 0) >= max_bets_day:
                 break
             strat = str(row["strategie"])
+            if strat in _BANNED_STRATS:
+                continue
             pari = str(row["pari"])
             num = int(row["num"])
             bet_dedup_key = f"turf_bet|{today_str}|{cid}|{fenetre}|{strat}|{num}|{pari}"
@@ -205,10 +222,10 @@ def process_turf_cycle(
             }
             paper_rows.append(rec)
             db.set_meta(bet_dedup_key, "1", now=ref_now)
-            daily_bets += 1
+            win_counts[fenetre] = win_counts.get(fenetre, 0) + 1
             signals_recorded += 1
 
-            # En mode live uniquement, alerte Pushover à T-1 (ou T-2 si pas encore notifié)
+            # En mode live uniquement, alerte Pushover à T-2 (fenêtre d'action unique, cap <= max_bets_day)
             if fenetre == live.ALERTE and mode == "live":
                 course_meta = {
                     **c,
@@ -217,13 +234,17 @@ def process_turf_cycle(
                 if pushover.send_turf_signal(rec, course_meta, now=ref_now):
                     push_sent += 1
 
+    total_daily_bets = sum(win_counts.values())
     if paper_rows:
         store.append("paper", today, pd.DataFrame(paper_rows))
-        db.set_meta(count_key, str(daily_bets), now=ref_now)
+        for w, cnt in win_counts.items():
+            db.set_meta(f"{count_key}|{w}", str(cnt), now=ref_now)
+        db.set_meta(count_key, str(total_daily_bets), now=ref_now)
 
     return {
         "date": today_str,
-        "daily_bets": daily_bets,
+        "daily_bets": total_daily_bets,
+        "daily_bets_by_window": dict(win_counts),
         "active_courses": len(courses),
         "snapshots_taken": snapshots_taken,
         "signals_recorded": signals_recorded,

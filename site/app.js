@@ -1511,8 +1511,13 @@ function renderLiveBilan() {
   const oppsCount = document.getElementById("live-opps-count");
   const oppsBody = document.getElementById("live-opps-tbody");
   if (oppsCount && oppsBody) {
-    oppsCount.textContent = `${opps.length} active(s)`;
-    oppsCount.className = `tag ${opps.some((o) => o.verdict === "JOUER") ? "tag-ok" : "tag-info"}`;
+    const hasJouer = opps.some((o) => o.verdict === "JOUER");
+    const hasSurv = opps.some((o) => o.verdict === "SURVEILLER");
+    const playCnt = opps.filter((o) => o.verdict === "JOUER" || o.verdict === "SURVEILLER").length;
+    const piegeCnt = opps.length - playCnt;
+    oppsCount.textContent =
+      piegeCnt > 0 ? `${playCnt} active(s) · ${piegeCnt} piège(s) filtré(s)` : `${playCnt} active(s)`;
+    oppsCount.className = `tag ${hasJouer ? "tag-ok" : hasSurv ? "tag-warn" : "tag-info"}`;
     if (opps.length === 0) {
       oppsBody.innerHTML = `
         <tr>

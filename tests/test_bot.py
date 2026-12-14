@@ -603,7 +603,7 @@ def test_scanner_e2e_and_turf_daemon_limits(tmp_path: Path):
         # 3 signaux par course × 10 courses = 30 candidats -> doit plafonner à 22 !
         live.signaux_course = lambda prep, _ctx, _mise: pd.DataFrame(
             [
-                {"strategie": "placemod_P_trot", "pari": "P", "course_id": prep["course_id"].iloc[0], "num": k, "nom": f"C{k}", "cote_vue": 3.5, "p_mkt": 0.28, "p_mod": 0.34, "ev": 0.15}
+                {"strategie": "couple_CP_1.30", "pari": "CP", "course_id": prep["course_id"].iloc[0], "num": k, "nom": f"C{k}", "cote_vue": 3.5, "p_mkt": 0.28, "p_mod": 0.34, "ev": 0.15}
                 for k in (1, 2, 3)
             ]
         )
@@ -941,5 +941,118 @@ def test_live_publisher_payload_turf_gate1_and_github_mock(tmp_path: Path, monke
     assert cli_main(["--data-dir", str(ddir), "publish"]) == 0
     out_pub = json.loads(capsys.readouterr().out)
     assert out_pub["detail"]["skipped"] is True
+
+
+def test_turf_per_window_quota_disjoint_windows_and_banned_filter(tmp_path: Path):
+    # 1) Fenêtres strictement disjointes (aucune course vue simultanément T-2 et T-1)
+    assert turf_daemon._active_window(1.25) == "T-1"
+    assert turf_daemon._active_window(1.45) == "T-1"
+    assert turf_daemon._active_window(1.46) == "T-2"
+    assert turf_daemon._active_window(2.00) == "T-2"
+    assert turf_daemon._active_window(2.65) == "T-2"
+    assert turf_daemon._active_window(2.90) is None
+    assert turf_daemon._active_window(4.00) == "T-4"
+
+    now = datetime(2026, 12, 14, 14, 0, tzinfo=UTC)
+    now_ms = int(now.timestamp() * 1000)
+    today_d = now.astimezone(PARIS_TZ).date()
+
+    # 3 courses en fenêtre T-4 et 2 courses en fenêtre T-1
+    departs = [
+        (1, now_ms + int(4.0 * 60_000)),
+        (2, now_ms + int(4.2 * 60_000)),
+        (3, now_ms + int(4.4 * 60_000)),
+        (4, now_ms + int(1.0 * 60_000)),
+        (5, now_ms + int(1.2 * 60_000)),
+    ]
+
+    class _MockTurfClient:
+        def programme(self, _d):
+            return {
+                "programme": {
+                    "reunions": [
+                        {
+                            "pays": {"code": "FRA"},
+                            "hippodrome": {"code": "VIN", "libelleCourt": "Vincennes"},
+                            "courses": [
+                                {
+                                    "numReunion": 1,
+                                    "numOrdre": idx,
+                                    "libelle": f"Prix {idx}",
+                                    "heureDepart": ms,
+                                    "timezoneOffset": 3600000,
+                                    "discipline": "TROT",
+                                    "specialite": "ATTELE",
+                                    "distance": 2700,
+                                    "nombreDeclaresPartants": 12,
+                                    "statut": "PROGRAMMEE",
+                                    "paris": [
+                                        {"codePari": "E_SIMPLE_GAGNANT"},
+                                        {"codePari": "E_SIMPLE_PLACE"},
+                                    ],
+                                }
+                                for idx, ms in departs
+                            ],
+                        }
+                    ]
+                }
+            }
+
+    store = Store(tmp_path / "turf_store")
+    db_turf = Database(tmp_path / "turf.db")
+    pushes: list[dict] = []
+    router_t = PushoverRouter(
+        db_turf,
+        http_post=lambda _url, body: pushes.append(body) or 200,
+        env={"PUSHOVER_APP_TOKEN": "tok", "PUSHOVER_USER_KEY": "usr", "TURF_MODE": "paper"},
+    )
+
+    orig_releve = live.releve_course
+    orig_sig = live.signaux_course
+    try:
+        live.releve_course = lambda _cl, _d, crs: (
+            pd.DataFrame([{"course_id": crs["course_id"], "num": 1, "cote": 4.2}]),
+            pd.DataFrame([{"course_id": crs["course_id"], "num": 1, "nom": "Eclair", "cote": 4.2}]),
+        )
+        live.signaux_course = lambda prep, _ctx, _mise: pd.DataFrame(
+            [
+                # Stratégies bannies à EV gonflée : doivent être ignorées malgré EV = 0.99
+                {"strategie": "favori_G", "pari": "G", "course_id": prep["course_id"].iloc[0], "num": 1, "nom": "C1", "cote_vue": 2.1, "p_mkt": 0.45, "p_mod": 0.50, "ev": 0.99},
+                {"strategie": "steam_G", "pari": "G", "course_id": prep["course_id"].iloc[0], "num": 2, "nom": "C2", "cote_vue": 3.0, "p_mkt": 0.30, "p_mod": 0.35, "ev": 0.95},
+                {"strategie": "placemod_P_trot", "pari": "P", "course_id": prep["course_id"].iloc[0], "num": 3, "nom": "C3", "cote_vue": 3.5, "p_mkt": 0.28, "p_mod": 0.34, "ev": 0.90},
+                # Stratégies valides Holdout 2024-25
+                {"strategie": "sp_P_1.05", "pari": "P", "course_id": prep["course_id"].iloc[0], "num": 4, "nom": "C4", "cote_vue": 4.5, "p_mkt": 0.22, "p_mod": 0.27, "ev": 0.12},
+                {"strategie": "couple_CG_1.30", "pari": "CG", "course_id": prep["course_id"].iloc[0], "num": 5, "nom": "C5", "cote_vue": 8.0, "p_mkt": 0.12, "p_mod": 0.17, "ev": 0.30},
+            ]
+        )
+        stats = turf_daemon.process_turf_cycle(
+            _MockTurfClient(),
+            store,
+            db_turf,
+            router_t,
+            ctx=live.Contexte(pd.DataFrame(), 1.0, 0.873, 0.895, None, None),
+            env={"TURF_MODE": "paper", "TURF_MAX_BETS_DAY": "2", "TURF_STAKE_EUR": "2"},
+            now=now,
+            today_override=today_d,
+        )
+    finally:
+        live.releve_course = orig_releve
+        live.signaux_course = orig_sig
+
+    # Chaque fenêtre dispose de son propre plafond (= 2) : T-4 ne bloque pas T-1
+    assert stats["daily_bets_by_window"]["T-4"] == 2
+    assert stats["daily_bets_by_window"]["T-1"] == 2
+    assert stats["daily_bets"] == 4
+    assert stats["signals_recorded"] == 4
+    assert stats["push_sent"] == 0
+    assert len(pushes) == 0
+
+    paper_df = store.read("paper", today_d)
+    assert paper_df is not None and len(paper_df) == 4
+    assert set(paper_df["strategie"]).isdisjoint(turf_daemon._BANNED_STRATS)
+    assert set(paper_df["releve"]) == {"T-4", "T-1"}
+    # couple_CG_1.30 (prio 0) est retenu en priorité avant sp_P_1.05
+    assert "couple_CG_1.30" in set(paper_df["strategie"])
+
 
 
