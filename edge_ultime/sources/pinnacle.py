@@ -250,12 +250,13 @@ def _parse_markets_for_matchups(
     return quotes
 
 
-def collect_pinnacle(horizon_h: float = HORIZON_HOURS, timeout_s: float = 20.0) -> FetchResult:
-    """Stage 1 Bulk : collecte tous les sports actifs sur Pinnacle Guest API."""
+def collect_pinnacle(horizon_h: float = HORIZON_HOURS, timeout_s: float = 28.0) -> FetchResult:
+    """Stage 1 Bulk : collecte tous les sports actifs en parallèle sur Pinnacle Guest API + PinnFeed."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
     t0 = time.monotonic()
     now = datetime.now(UTC)
     all_quotes: list[SharpQuote] = []
-    ages: list[int] = []
     match_ids: set[str] = set()
     matchups_cache: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
@@ -266,44 +267,53 @@ def collect_pinnacle(horizon_h: float = HORIZON_HOURS, timeout_s: float = 20.0) 
         "Referer": "https://www.pinnacle.com/",
     }
 
-    with httpx.Client(headers=headers, timeout=8.0, follow_redirects=True) as client:
+    with httpx.Client(
+        headers=headers,
+        timeout=8.0,
+        follow_redirects=True,
+        limits=httpx.Limits(max_connections=10, max_keepalive_connections=8),
+    ) as client:
         api_key = _resolve_api_key(client)
         headers["X-API-Key"] = api_key
         client.headers.update({"X-API-Key": api_key})
 
-        for sid, sport in SPORTS.items():
+        def _fetch_sport(item: tuple[int, str]) -> tuple[str, list[dict[str, Any]], list[SharpQuote], str | None]:
+            sid, sp = item
             if time.monotonic() - t0 > timeout_s:
-                errors.append(f"budget dépassé ({sport})")
-                break
-            try:
-                r_mu = client.get(f"{BASE}/sports/{sid}/matchups?brandId=0")
-                if r_mu.status_code != 200:
-                    errors.append(f"{sport} matchups HTTP {r_mu.status_code}")
-                    continue
-                r_mk = client.get(f"{BASE}/sports/{sid}/markets/straight")
-                if r_mk.status_code != 200:
-                    errors.append(f"{sport} markets HTTP {r_mk.status_code}")
-                    continue
-                mu_list = r_mu.json()
-                mk_list = r_mk.json()
-                if not isinstance(mu_list, list) or not isinstance(mk_list, list):
-                    continue
-                age_s = extract_cache_age_s(r_mk.headers)
-                if age_s is not None:
-                    ages.append(age_s)
+                return sp, [], [], f"budget dépassé ({sp})"
+            r_mu = client.get(f"{BASE}/sports/{sid}/matchups?brandId=0")
+            if r_mu.status_code != 200:
+                return sp, [], [], f"{sp} matchups HTTP {r_mu.status_code}"
+            r_mk = client.get(f"{BASE}/sports/{sid}/markets/straight")
+            if r_mk.status_code != 200:
+                return sp, [], [], f"{sp} markets HTTP {r_mk.status_code}"
+            mu_list = r_mu.json()
+            mk_list = r_mk.json()
+            if not isinstance(mu_list, list) or not isinstance(mk_list, list):
+                return sp, [], [], None
+            age_s = extract_cache_age_s(r_mk.headers)
+            qs = _parse_markets_for_matchups(mu_list, mk_list, sp, age_s, now, horizon_h, is_sniper=False)
+            return sp, mu_list, qs, None
 
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futs = {pool.submit(_fetch_sport, item): item[1] for item in SPORTS.items()}
+            for fut in as_completed(futs):
+                sp = futs[fut]
+                try:
+                    _sp, mu_list, qs, err = fut.result()
+                except Exception as exc:
+                    errors.append(f"{sp}: {type(exc).__name__}")
+                    continue
+                if err:
+                    errors.append(err)
                 for m in mu_list:
                     if isinstance(m, dict) and isinstance(m.get("id"), int):
                         matchups_cache[str(m["id"])] = m
-
-                qs = _parse_markets_for_matchups(mu_list, mk_list, sport, age_s, now, horizon_h, is_sniper=False)
                 for q in qs:
                     match_ids.add(q.match_id)
                 all_quotes.extend(qs)
-            except Exception as exc:
-                errors.append(f"{sport}: {type(exc).__name__}")
 
-    pf_quotes = _collect_pinnfeed_fresh(now=now, horizon_h=horizon_h)
+    pf_quotes, pf_meta = _collect_pinnfeed_fresh(now=now, horizon_h=horizon_h, matchups_cache=matchups_cache)
     if pf_quotes:
         best_by_key: dict[tuple[str, str, str, float | None, str], SharpQuote] = {}
         for q in all_quotes + pf_quotes:
@@ -318,7 +328,8 @@ def collect_pinnacle(horizon_h: float = HORIZON_HOURS, timeout_s: float = 20.0) 
             match_ids.add(q.match_id)
 
     latency = int((time.monotonic() - t0) * 1000)
-    age_med = int(statistics.median(ages)) if ages else None
+    merged_ages = [q.age_s for q in all_quotes if q.age_s is not None]
+    age_med = int(statistics.median(merged_ages)) if merged_ages else None
     return FetchResult(
         source_name="pinnacle",
         display_name="Pinnacle",
@@ -329,7 +340,7 @@ def collect_pinnacle(horizon_h: float = HORIZON_HOURS, timeout_s: float = 20.0) 
         latency_ms=latency,
         error="; ".join(errors[:3]) if errors and not all_quotes else None,
         age_median_s=age_med,
-        meta={"api_key": api_key, "matchups_cache": matchups_cache},
+        meta={"api_key": api_key, "matchups_cache": matchups_cache, "pinnfeed": pf_meta},
     )
 
 
@@ -342,7 +353,14 @@ _PINNFEED_SLUGS = {
     "football_americain": "american-football",
     "baseball": "baseball",
 }
-_PINNFEED_STATE: dict[str, Any] = {"jour": "", "requetes": 0, "lus": {}, "cache": {}}
+_PINNFEED_STATE: dict[str, Any] = {
+    "jour": "",
+    "requetes": 0,
+    "lus": {},
+    "cache": {},
+    "skip": set(),
+    "blocked_until": None,
+}
 
 
 def _decimal_to_american(dec: float) -> float | None:
@@ -351,66 +369,157 @@ def _decimal_to_american(dec: float) -> float | None:
     return round((dec - 1.0) * 100.0, 2) if dec >= 2.0 else round(-100.0 / (dec - 1.0), 2)
 
 
-def _collect_pinnfeed_fresh(now: datetime, horizon_h: float, timeout_s: float = 15.0) -> list[SharpQuote]:
-    """Lit optionnellement PinnFeed si `PINNFEED_KEY` est défini (respecte pause & quota du jour)."""
+def _collect_pinnfeed_fresh(
+    now: datetime,
+    horizon_h: float,
+    timeout_s: float = 15.0,
+    matchups_cache: dict[str, dict[str, Any]] | None = None,
+    http_get: Any = None,
+    env: dict[str, str] | None = None,
+) -> tuple[list[SharpQuote], dict[str, Any]]:
+    """Lit PinnFeed si `PINNFEED_KEY` est défini (espacement >= 1.1s, cache replay <= 1h, gestion quotas)."""
     from edge_ultime.config import env_float, env_int, env_str
 
-    key = env_str(None, "PINNFEED_KEY", "PINNFEED_API_KEY")
+    key = env_str(env, "PINNFEED_KEY", "PINNFEED_API_KEY")
     if not key:
-        return []
-    jour = now.date().isoformat()
-    if _PINNFEED_STATE["jour"] != jour:
-        _PINNFEED_STATE.update({"jour": jour, "requetes": 0, "lus": {}, "cache": {}})
+        return [], {"enabled": False}
 
-    pause_s = env_float(None, "PINNFEED_PAUSE_S", default=92.0)
-    limite = env_int(None, "PINNFEED_LIMITE_JOUR", default=950)
-    sports_cfg = [s.strip().lower() for s in env_str(None, "PINNFEED_SPORTS", default="football").split(",") if s.strip()]
+    jour = now.date().isoformat()
+    if _PINNFEED_STATE.get("jour") != jour:
+        blocked = _PINNFEED_STATE.get("blocked_until")
+        _PINNFEED_STATE.update(
+            {
+                "jour": jour,
+                "requetes": 0,
+                "lus": {},
+                "cache": {},
+                "skip": set(),
+                "blocked_until": blocked if (isinstance(blocked, datetime) and now < blocked) else None,
+            }
+        )
+
+    pause_s = env_float(env, "PINNFEED_PAUSE_S", default=92.0)
+    espacement_s = env_float(env, "PINNFEED_ESPACEMENT_S", default=1.1)
+    limite = env_int(env, "PINNFEED_LIMITE_JOUR", default=950)
+    sports_cfg = [s.strip().lower() for s in env_str(env, "PINNFEED_SPORTS", default="football").split(",") if s.strip()]
     sid_by_sport = {v: k for k, v in SPORTS.items()}
 
     out: list[SharpQuote] = []
-    with httpx.Client(headers={"x-api-key": key, "Accept": "application/json"}, timeout=timeout_s) as client:
+    pf_ages: list[int] = []
+    last_err: str | None = None
+    http_calls = 0
+
+    def _replay_cached(slug: str, sp_name: str) -> None:
+        entry = _PINNFEED_STATE["cache"].get(slug)
+        if not isinstance(entry, dict):
+            return
+        as_of_dt = entry.get("as_of")
+        if not isinstance(as_of_dt, datetime):
+            return
+        age_s = max(0, int((now - as_of_dt).total_seconds()))
+        if age_s > 3600:
+            return
+        mus = entry.get("mus") or []
+        mks = entry.get("mks") or []
+        if matchups_cache is not None:
+            for m in mus:
+                mid_s = str(m.get("id"))
+                if mid_s not in matchups_cache:
+                    matchups_cache[mid_s] = m
+        qs = _parse_markets_for_matchups(mus, mks, sp_name, age_s, now, horizon_h, is_sniper=True)
+        out.extend(qs)
+        if qs:
+            pf_ages.append(age_s)
+
+    client_ctx = None if http_get is not None else httpx.Client(
+        headers={"x-api-key": key, "Accept": "application/json"},
+        timeout=timeout_s,
+    )
+    try:
         for sp_name in sports_cfg:
             slug = _PINNFEED_SLUGS.get(sp_name)
             sid = sid_by_sport.get(sp_name)
             if not slug or not sid:
                 continue
-            last_dt = _PINNFEED_STATE["lus"].get(slug)
-            if isinstance(last_dt, datetime) and (now - last_dt).total_seconds() < pause_s:
+            if slug in _PINNFEED_STATE["skip"]:
                 continue
-            if limite and _PINNFEED_STATE["requetes"] >= limite:
-                break
+
+            blocked_until = _PINNFEED_STATE.get("blocked_until")
+            last_dt = _PINNFEED_STATE["lus"].get(slug)
+            can_fetch = (
+                (not isinstance(blocked_until, datetime) or now >= blocked_until)
+                and (not limite or _PINNFEED_STATE["requetes"] < limite)
+                and (not isinstance(last_dt, datetime) or (now - last_dt).total_seconds() >= pause_s)
+            )
+            if not can_fetch:
+                _replay_cached(slug, sp_name)
+                continue
+
+            if http_calls > 0 and espacement_s > 0:
+                time.sleep(espacement_s)
             try:
-                r = client.get(
-                    "https://pinnfeed.io/v1/odds",
-                    params={"sport": slug, "main": "true", "live": "prematch", "limit": 1000, "offset": 0},
-                )
+                req_params = {"sport": slug, "main": "true", "live": "prematch", "limit": 1000, "offset": 0}
+                if http_get is not None:
+                    r = http_get(
+                        "https://pinnfeed.io/v1/odds",
+                        params=req_params,
+                        headers={"x-api-key": key, "Accept": "application/json"},
+                    )
+                else:
+                    assert client_ctx is not None
+                    r = client_ctx.get("https://pinnfeed.io/v1/odds", params=req_params)
+                http_calls += 1
                 _PINNFEED_STATE["requetes"] += 1
                 _PINNFEED_STATE["lus"][slug] = now
+
                 if r.status_code != 200:
+                    code = None
+                    retry_ms = None
+                    try:
+                        err_obj = (r.json() or {}).get("error")
+                        if isinstance(err_obj, dict):
+                            code = str(err_obj.get("code") or "") or None
+                            retry_ms = err_obj.get("retryAfterMs")
+                        elif isinstance(err_obj, str) and err_obj:
+                            code = err_obj
+                    except Exception:
+                        pass
+                    last_err = f"{slug}: HTTP {r.status_code}" + (f" ({code})" if code else "")
+                    if code == "sport_not_in_plan":
+                        _PINNFEED_STATE["skip"].add(slug)
+                    if isinstance(retry_ms, (int, float)) and not isinstance(retry_ms, bool) and retry_ms > 0:
+                        _PINNFEED_STATE["blocked_until"] = now + timedelta(milliseconds=float(retry_ms))
+                    _replay_cached(slug, sp_name)
                     continue
+
                 doc = r.json()
                 as_of_dt = parse_utc_dt(doc.get("asOf")) if isinstance(doc, dict) else None
-                age_s = max(0, int((now - as_of_dt).total_seconds())) if as_of_dt else 30
-                mus, mks = [], []
+                eff_as_of = as_of_dt or now
+                age_s = max(0, int((now - eff_as_of).total_seconds()))
+                mus: list[dict[str, Any]] = []
+                mks: list[dict[str, Any]] = []
                 for ev in (doc.get("events") or []):
                     if not isinstance(ev, dict) or ev.get("special") or ev.get("live") or not isinstance(ev.get("id"), int):
                         continue
                     lig = ev.get("league") if isinstance(ev.get("league"), dict) else {}
-                    mus.append(
-                        {
-                            "id": ev["id"],
-                            "type": "matchup",
-                            "parentId": ev.get("parentId"),
-                            "units": ev.get("units"),
-                            "participants": [
-                                {"alignment": "home", "name": ev.get("home")},
-                                {"alignment": "away", "name": ev.get("away")},
-                            ],
-                            "startTime": ev.get("startTime"),
-                            "league": {"name": lig.get("name")},
-                            "isLive": False,
-                        }
-                    )
+                    mu_obj = {
+                        "id": ev["id"],
+                        "type": "matchup",
+                        "parentId": ev.get("parentId"),
+                        "units": ev.get("units"),
+                        "participants": [
+                            {"alignment": "home", "name": ev.get("home")},
+                            {"alignment": "away", "name": ev.get("away")},
+                        ],
+                        "startTime": ev.get("startTime"),
+                        "league": {"name": lig.get("name")},
+                        "isLive": False,
+                    }
+                    mus.append(mu_obj)
+                    if matchups_cache is not None:
+                        mid_s = str(ev["id"])
+                        if mid_s not in matchups_cache:
+                            matchups_cache[mid_s] = mu_obj
                     for m in ev.get("markets") or []:
                         if not isinstance(m, dict) or m.get("live"):
                             continue
@@ -434,10 +543,26 @@ def _collect_pinnfeed_fresh(now: datetime, horizon_h: float, timeout_s: float = 
                                     "prices": prices,
                                 }
                             )
-                out.extend(_parse_markets_for_matchups(mus, mks, sp_name, age_s, now, horizon_h, is_sniper=True))
-            except Exception:
+                _PINNFEED_STATE["cache"][slug] = {"as_of": eff_as_of, "mus": mus, "mks": mks, "sport": sp_name}
+                qs = _parse_markets_for_matchups(mus, mks, sp_name, age_s, now, horizon_h, is_sniper=True)
+                out.extend(qs)
+                if qs:
+                    pf_ages.append(age_s)
+            except Exception as exc:
+                last_err = f"{slug}: {type(exc).__name__}"
+                _replay_cached(slug, sp_name)
                 continue
-    return out
+    finally:
+        if client_ctx is not None:
+            client_ctx.close()
+
+    return out, {
+        "enabled": True,
+        "quotes": len(out),
+        "age_s": min(pf_ages) if pf_ages else None,
+        "error": last_err,
+        "requetes": _PINNFEED_STATE["requetes"],
+    }
 
 
 def fetch_single_matchup_fresh(
@@ -460,12 +585,16 @@ def fetch_single_matchup_fresh(
         "X-API-Key": api_key,
     }
 
-    def _fetch_one(item: tuple[str, str]) -> tuple[str, list[SharpQuote]]:
-        mid, sport = item
-        parent = matchups_cache.get(mid)
-        if not parent:
-            return mid, []
-        with httpx.Client(headers=headers, timeout=5.0) as client:
+    with httpx.Client(
+        headers=headers,
+        timeout=5.0,
+        limits=httpx.Limits(max_connections=8, max_keepalive_connections=6),
+    ) as client:
+        def _fetch_one(item: tuple[str, str]) -> tuple[str, list[SharpQuote]]:
+            mid, sport = item
+            parent = matchups_cache.get(mid)
+            if not parent:
+                return mid, []
             r = client.get(f"{BASE}/matchups/{mid}/markets/straight")
             if r.status_code != 200:
                 return mid, []
@@ -476,13 +605,13 @@ def fetch_single_matchup_fresh(
             rel_mu = [m for m in matchups_cache.values() if str(m.get("id")) == mid or str(m.get("parentId")) == mid]
             return mid, _parse_markets_for_matchups(rel_mu, mk_list, sport, age_s, now, horizon_h, is_sniper=True)
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        futs = [pool.submit(_fetch_one, item) for item in matchup_ids[:60]]
-        for fut in as_completed(futs):
-            try:
-                mid, qs = fut.result()
-                if qs:
-                    refreshed[mid] = qs
-            except Exception:
-                continue
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futs = [pool.submit(_fetch_one, item) for item in matchup_ids[:60]]
+            for fut in as_completed(futs):
+                try:
+                    mid, qs = fut.result()
+                    if qs:
+                        refreshed[mid] = qs
+                except Exception:
+                    continue
     return refreshed

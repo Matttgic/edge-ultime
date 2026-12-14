@@ -427,8 +427,8 @@ class PushoverRouter:
 
     def send_health_alert(self, source_name: str, error_msg: str, now: datetime | None = None) -> bool:
         ref_now = now or datetime.now(UTC)
-        dkey = f"push|health|{source_name}|{ref_now.strftime('%Y-%m-%d-%H')}"
-        if self.db.is_alert_deduped(dkey, ref_now, ttl_hours=4):
+        dkey = f"push|health|{source_name}|{ref_now.strftime('%Y-%m-%d')}"
+        if self.db.is_alert_deduped(dkey, ref_now, ttl_hours=24):
             return False
         ok = self._send_raw(
             {

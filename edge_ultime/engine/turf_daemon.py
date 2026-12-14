@@ -247,6 +247,7 @@ def run_turf_daemon(
     client = PmuClient()
 
     bootstrap_days = env_int(env, "TURF_BOOTSTRAP_DAYS", default=14)
+    _write_turf_heartbeat(ddir, {"status": "bootstrapping", "history_days": len(store.days("partants"))}, env=env)
     _bootstrap_if_needed(client, store, target_days=bootstrap_days, budget_s=120.0)
 
     stop = threading.Event()

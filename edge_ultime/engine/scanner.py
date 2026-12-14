@@ -204,6 +204,9 @@ def _consensus_sharp(candidates: list[SharpQuote]) -> dict[str, Any] | None:
     }
 
 
+_CORE_HEALTH_SOURCES = frozenset({"pinnacle", "pmu", "winamax", "betclic", "unibet_psel"})
+
+
 class EdgeScanner:
     """Scanner temps réel multi-sources ANJ & Sharps avec Sniper Pinnacle et Anti-Steam."""
 
@@ -229,7 +232,7 @@ class EdgeScanner:
             return dict(self._custom_collectors)
 
         cols: dict[str, Callable[[], FetchResult]] = {
-            "pinnacle": lambda: collect_pinnacle(HORIZON_HOURS, timeout_s=20.0),
+            "pinnacle": lambda: collect_pinnacle(HORIZON_HOURS, timeout_s=28.0),
             "matchbook": lambda: collect_matchbook(HORIZON_HOURS, timeout_s=16.0),
             "smarkets": lambda: collect_smarkets(HORIZON_HOURS, timeout_s=15.0),
             "polymarket": lambda: collect_polymarket(HORIZON_HOURS, timeout_s=12.0),
@@ -270,7 +273,7 @@ class EdgeScanner:
             prev = int(self.db.get_meta(streak_key, "0") or "0")
             streak = prev + 1
             self.db.set_meta(streak_key, str(streak), now=now)
-            if streak == 3:
+            if streak == 5 and res.source_name in _CORE_HEALTH_SOURCES:
                 self.pushover.send_health_alert(res.display_name, res.error or "0 cote collectée", now=now)
 
     def run_cycle(self, mode: str = "fast", now: datetime | None = None) -> ScanSummary:
@@ -383,7 +386,7 @@ class EdgeScanner:
             if best_by_src:
                 matched_sharps[mkey] = {src: (ev, inv) for src, (_sc, ev, inv) in best_by_src.items()}
 
-        # Stage 2 Sniper : rafraîchit Pinnacle à 0–30 s sur candidats intéressants
+        # Stage 2 Sniper : rafraîchit Pinnacle à 0–30 s sur toute cote candidate périmée (y compris lignes alt)
         sniper_pairs: list[tuple[str, str]] = []
         seen_sniper_ids: set[str] = set()
         for mkey, src_map in matched_sharps.items():
@@ -391,18 +394,14 @@ class EdgeScanner:
                 continue
             pin_ev, inv = src_map["pinnacle"]
             raw_mid = pin_ev.get("raw_matchup_id")
-            if not raw_mid or raw_mid in seen_sniper_ids:
-                continue
-            # Déjà ultra-frais (PinnFeed ou sniper récent) -> inutile de re-interroger
-            already_fresh = any(
-                (q.age_s is not None and q.age_s <= PINNACLE_FRESH_SNIPER_S) or q.is_sniper
-                for q in pin_ev["quotes"].values()
-            )
-            if already_fresh:
+            if not raw_mid or str(raw_mid) in seen_sniper_ids:
                 continue
             for bq in books_by_match[mkey]:
                 sq = _lookup_sharp_quote(pin_ev["quotes"], bq.market, bq.period, bq.line, bq.outcome, inv)
-                if sq and (bq.odds * sq.fair_prob - 1.0) >= 0.025:
+                if not sq:
+                    continue
+                is_stale_quote = (sq.age_s is None or sq.age_s > PINNACLE_FRESH_SNIPER_S) and not sq.is_sniper
+                if is_stale_quote and (bq.odds * sq.fair_prob - 1.0) >= 0.020:
                     sniper_pairs.append((str(raw_mid), bq.sport))
                     seen_sniper_ids.add(str(raw_mid))
                     break
@@ -560,7 +559,13 @@ class EdgeScanner:
         if mode == "complete":
             surebets = find_anj_surebets(book_quotes)
             middles = find_anj_middles(book_quotes, sharp_probs_by_match, bankroll=eff_br)
-            ep2_opps = detect_ep2_opportunities(sharp_quotes, book_quotes, bankroll=eff_br, kelly_fraction=kelly_frac)
+            ep2_opps = detect_ep2_opportunities(
+                sharp_quotes,
+                book_quotes,
+                bankroll=eff_br,
+                kelly_fraction=kelly_frac,
+                sharp_probs_by_match=sharp_probs_by_match,
+            )
 
         # Persistance des opportunités courantes
         with self.db.connect() as conn:
@@ -631,6 +636,10 @@ class EdgeScanner:
                 ),
             )
 
+        extra_info: dict[str, Any] = {}
+        if pinnacle_meta.get("pinnfeed"):
+            extra_info["pinnfeed"] = pinnacle_meta["pinnfeed"]
+
         return ScanSummary(
             cycle_id=cycle_id,
             running=False,
@@ -650,4 +659,5 @@ class EdgeScanner:
             sniper_refreshed=sniper_refreshed,
             pushover_sent=push_stats["sent"],
             pushover_queued=push_stats["queued"],
+            extra=extra_info,
         )

@@ -32,6 +32,7 @@ def _write_heartbeat(data_dir: Path, summary: ScanSummary, env: dict[str, str] |
         "matched_matches": summary.matched_matches,
         "opportunities_jouer": summary.opportunities_jouer,
         "opportunities_surveiller": summary.opportunities_surveiller,
+        "opportunities_piege": summary.opportunities_piege,
         "middles_count": summary.middles_count,
         "surebets_count": summary.surebets_count,
         "ep2_count": summary.ep2_count,
@@ -40,6 +41,8 @@ def _write_heartbeat(data_dir: Path, summary: ScanSummary, env: dict[str, str] |
         "pushover_queued": summary.pushover_queued,
         "turf_mode": get_turf_mode(env),
     }
+    if summary.extra.get("pinnfeed"):
+        hb["pinnfeed"] = summary.extra["pinnfeed"]
     p = data_dir / "heartbeat_sports.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".tmp")

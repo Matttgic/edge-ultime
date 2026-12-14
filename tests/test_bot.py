@@ -680,3 +680,168 @@ def test_cli_and_installer_migration(tmp_path: Path, capsys):
     st_out = json.loads(capsys.readouterr().out)
     assert "cycles_done" in st_out
     assert st_out["turf_mode"] == "paper"
+
+
+# ---------------------------------------------------------------------------
+# 10. Améliorations Contabo : PinnFeed cache replay, Sniper alt, EP+2 fuzzy, santé
+# ---------------------------------------------------------------------------
+def test_pinnfeed_cache_replay_and_error_handling():
+    from edge_ultime.sources import pinnacle as pin_mod
+
+    class FakeResp:
+        def __init__(self, status_code: int, payload: dict):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    now = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+    ko = now + timedelta(hours=3)
+    calls: list[str] = []
+
+    def fake_get(_url, params=None, headers=None):
+        sport_slug = (params or {}).get("sport")
+        calls.append(sport_slug)
+        if sport_slug == "tennis":
+            return FakeResp(403, {"error": {"code": "sport_not_in_plan"}})
+        return FakeResp(
+            200,
+            {
+                "asOf": (now - timedelta(seconds=20)).isoformat(),
+                "events": [
+                    {
+                        "id": 777001,
+                        "home": "Lens",
+                        "away": "Rennes",
+                        "startTime": ko.isoformat(),
+                        "league": {"name": "Ligue 1"},
+                        "markets": [
+                            {
+                                "type": "moneyline",
+                                "period": 0,
+                                "outcomes": [
+                                    {"name": "home", "decimal": 2.05},
+                                    {"name": "draw", "decimal": 3.45},
+                                    {"name": "away", "decimal": 3.80},
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            },
+        )
+
+    saved_state = dict(pin_mod._PINNFEED_STATE)
+    pin_mod._PINNFEED_STATE.update({"jour": "", "requetes": 0, "lus": {}, "cache": {}, "skip": set(), "blocked_until": None})
+    try:
+        env = {"PINNFEED_KEY": "pf_test_key", "PINNFEED_SPORTS": "football,tennis", "PINNFEED_PAUSE_S": "90", "PINNFEED_ESPACEMENT_S": "0"}
+        mu_cache: dict = {}
+        qs1, meta1 = pin_mod._collect_pinnfeed_fresh(now, 48.0, matchups_cache=mu_cache, http_get=fake_get, env=env)
+        assert len(qs1) == 3
+        assert qs1[0].freshness == "PINNACLE_SNIPER"
+        assert qs1[0].age_s == 20
+        assert "777001" in mu_cache
+        assert meta1["requetes"] == 2
+        assert "tennis" in pin_mod._PINNFEED_STATE["skip"]
+
+        # Cycle suivant +60s (< pause 90s) : doit rejouer le cache sans appel HTTP, et vieillir age_s (20 -> 80s)
+        calls.clear()
+        later = now + timedelta(seconds=60)
+        qs2, meta2 = pin_mod._collect_pinnfeed_fresh(later, 48.0, http_get=fake_get, env=env)
+        assert len(calls) == 0
+        assert len(qs2) == 3
+        assert qs2[0].age_s == 80
+        assert qs2[0].freshness == "PINNACLE_CACHE"
+        assert meta2["age_s"] == 80
+    finally:
+        pin_mod._PINNFEED_STATE.clear()
+        pin_mod._PINNFEED_STATE.update(saved_state)
+
+
+def test_sniper_triggers_on_stale_alt_market_even_when_main_is_fresh(tmp_path: Path):
+    db = Database(tmp_path / "alt_sniper.db")
+    t0 = datetime(2026, 12, 14, 15, 0, tzinfo=PARIS_TZ).astimezone(UTC)
+    ko = t0 + timedelta(hours=4)
+
+    # Match avec 1N2 frais PinnFeed (age_s=15) MAIS Total 2.5 ancien Guest API (age_s=450)
+    pin_main_fresh = SharpQuote(
+        source="pinnacle", sport="football", league="Ligue 1", match_id="8801", home="Nice", away="Metz",
+        kickoff=ko, market="RESULTAT_1N2", period="MATCH", outcome="DOM", raw_odds=1.80, fair_prob=0.55,
+        fair_odds=1.82, age_s=15, freshness="PINNACLE_SNIPER", collected_at=t0, is_sniper=True, raw_matchup_id="8801",
+    )
+    pin_total_stale = SharpQuote(
+        source="pinnacle", sport="football", league="Ligue 1", match_id="8801", home="Nice", away="Metz",
+        kickoff=ko, market="TOTAL", period="MATCH", line=2.5, outcome="PLUS", raw_odds=1.95, fair_prob=0.51,
+        fair_odds=1.96, age_s=450, freshness="STALE", collected_at=t0, is_sniper=False, raw_matchup_id="8801",
+    )
+    pmu_total = BookQuote(
+        bookmaker="pmu", bookmaker_label="PMU", sport="football", league="Ligue 1", match_id="pmu88",
+        home="Nice", away="Metz", kickoff=ko, market="TOTAL", period="MATCH", line=2.5, outcome="PLUS",
+        odds=2.12, collected_at=t0, url="https://www.pmu.fr/sport/",
+    )
+
+    sniper_calls: list[list[tuple[str, str]]] = []
+
+    def fake_sniper(pairs, _cache, _key, _hor):
+        sniper_calls.append(pairs)
+        return {"8801": [pin_total_stale.model_copy(update={"age_s": 5, "freshness": "PINNACLE_SNIPER", "is_sniper": True, "fair_prob": 0.515})]}
+
+    cols = {
+        "pinnacle": lambda: FetchResult(
+            "pinnacle", "Pinnacle", "sharp", True, sharp_quotes=[pin_main_fresh, pin_total_stale],
+            matches_count=1, age_median_s=15, meta={"api_key": "k", "matchups_cache": {"8801": {"id": 8801}}, "pinnfeed": {"enabled": True, "quotes": 1}},
+        ),
+        "pmu": lambda: FetchResult("pmu", "PMU", "bookmaker", True, book_quotes=[pmu_total], matches_count=1),
+    }
+    router = PushoverRouter(db, http_post=lambda _u, _b: 200, env={"PUSHOVER_APP_TOKEN": "t", "PUSHOVER_USER_KEY": "u"})
+    scanner = EdgeScanner(db, pushover=router, collectors=cols, sniper_fn=fake_sniper)
+    summary = scanner.run_cycle(mode="fast", now=t0)
+    assert summary.sniper_refreshed == 1
+    assert sniper_calls == [[("8801", "football")]]
+    assert summary.extra.get("pinnfeed") == {"enabled": True, "quotes": 1}
+
+
+def test_ep2_fuzzy_matched_names_via_sharp_probs():
+    ko = datetime(2026, 12, 15, 21, 0, tzinfo=UTC)
+    now = datetime(2026, 12, 15, 14, 0, tzinfo=UTC)
+    # Book écrit "PSG" vs Pinnacle "Paris Saint Germain" : sharp_probs_by_match utilise la clé canonique du bookmaker
+    wina_ep = BookQuote(
+        bookmaker="winamax", bookmaker_label="Winamax", sport="football", league="Ligue 1", match_id="w9",
+        home="PSG", away="OM", kickoff=ko, market="RESULTAT_1N2", period="MATCH", outcome="DOM",
+        odds=2.05, collected_at=now, url="https://www.winamax.fr", ep_included=True,
+    )
+    sharp_probs = {
+        "football|2026-12-15|psg|om": {
+            ("RESULTAT_1N2", "MATCH", None, "DOM"): 0.50,
+            ("RESULTAT_1N2", "MATCH", None, "NUL"): 0.25,
+            ("RESULTAT_1N2", "MATCH", None, "EXT"): 0.25,
+            ("TOTAL", "MATCH", 2.5, "PLUS"): 0.58,
+        }
+    }
+    opps = detect_ep2_opportunities([], [wina_ep], bankroll=1000.0, min_ev=0.02, min_bonus=0.01, sharp_probs_by_match=sharp_probs)
+    assert len(opps) == 1
+    assert opps[0].team_name == "PSG"
+    assert opps[0].p_ep2 > 0.50
+
+
+def test_health_alert_core_only_and_streak_5(tmp_path: Path):
+    db = Database(tmp_path / "health.db")
+    alerts: list[dict] = []
+    router = PushoverRouter(db, http_post=lambda _u, b: alerts.append(b) or 200, env={"PUSHOVER_APP_TOKEN": "t", "PUSHOVER_USER_KEY": "u"})
+    scanner = EdgeScanner(db, pushover=router)
+    now = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+
+    # Secondary bookmaker (netbet) : jamais d'alerte même à 6 échecs consécutifs
+    for i in range(6):
+        scanner._record_source_health(FetchResult("netbet", "NetBet", "bookmaker", False, error="HTTP 403"), now + timedelta(minutes=i))
+    assert len(alerts) == 0
+
+    # Core source (pinnacle) : pas d'alerte avant 5 échecs, exactement 1 alerte au 5e
+    for i in range(4):
+        scanner._record_source_health(FetchResult("pinnacle", "Pinnacle", "sharp", False, error="timeout"), now + timedelta(minutes=i))
+    assert len(alerts) == 0
+    scanner._record_source_health(FetchResult("pinnacle", "Pinnacle", "sharp", False, error="timeout"), now + timedelta(minutes=4))
+    assert len(alerts) == 1
+    assert "Pinnacle" in alerts[0]["title"]
+

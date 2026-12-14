@@ -19,6 +19,7 @@ def detect_ep2_opportunities(
     min_ev: float = 0.025,
     min_bonus: float = 0.012,
     kelly_fraction: float = DEFAULT_KELLY_FRACTION,
+    sharp_probs_by_match: dict[str, dict[tuple[str, str, float | None, str], float]] | None = None,
 ) -> list[EP2Opp]:
     """Calibre (lam_h, lam_a, rho) sur Pinnacle/Sharps Football et valorise EP+2 (Winamax/Betclic).
 
@@ -26,55 +27,82 @@ def detect_ep2_opportunities(
     """
     now = datetime.now(UTC)
 
-    # Regroupe les probabilités sharp Football par match canonique
-    # Priorité : pinnacle > matchbook > smarkets
-    prio = {"pinnacle": 0, "matchbook": 1, "smarkets": 2}
-    sharp_by_match: dict[str, dict[tuple[str, str, float | None, str], tuple[int, SharpQuote]]] = defaultdict(dict)
-    for sq in sharp_quotes:
-        if sq.sport != "football" or sq.period != "MATCH" or sq.corroboration_only:
-            continue
-        p = prio.get(sq.source, 9)
-        mkey = canonical_match_key(sq.sport, sq.home, sq.away, sq.kickoff, sq.league)
-        k = (sq.market, sq.period, sq.line, sq.outcome)
-        prev = sharp_by_match[mkey].get(k)
-        if prev is None or (p, sq.age_s or 9999) < (prev[0], prev[1].age_s or 9999):
-            sharp_by_match[mkey][k] = (p, sq)
-
     calibrated: dict[str, dict[str, float]] = {}
-    for mkey, mmap in sharp_by_match.items():
-        q_dom = mmap.get(("RESULTAT_1N2", "MATCH", None, "DOM"))
-        q_nul = mmap.get(("RESULTAT_1N2", "MATCH", None, "NUL"))
-        q_ext = mmap.get(("RESULTAT_1N2", "MATCH", None, "EXT"))
-        if not q_dom or not q_nul or not q_ext:
-            continue
 
-        p_dom = float(q_dom[1].fair_prob)
-        p_nul = float(q_nul[1].fair_prob)
-        p_ext = float(q_ext[1].fair_prob)
+    if sharp_probs_by_match is not None:
+        for mkey, pmap in sharp_probs_by_match.items():
+            if not mkey.startswith("football|"):
+                continue
+            p_dom = pmap.get(("RESULTAT_1N2", "MATCH", None, "DOM"))
+            p_nul = pmap.get(("RESULTAT_1N2", "MATCH", None, "NUL"))
+            p_ext = pmap.get(("RESULTAT_1N2", "MATCH", None, "EXT"))
+            if p_dom is None or p_nul is None or p_ext is None:
+                continue
 
-        totaux: list[tuple[float, float]] = []
-        for (mkt, per, ln, oc), (_pr, sq) in mmap.items():
-            if mkt == "TOTAL" and per == "MATCH" and ln is not None and oc == "PLUS":
-                totaux.append((float(ln), float(sq.fair_prob)))
-        # Mettre la ligne 2.5 en tête si présente pour stabiliser total_est
-        totaux.sort(key=lambda t: (0 if abs(t[0] - 2.5) < 1e-6 else 1, abs(t[0] - 2.5)))
+            totaux: list[tuple[float, float]] = [
+                (float(ln), float(prob))
+                for (mkt, per, ln, oc), prob in pmap.items()
+                if mkt == "TOTAL" and per == "MATCH" and ln is not None and oc == "PLUS"
+            ]
+            totaux.sort(key=lambda t: (0 if abs(t[0] - 2.5) < 1e-6 else 1, abs(t[0] - 2.5)))
+            p_btts = pmap.get(("BOTH_TEAMS_TO_SCORE", "MATCH", None, "YES"))
 
-        q_btts = mmap.get(("BOTH_TEAMS_TO_SCORE", "MATCH", None, "YES"))
-        p_btts = float(q_btts[1].fair_prob) if q_btts else None
+            cal = calibrer_dixon_coles(float(p_dom), float(p_nul), float(p_ext), totaux, p_btts=p_btts)
+            if not cal:
+                continue
+            lh, la, rho = cal["lam_h"], cal["lam_a"], cal["rho"]
+            calibrated[mkey] = {
+                "DOM_win": float(p_dom),
+                "EXT_win": float(p_ext),
+                "DOM_ep2": proba_early_payout_2buts(lh, la, rho, "DOM"),
+                "EXT_ep2": proba_early_payout_2buts(lh, la, rho, "EXT"),
+            }
+    else:
+        # Regroupe les probabilités sharp Football par match canonique (fallback autonome)
+        prio = {"pinnacle": 0, "matchbook": 1, "smarkets": 2}
+        sharp_by_match: dict[str, dict[tuple[str, str, float | None, str], tuple[int, SharpQuote]]] = defaultdict(dict)
+        for sq in sharp_quotes:
+            if sq.sport != "football" or sq.period != "MATCH" or sq.corroboration_only:
+                continue
+            p = prio.get(sq.source, 9)
+            mkey = canonical_match_key(sq.sport, sq.home, sq.away, sq.kickoff, sq.league)
+            k = (sq.market, sq.period, sq.line, sq.outcome)
+            prev = sharp_by_match[mkey].get(k)
+            if prev is None or (p, sq.age_s or 9999) < (prev[0], prev[1].age_s or 9999):
+                sharp_by_match[mkey][k] = (p, sq)
 
-        cal = calibrer_dixon_coles(p_dom, p_nul, p_ext, totaux, p_btts=p_btts)
-        if not cal:
-            continue
+        for mkey, mmap in sharp_by_match.items():
+            q_dom = mmap.get(("RESULTAT_1N2", "MATCH", None, "DOM"))
+            q_nul = mmap.get(("RESULTAT_1N2", "MATCH", None, "NUL"))
+            q_ext = mmap.get(("RESULTAT_1N2", "MATCH", None, "EXT"))
+            if not q_dom or not q_nul or not q_ext:
+                continue
 
-        lh, la, rho = cal["lam_h"], cal["lam_a"], cal["rho"]
-        p_ep2_dom = proba_early_payout_2buts(lh, la, rho, "DOM")
-        p_ep2_ext = proba_early_payout_2buts(lh, la, rho, "EXT")
-        calibrated[mkey] = {
-            "DOM_win": p_dom,
-            "EXT_win": p_ext,
-            "DOM_ep2": p_ep2_dom,
-            "EXT_ep2": p_ep2_ext,
-        }
+            p_dom = float(q_dom[1].fair_prob)
+            p_nul = float(q_nul[1].fair_prob)
+            p_ext = float(q_ext[1].fair_prob)
+
+            totaux_fb: list[tuple[float, float]] = [
+                (float(ln), float(sq.fair_prob))
+                for (mkt, per, ln, oc), (_pr, sq) in mmap.items()
+                if mkt == "TOTAL" and per == "MATCH" and ln is not None and oc == "PLUS"
+            ]
+            totaux_fb.sort(key=lambda t: (0 if abs(t[0] - 2.5) < 1e-6 else 1, abs(t[0] - 2.5)))
+
+            q_btts = mmap.get(("BOTH_TEAMS_TO_SCORE", "MATCH", None, "YES"))
+            p_btts = float(q_btts[1].fair_prob) if q_btts else None
+
+            cal = calibrer_dixon_coles(p_dom, p_nul, p_ext, totaux_fb, p_btts=p_btts)
+            if not cal:
+                continue
+
+            lh, la, rho = cal["lam_h"], cal["lam_a"], cal["rho"]
+            calibrated[mkey] = {
+                "DOM_win": p_dom,
+                "EXT_win": p_ext,
+                "DOM_ep2": proba_early_payout_2buts(lh, la, rho, "DOM"),
+                "EXT_ep2": proba_early_payout_2buts(lh, la, rho, "EXT"),
+            }
 
     best_by_key: dict[tuple[str, str, str], EP2Opp] = {}
     for bq in book_quotes:

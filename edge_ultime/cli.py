@@ -98,7 +98,13 @@ def cmd_status(data_dir: Path) -> int:
     out["cycles_done"] = cycles
     out["paper_bets"] = bets
     out["sources"] = [
-        {"name": s["source_name"], "ok": bool(s["ok"]), "quotes": s["quotes_count"], "age_s": s["age_median_s"]}
+        {
+            "name": s["source_name"],
+            "ok": bool(s["ok"]),
+            "quotes": s["quotes_count"],
+            "age_s": s["age_median_s"],
+            **({"error": s["last_error"]} if s.get("last_error") else {}),
+        }
         for s in db.list_source_health()
     ]
     print(json.dumps(out, indent=2, ensure_ascii=False))
