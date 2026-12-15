@@ -1419,7 +1419,7 @@ function renderLiveEquitySvg(curve, unitToEur = 10) {
     <path d="${evPath}" fill="none" stroke="var(--ink-muted)" stroke-width="1.4" stroke-dasharray="4 3" />
     <path d="${profitPath}" fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     <circle cx="${lx}" cy="${ly}" r="4.5" fill="${strokeCol}" stroke="var(--bg-surface)" stroke-width="2" />
-    <text x="${m.left}" y="${H - 6}" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">Départ (${escapeHtml(formatShortDateFr(last.date))})</text>
+    <text x="${m.left}" y="${H - 6}" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">Départ (${escapeHtml(formatShortDateFr(pts[0].date))})</text>
     <text x="${W - m.right}" y="${H - 6}" text-anchor="end" fill="${strokeCol}" font-family="var(--font-mono)" font-size="10.5" font-weight="600">${escapeHtml(fmtEur(last.profit, true, 2))}</text>
   `;
 }
@@ -1544,7 +1544,7 @@ function renderSantePage(data, isLive, isFresh, sources, anj) {
     const rightTxt = s.ok
       ? `${Number(s.quotes_count || 0).toLocaleString("fr-FR")} cotes${s.age_median_s != null ? ` · ${s.age_median_s}s` : ""}`
       : isOptional
-        ? "Optionnel · bloqué (HTTP 403)"
+        ? "Bloqué (HTTP 403)"
         : escapeHtml(s.last_error || "Erreur");
     return `
       <div class="sante-source-row ${s.ok ? "" : isOptional ? "is-opt" : "is-ko"}">
@@ -1809,8 +1809,10 @@ function renderLiveBilan() {
                   return `
                     <tr>
                       <td data-label="Match &amp; Pari">
-                        <strong>${escapeHtml(o.home || "")} – ${escapeHtml(o.away || "")}</strong>
-                        <div class="bet-sub">${escapeHtml(formatSportFr(o.sport))} · ${escapeHtml(formatBetLabelFr(o))}</div>
+                        <div class="bet-main-cell">
+                          <strong>${escapeHtml(o.home || "")} – ${escapeHtml(o.away || "")}</strong>
+                          <div class="bet-sub">${escapeHtml(formatSportFr(o.sport))} · ${escapeHtml(formatBetLabelFr(o))}</div>
+                        </div>
                       </td>
                       <td data-label="Site">${escapeHtml(o.bookmaker_label || o.bookmaker || "")}</td>
                       <td data-label="Cote" class="num mono">${Number(o.book_odds || 0).toFixed(2)}</td>
@@ -1996,7 +1998,7 @@ function renderLiveBetsTable() {
       return `
         <tr>
           <td data-label="Date" class="mono">${escapeHtml(r.date)}</td>
-          <td data-label="Match &amp; Pari"><strong>${escapeHtml(r.label)}</strong><div class="bet-sub">${escapeHtml(r.sub)}</div></td>
+          <td data-label="Match &amp; Pari"><div class="bet-main-cell"><strong>${escapeHtml(r.label)}</strong><div class="bet-sub">${escapeHtml(r.sub)}</div></div></td>
           <td data-label="Site">${escapeHtml(r.book)}</td>
           <td data-label="Cote" class="num mono">${escapeHtml(r.odds)}</td>
           <td data-label="Mise" class="num mono">${escapeHtml(r.stake)}</td>

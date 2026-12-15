@@ -2597,6 +2597,10 @@ code {
   background: transparent;
 }
 
+.bet-main-cell {
+  min-width: 0;
+}
+
 .bet-sub {
   font-size: 0.78rem;
   color: var(--ink-secondary);
@@ -2726,9 +2730,10 @@ code {
 }
 .sante-source-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.55rem;
+  gap: 0.35rem 0.65rem;
   padding: 0.52rem 0.72rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--rule-light);
@@ -2742,15 +2747,19 @@ code {
 .sante-source-name {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.45rem;
   font-weight: 500;
   color: var(--ink-primary);
   min-width: 0;
+  flex: 1 1 auto;
 }
 .sante-source-meta {
   font-size: 0.75rem;
   color: var(--ink-muted);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: right;
+  margin-left: auto;
 }
 
 .sante-alerts-meta {
