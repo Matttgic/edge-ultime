@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "live",
-  "updated_at": "2026-12-15T00:43:57.148078+00:00",
+  "updated_at": "2026-12-15T00:44:06.693915+00:00",
   "server": {
     "bankroll_eur": 1000.0,
     "periode_s": 60,
@@ -174,13 +174,13 @@
       "display_name": "Matchbook Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 1520,
-      "matches_count": 84,
-      "latency_ms": 2993,
+      "quotes_count": 1530,
+      "matches_count": 83,
+      "latency_ms": 4418,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-15T00:41:35.633804+00:00",
+      "last_ok_at": "2026-12-15T00:44:00.485225+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T00:41:35.633804+00:00"
+      "updated_at": "2026-12-15T00:44:00.485225+00:00"
     },
     {
       "source_name": "pinnacle",
@@ -200,13 +200,13 @@
       "display_name": "Polymarket (Corroboration)",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 1484,
-      "matches_count": 113,
-      "latency_ms": 2810,
+      "quotes_count": 1490,
+      "matches_count": 116,
+      "latency_ms": 5514,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-15T00:41:35.633804+00:00",
+      "last_ok_at": "2026-12-15T00:44:00.485225+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T00:41:35.633804+00:00"
+      "updated_at": "2026-12-15T00:44:00.485225+00:00"
     },
     {
       "source_name": "smarkets",
@@ -241,11 +241,11 @@
       "ok": false,
       "quotes_count": 0,
       "matches_count": 0,
-      "latency_ms": 153,
+      "latency_ms": 601,
       "age_median_s": null,
       "last_ok_at": null,
-      "last_error": "tennis: HTTP 403; hockey: HTTP 403",
-      "updated_at": "2026-12-15T00:41:35.633804+00:00"
+      "last_error": "football: HTTP 403; basket: HTTP 403",
+      "updated_at": "2026-12-15T00:44:00.485225+00:00"
     },
     {
       "source_name": "olybet",
@@ -742,8 +742,8 @@
           "bet_key": "2559750a25b27a",
           "clv": null,
           "playable_clv": null,
-          "status": "pending",
-          "profit_units": null,
+          "status": "won",
+          "profit_units": 0.0773,
           "book_odds": 2.38,
           "playable_odds": 2.38,
           "closing_fair_prob": null,
@@ -765,9 +765,9 @@
           "line": null,
           "created_at": "2026-12-14T18:33:59.835581+00:00",
           "kickoff": "2026-12-14T19:30:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-15T00:44:00.470633+00:00",
+          "score_text": "3-2",
+          "result_source": "365scores+flashscore",
           "closing_source": null,
           "closing_frozen": 0,
           "url": "https://www.pmu.fr/sport/event/1028353327"
@@ -1232,8 +1232,8 @@
           "bet_key": "a0578f9c501805",
           "clv": -0.30415,
           "playable_clv": -0.35768,
-          "status": "pending",
-          "profit_units": null,
+          "status": "lost",
+          "profit_units": -0.089,
           "book_odds": 6.5,
           "playable_odds": 6.0,
           "closing_fair_prob": 0.107054,
@@ -1255,9 +1255,9 @@
           "line": null,
           "created_at": "2026-12-14T11:00:20.886483+00:00",
           "kickoff": "2026-12-14T13:00:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-15T00:44:00.470633+00:00",
+          "score_text": "0-0",
+          "result_source": "flashscore+livescore",
           "closing_source": "pinnacle",
           "closing_frozen": 0,
           "url": "https://www.pmu.fr/sport/event/1029979721"
@@ -1337,8 +1337,8 @@
           "bet_key": "726fb217098ce3",
           "clv": null,
           "playable_clv": null,
-          "status": "pending",
-          "profit_units": null,
+          "status": "won",
+          "profit_units": 0.6,
           "book_odds": 6.0,
           "playable_odds": 5.6,
           "closing_fair_prob": null,
@@ -1360,9 +1360,9 @@
           "line": 1.5,
           "created_at": "2026-12-14T04:34:33.516055+00:00",
           "kickoff": "2026-12-14T18:30:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-15T00:44:00.470633+00:00",
+          "score_text": "1-0",
+          "result_source": "flashscore+livescore",
           "closing_source": null,
           "closing_frozen": 0,
           "url": "https://www.pmu.fr/sport/event/1029432719"
@@ -1372,8 +1372,8 @@
           "bet_key": "23227178d1be88",
           "clv": null,
           "playable_clv": null,
-          "status": "pending",
-          "profit_units": null,
+          "status": "won",
+          "profit_units": 0.1363,
           "book_odds": 1.64,
           "playable_odds": 1.58,
           "closing_fair_prob": null,
@@ -1395,9 +1395,9 @@
           "line": 3.5,
           "created_at": "2026-12-14T04:34:33.516055+00:00",
           "kickoff": "2026-12-14T18:30:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-15T00:44:00.470633+00:00",
+          "score_text": "1-0",
+          "result_source": "flashscore+livescore",
           "closing_source": null,
           "closing_frozen": 0,
           "url": "https://www.pmu.fr/sport/event/1029432719"
@@ -1407,8 +1407,8 @@
           "bet_key": "253da497939546",
           "clv": null,
           "playable_clv": null,
-          "status": "pending",
-          "profit_units": null,
+          "status": "won",
+          "profit_units": 0.3638,
           "book_odds": 2.7,
           "playable_odds": 2.55,
           "closing_fair_prob": null,
@@ -1430,9 +1430,9 @@
           "line": 2.5,
           "created_at": "2026-12-14T04:33:33.515628+00:00",
           "kickoff": "2026-12-14T18:30:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-15T00:44:00.470633+00:00",
+          "score_text": "1-0",
+          "result_source": "flashscore+livescore",
           "closing_source": null,
           "closing_frozen": 0,
           "url": "https://www.pmu.fr/sport/event/1029432719"
@@ -1442,8 +1442,8 @@
           "bet_key": "5362e8f784c7eb",
           "clv": null,
           "playable_clv": null,
-          "status": "pending",
-          "profit_units": null,
+          "status": "won",
+          "profit_units": 0.1985,
           "book_odds": 2.35,
           "playable_odds": 2.28,
           "closing_fair_prob": null,
@@ -1465,9 +1465,9 @@
           "line": null,
           "created_at": "2026-12-14T04:33:33.515628+00:00",
           "kickoff": "2026-12-14T18:30:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-15T00:44:00.470633+00:00",
+          "score_text": "1-0",
+          "result_source": "flashscore+livescore",
           "closing_source": null,
           "closing_frozen": 0,
           "url": "https://www.pmu.fr/sport/event/1029432719"
@@ -1545,14 +1545,14 @@
       ],
       "kpis": {
         "total": 35,
-        "won": 0,
-        "lost": 0,
+        "won": 5,
+        "lost": 1,
         "void": 0,
-        "pending": 35,
-        "staked_u": 0.0,
-        "profit_u": 0.0,
-        "expected_u": 0.0,
-        "roi_pct": 0.0,
+        "pending": 29,
+        "staked_u": 0.84,
+        "profit_u": 1.29,
+        "expected_u": 0.02,
+        "roi_pct": 153.38,
         "avg_clv_pct": 5.56,
         "avg_playable_clv_pct": 4.16,
         "clv_samples": 13,
@@ -1579,9 +1579,9 @@
         {
           "bookmaker": "PMU",
           "count": 22,
-          "settled": 0,
-          "roi_pct": 0.0,
-          "profit_u": 0.0,
+          "settled": 6,
+          "roi_pct": 153.38,
+          "profit_u": 1.29,
           "avg_clv_pct": -2.82
         },
         {
@@ -1621,9 +1621,9 @@
         {
           "sport": "football",
           "count": 21,
-          "settled": 0,
-          "roi_pct": 0.0,
-          "profit_u": 0.0,
+          "settled": 5,
+          "roi_pct": 154.48,
+          "profit_u": 1.21,
           "avg_clv_pct": 5.94
         },
         {
@@ -1645,13 +1645,50 @@
         {
           "sport": "volley",
           "count": 1,
-          "settled": 0,
-          "roi_pct": 0.0,
-          "profit_u": 0.0,
+          "settled": 1,
+          "roi_pct": 138.04,
+          "profit_u": 0.08,
           "avg_clv_pct": null
         }
       ],
-      "curve": []
+      "curve": [
+        {
+          "idx": 1,
+          "date": "2026-12-15",
+          "profit_u": 0.2,
+          "expected_u": 0.0
+        },
+        {
+          "idx": 2,
+          "date": "2026-12-15",
+          "profit_u": 0.56,
+          "expected_u": 0.01
+        },
+        {
+          "idx": 3,
+          "date": "2026-12-15",
+          "profit_u": 0.7,
+          "expected_u": 0.01
+        },
+        {
+          "idx": 4,
+          "date": "2026-12-15",
+          "profit_u": 1.3,
+          "expected_u": 0.02
+        },
+        {
+          "idx": 5,
+          "date": "2026-12-15",
+          "profit_u": 1.21,
+          "expected_u": 0.02
+        },
+        {
+          "idx": 6,
+          "date": "2026-12-15",
+          "profit_u": 1.29,
+          "expected_u": 0.02
+        }
+      ]
     },
     "jouer_kpis": {
       "total": 3,
