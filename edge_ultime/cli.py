@@ -165,6 +165,16 @@ def cmd_add_bet(data_dir: Path, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_settle(data_dir: Path, days_back: int = 4, publish: bool = True) -> int:
+    db = Database(data_dir / "edge_ultime.db")
+    ledger = LedgerService(db)
+    settled = ledger.settle_pending_automatic(days_back=days_back)
+    summary = ledger.get_paper_ledger_summary()
+    pub = export_and_publish(data_dir, db) if publish else {"published": False, "detail": {"skipped": True}}
+    print(json.dumps({"settled": settled, "kpis": summary["kpis"], "published": pub}, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="edge-ultime", description="Bot de production Edge Ultime (Sports + Euria + EP+2 + Turf).")
     ap.add_argument("--data-dir", default=None, help="Dossier SQLite & heartbeats (défaut : $EDGE_DATA_DIR ou ./data)")
@@ -186,6 +196,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="Affiche l'état complet (heartbeats, cycles, sources, paper bets)")
     sub.add_parser("publish", help="Exporte live_bilan.json et pousse sur la branche GitHub donnees")
     sub.add_parser("bilan", help="Affiche le bilan consolidé Sports, Turf Porte 1 et Paris réels")
+
+    p_settle = sub.add_parser("settle", help="Règle automatiquement les paris Sports terminés et synchronise le bilan")
+    p_settle.add_argument("--days-back", type=int, default=4)
+    p_settle.add_argument("--no-publish", action="store_true")
 
     p_bet = sub.add_parser("add-bet", help="Ajoute un pari réel dans user_bets et synchronise le site")
     p_bet.add_argument("--sport", required=True)
@@ -223,6 +237,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_publish(ddir)
     if args.cmd == "bilan":
         return cmd_bilan(ddir)
+    if args.cmd == "settle":
+        return cmd_settle(ddir, days_back=args.days_back, publish=not args.no_publish)
     if args.cmd == "add-bet":
         return cmd_add_bet(ddir, args)
     return 1

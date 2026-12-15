@@ -152,29 +152,33 @@ class LedgerService:
 
         return {"inserted": inserted, "closing_updated": updated_closing, "playable_updated": updated_playable}
 
-    def settle_pending_automatic(self, days_back: int = 2) -> int:
-        now = datetime.now(UTC)
-        cutoff = (now - timedelta(minutes=95)).isoformat()
+    def settle_pending_automatic(self, days_back: int = 4, now: datetime | None = None) -> int:
+        ref_now = now or datetime.now(UTC)
+        cutoff_dt = ref_now - timedelta(minutes=95)
         with self.db.connect() as conn:
-            pending = [
+            rows = [
                 dict(r)
                 for r in conn.execute(
-                    "SELECT * FROM paper_bets WHERE status = 'pending' AND kickoff < ? ORDER BY kickoff ASC",
-                    (cutoff,),
+                    "SELECT * FROM paper_bets WHERE status = 'pending' ORDER BY kickoff ASC"
                 ).fetchall()
             ]
+        pending: list[dict[str, Any]] = []
+        for bet in rows:
+            ko = parse_utc(bet.get("kickoff"))
+            if ko and ko <= cutoff_dt:
+                pending.append(bet)
         if not pending:
             return 0
 
-        results = fetch_recent_results(days_back=days_back)
+        results = fetch_recent_results(days_back=days_back, pending_bets=pending, now=ref_now)
         if not results:
             return 0
 
         settled = 0
-        now_iso = now.isoformat()
+        now_iso = ref_now.isoformat()
         with self.db.connect() as conn:
             for bet in pending:
-                verdict_res = settle_bet_against_results(bet, results)
+                verdict_res = settle_bet_against_results(bet, results, now=ref_now)
                 if not verdict_res:
                     continue
                 status, score_txt, src = verdict_res

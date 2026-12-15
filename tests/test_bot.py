@@ -1055,4 +1055,379 @@ def test_turf_per_window_quota_disjoint_windows_and_banned_filter(tmp_path: Path
     assert "couple_CG_1.30" in set(paper_df["strategie"])
 
 
+def test_results_parsers_livescore_flashscore_365scores_and_espn():
+    from edge_ultime.sources import results as res_mod
+
+    now = datetime(2026, 12, 14, 23, 0, tzinfo=UTC)
+    pending = [
+        {"sport": "football", "kickoff": "2026-12-14T18:30:00+00:00"},
+        {"sport": "volley", "kickoff": "2026-12-14T19:30:00+00:00"},
+        {"sport": "hockey", "kickoff": "2026-12-14T01:00:00+00:00"},
+        {"sport": "tennis", "kickoff": "2026-12-14T14:00:00+00:00"},
+    ]
+    needed = res_mod._build_needed_map(4, pending, now)
+    assert set(needed) == {"football", "volley", "hockey", "tennis"}
+    assert "2026-12-14" in needed["football"]
+    assert "2026-12-13" in needed["football"]
+    assert "2026-12-15" not in needed["football"]  # futur ignoré
+    assert "basket" not in needed
+
+    class _Resp:
+        def __init__(self, status_code: int, payload=None, text: str = ""):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = text
+
+        def json(self):
+            return self._payload
+
+    ko_ts = int(datetime(2026, 12, 14, 19, 30, tzinfo=UTC).timestamp())
+    ko_foot_ts = int(datetime(2026, 12, 14, 18, 30, tzinfo=UTC).timestamp())
+    ko_ten_ts = int(datetime(2026, 12, 14, 14, 0, tzinfo=UTC).timestamp())
+
+    class _FakeHttp:
+        def __init__(self):
+            self.calls: list[str] = []
+
+        def get(self, url: str, params=None, headers=None):
+            self.calls.append(url)
+            if "site.api.espn.com" in url and "hockey/nhl" in url and (params or {}).get("dates") == "20261214":
+                return _Resp(
+                    200,
+                    {
+                        "leagues": [{"name": "NHL"}],
+                        "events": [
+                            {
+                                "competitions": [
+                                    {
+                                        "date": "2026-12-14T01:00Z",
+                                        "status": {"type": {"name": "STATUS_FINAL"}},
+                                        "competitors": [
+                                            {
+                                                "homeAway": "home",
+                                                "score": "4",
+                                                "team": {"displayName": "Toronto Maple Leafs"},
+                                                "linescores": [{"value": 1}, {"value": 1}, {"value": 1}, {"value": 1}],
+                                            },
+                                            {
+                                                "homeAway": "away",
+                                                "score": "3",
+                                                "team": {"displayName": "Montreal Canadiens"},
+                                                "linescores": [{"value": 1}, {"value": 1}, {"value": 1}, {"value": 0}],
+                                            },
+                                        ],
+                                    }
+                                ]
+                            }
+                        ],
+                    },
+                )
+            if "prod-public-api.livescore.com" in url and "/soccer/20261214/" in url:
+                return _Resp(
+                    200,
+                    {
+                        "Stages": [
+                            {
+                                "Snm": "NB I",
+                                "Events": [
+                                    {
+                                        "Eps": "FT",
+                                        "Esd": "20261214183000",
+                                        "T1": [{"Nm": "Ferencvaros", "NmEn": "Ferencvaros TC"}],
+                                        "T2": [{"Nm": "Puskas Academy", "NmEn": "Puskas Akademia"}],
+                                        "Tr1": "2",
+                                        "Tr2": "1",
+                                        "Trh1": "1",
+                                        "Trh2": "0",
+                                    },
+                                    {
+                                        "Eps": "AET",
+                                        "Esd": "20261214150000",
+                                        "T1": [{"Nm": "Club Alpha"}],
+                                        "T2": [{"Nm": "Club Beta"}],
+                                        "Tr1": "3",
+                                        "Tr2": "2",
+                                        "Tr1OR": "1",
+                                        "Tr2OR": "1",
+                                    },
+                                ],
+                            }
+                        ]
+                    },
+                )
+            if "prod-public-api.livescore.com" in url and "/hockey/20261214/" in url:
+                return _Resp(
+                    200,
+                    {
+                        "Stages": [
+                            {
+                                "Snm": "NHL",
+                                "Events": [
+                                    {
+                                        "Eps": "OT",
+                                        "Esd": "20261214010000",
+                                        "T1": [{"Nm": "Toronto Maple Leafs"}],
+                                        "T2": [{"Nm": "Montreal Canadiens"}],
+                                        "Tr1": "4",
+                                        "Tr2": "3",
+                                        "Tr1Pe1": "1",
+                                        "Tr2Pe1": "1",
+                                        "Tr1Pe2": "1",
+                                        "Tr2Pe2": "1",
+                                        "Tr1Pe3": "1",
+                                        "Tr2Pe3": "1",
+                                        "Tr1OT": "1",
+                                        "Tr2OT": "0",
+                                    }
+                                ],
+                            }
+                        ]
+                    },
+                )
+            if "flashscore.fr/x/feed/f_12_0_" in url:
+                txt = (
+                    f"~ZA÷POLAND: Tauron Liga¬"
+                    f"~AA÷v1¬AD÷{ko_ts}¬AB÷3¬AC÷3¬AE÷Stilon Gorzow¬AF÷GKS Katowice¬AG÷3¬AH÷1"
+                    f"¬BA÷25¬BB÷20¬BC÷22¬BD÷25¬BE÷25¬BF÷18¬BG÷25¬BH÷19~"
+                )
+                return _Resp(200, text=txt)
+            if "flashscore.fr/x/feed/f_1_0_" in url:
+                txt = f"~ZA÷AZERBAIJAN: Premier League¬~AA÷f1¬AD÷{ko_foot_ts}¬AB÷3¬AC÷3¬AE÷Turan Tovuz¬AF÷Araz¬AG÷2¬AH÷1¬BC÷1¬BD÷0~"
+                return _Resp(200, text=txt)
+            if "flashscore.fr/x/feed/f_2_0_" in url:
+                txt = f"~ZA÷ATP¬~AA÷t1¬AD÷{ko_ten_ts}¬AB÷3¬AC÷9¬AE÷Player A¬AF÷Player B¬AM÷Forfait~"
+                return _Resp(200, text=txt)
+            if "webws.365scores.com" in url and (params or {}).get("sports") == 8 and (params or {}).get("startDate") == "14/12/2026":
+                return _Resp(
+                    200,
+                    {
+                        "games": [
+                            {
+                                "id": 9001,
+                                "statusText": "Ended",
+                                "startTime": "2026-12-14T19:30:00Z",
+                                "competitionDisplayName": "Tauron Liga",
+                                "isHomeAwayInverted": True,
+                                "homeCompetitor": {"name": "GKS Katowice", "score": 1},
+                                "awayCompetitor": {"name": "Stilon Gorzow", "score": 3},
+                            }
+                        ]
+                    },
+                )
+            return _Resp(200, {})
+
+    fake_http = _FakeHttp()
+    scores = res_mod.fetch_recent_results(days_back=4, pending_bets=pending, now=now, http_client=fake_http)
+
+    # LiveScore : Ferenvcaros + AET 90 min + NHL OT
+    ls_foot = [s for s in scores if s.source == "livescore" and s.sport == "football"]
+    assert len(ls_foot) == 2
+    fer = next(s for s in ls_foot if s.home == "Ferencvaros")
+    assert (fer.reg_home_score, fer.reg_away_score) == (2.0, 1.0)
+    assert fer.periods == [(1, 0), (1, 1)]
+    assert ("Ferencvaros TC", "Puskas Akademia") in fer.alt_names
+    aet = next(s for s in ls_foot if s.home == "Club Alpha")
+    assert (aet.home_score, aet.away_score, aet.reg_home_score, aet.reg_away_score) == (1.0, 1.0, 1.0, 1.0)
+
+    ls_nhl = next(s for s in scores if s.source == "livescore" and s.sport == "hockey")
+    assert (ls_nhl.home_score, ls_nhl.away_score) == (4.0, 3.0)
+    assert (ls_nhl.reg_home_score, ls_nhl.reg_away_score) == (3.0, 3.0)
+    assert ls_nhl.periods == [(1, 1), (1, 1), (1, 1), (1, 0)]
+
+    # ESPN Hockey avec linescores 60 min
+    espn_nhl = next(s for s in scores if s.source == "espn" and s.sport == "hockey")
+    assert (espn_nhl.home_score, espn_nhl.away_score) == (4.0, 3.0)
+    assert (espn_nhl.reg_home_score, espn_nhl.reg_away_score) == (3.0, 3.0)
+
+    # Flashscore : Volley (sets + points + ligue), Foot (1re MT déduite via BC/BD), Tennis forfait
+    fs_vol = next(s for s in scores if s.source == "flashscore" and s.sport == "volley")
+    assert fs_vol.league == "POLAND: Tauron Liga"
+    assert (fs_vol.home_score, fs_vol.away_score) == (3.0, 1.0)
+    assert fs_vol.periods == [(25, 20), (22, 25), (25, 18), (25, 19)]
+    fs_foot = next(s for s in scores if s.source == "flashscore" and s.sport == "football")
+    assert fs_foot.periods == [(1, 1), (1, 0)]
+    fs_ten = next(s for s in scores if s.source == "flashscore" and s.sport == "tennis")
+    assert fs_ten.cancelled is True
+
+    # 365Scores avec isHomeAwayInverted=True remet Stilon Gorzow à domicile (3-1)
+    s365 = next(s for s in scores if s.source == "365scores" and s.sport == "volley")
+    assert (s365.home, s365.away, s365.home_score, s365.away_score) == ("Stilon Gorzow", "GKS Katowice", 3.0, 1.0)
+
+
+def test_settlement_markets_consensus_temps_reg_guard_and_cli_settle(monkeypatch, tmp_path: Path, capsys):
+    from edge_ultime.engine import ledger as ledger_mod
+    from edge_ultime.sources.results import MatchScore, settle_bet_against_results
+
+    ko = datetime(2026, 12, 14, 18, 30, tzinfo=UTC)
+    foot_res = MatchScore(
+        sport="football",
+        home="Ferencváros",
+        away="Puskás Academy",
+        kickoff=ko,
+        home_score=2.0,
+        away_score=1.0,
+        reg_home_score=2.0,
+        reg_away_score=1.0,
+        source="livescore",
+        periods=[(1, 0), (1, 1)],
+        period_labels=["1", "2"],
+    )
+
+    def _fbet(**kw):
+        b = {
+            "sport": "football",
+            "home": "Ferencváros",
+            "away": "Puskás Academy",
+            "league": "NB 1",
+            "kickoff": ko.isoformat(),
+            "market": "RESULTAT_1N2",
+            "period": "MATCH",
+            "outcome": "DOM",
+            "line": None,
+        }
+        b.update(kw)
+        return b
+
+    assert settle_bet_against_results(_fbet(market="RESULTAT_1N2", outcome="DOM"), [foot_res]) == ("won", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="DRAW_NO_BET", outcome="EXT"), [foot_res]) == ("lost", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="DOUBLE_CHANCE", outcome="DOM_NUL"), [foot_res]) == ("won", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="DOUBLE_CHANCE", outcome="X2"), [foot_res]) == ("lost", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="BOTH_TEAMS_TO_SCORE", outcome="YES"), [foot_res]) == ("won", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="BOTH_TEAMS_TO_SCORE", outcome="NO"), [foot_res]) == ("lost", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="TOTAL", outcome="MOINS", line=3.5), [foot_res]) == ("won", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="TOTAL", outcome="PLUS", line=3.0), [foot_res]) == ("void", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="TOTAL_DOM", outcome="PLUS", line=1.5), [foot_res]) == ("won", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="TOTAL_EXT", outcome="MOINS", line=1.5), [foot_res]) == ("won", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="HANDICAP", outcome="DOM", line=-0.5), [foot_res]) == ("won", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="HANDICAP", outcome="DOM", line=-1.0), [foot_res]) == ("void", "2-1", "livescore")
+    assert settle_bet_against_results(_fbet(market="RESULTAT_1N2", period="MT1", outcome="DOM"), [foot_res]) == ("won", "1-0", "livescore")
+
+    # Inversion domicile/extérieur + handicap positif côté DOM parié
+    inv_res = MatchScore(
+        sport="football",
+        home="Puskás Academy",
+        away="Ferencváros",
+        kickoff=ko,
+        home_score=1.0,
+        away_score=2.0,
+        reg_home_score=1.0,
+        reg_away_score=2.0,
+        source="livescore",
+    )
+    assert settle_bet_against_results(_fbet(market="HANDICAP", outcome="DOM", line=-0.5), [inv_res]) == ("won", "2-1", "livescore")
+
+    # Garde-fou strict TEMPS_REG au hockey : refus sans reg_home_score/reg_away_score
+    hockey_no_reg = MatchScore(
+        sport="hockey",
+        home="Boston Bruins",
+        away="Toronto Maple Leafs",
+        kickoff=ko,
+        home_score=4.0,
+        away_score=3.0,
+        reg_home_score=None,
+        reg_away_score=None,
+        source="espn",
+    )
+    hk_bet = _fbet(sport="hockey", home="Boston Bruins", away="Toronto Maple Leafs", market="RESULTAT_1N2", period="TEMPS_REG", outcome="NUL")
+    assert settle_bet_against_results(hk_bet, [hockey_no_reg]) is None
+    hk_with_reg = MatchScore(
+        sport="hockey",
+        home="Boston Bruins",
+        away="Toronto Maple Leafs",
+        kickoff=ko,
+        home_score=4.0,
+        away_score=3.0,
+        reg_home_score=3.0,
+        reg_away_score=3.0,
+        source="nhl_official",
+    )
+    assert settle_bet_against_results(hk_bet, [hk_with_reg]) == ("won", "3-3", "nhl_official")
+
+    # Consensus 2 sources web + délai source unique Flashscore + rejet en cas de désaccord
+    vol_bet = _fbet(sport="volley", home="Stilon Gorzow", away="GKS Katowice", league="Tauron Liga", market="POINTS_TOTAL", outcome="PLUS", line=175.5)
+    vol_fs = MatchScore(
+        sport="volley",
+        home="Stilon Gorzow",
+        away="GKS Katowice",
+        kickoff=ko,
+        home_score=3.0,
+        away_score=1.0,
+        source="flashscore",
+        periods=[(25, 20), (22, 25), (25, 18), (25, 19)],
+    )
+    vol_365_ok = MatchScore(
+        sport="volley",
+        home="Stilon Gorzow",
+        away="GKS Katowice",
+        kickoff=ko,
+        home_score=3.0,
+        away_score=1.0,
+        source="365scores",
+    )
+    vol_fs_vainq = {**vol_bet, "market": "VAINQUEUR", "outcome": "DOM", "line": None}
+    # Single web source (Flashscore) : bloqué à +2h, autorisé à +3h10
+    assert settle_bet_against_results(vol_fs_vainq, [vol_fs], now=ko + timedelta(hours=2)) is None
+    assert settle_bet_against_results(vol_fs_vainq, [vol_fs], now=ko + timedelta(hours=3, minutes=10)) == ("won", "3-1", "flashscore")
+    # Foot single web source : bloqué à +4h, autorisé à +6h10
+    foot_fs = MatchScore(sport="football", home="Turan Tovuz", away="Araz", kickoff=ko, home_score=2.0, away_score=0.0, reg_home_score=2.0, reg_away_score=0.0, source="flashscore")
+    foot_fs_bet = _fbet(home="Turan Tovuz", away="Araz", outcome="DOM")
+    assert settle_bet_against_results(foot_fs_bet, [foot_fs], now=ko + timedelta(hours=4)) is None
+    assert settle_bet_against_results(foot_fs_bet, [foot_fs], now=ko + timedelta(hours=6, minutes=10)) == ("won", "2-0", "flashscore")
+    # 2 sources d'accord règlent immédiatement + POINTS_TOTAL volley réglé sur les 4 sets (179 > 175.5)
+    assert settle_bet_against_results(vol_fs_vainq, [vol_fs, vol_365_ok], now=ko + timedelta(hours=2)) == ("won", "3-1", "365scores+flashscore")
+    assert settle_bet_against_results(vol_bet, [vol_fs]) == ("won", "97-82", "flashscore")
+    # Désaccord entre 2 sources -> refus de régler
+    vol_365_diff = MatchScore(sport="volley", home="Stilon Gorzow", away="GKS Katowice", kickoff=ko, home_score=2.0, away_score=3.0, source="365scores")
+    assert settle_bet_against_results(vol_fs_vainq, [vol_fs, vol_365_diff], now=ko + timedelta(hours=4)) is None
+
+    # End-to-end LedgerService + CLI `edge-ultime settle --no-publish`
+    ddir = tmp_path / "edge_data"
+    db = Database(ddir / "edge_ultime.db")
+    ledger = LedgerService(db)
+    past_ko = datetime.now(UTC) - timedelta(hours=7)
+    opp_past = _make_opp(
+        id="opp_settle_1",
+        sport="volley",
+        league="Tauron Liga",
+        home="Stilon Gorzow",
+        away="GKS Katowice",
+        kickoff=past_ko,
+        market="VAINQUEUR",
+        period="MATCH",
+        outcome="DOM",
+        book_odds=1.85,
+        kelly_stake_pct=0.02,
+        detected_at=past_ko - timedelta(hours=1),
+    )
+    ledger.record_cycle_opportunities([opp_past], now=past_ko - timedelta(hours=1))
+
+    monkeypatch.setattr(
+        ledger_mod,
+        "fetch_recent_results",
+        lambda days_back=4, pending_bets=None, now=None: [
+            MatchScore(
+                sport="volley",
+                home="Stilon Gorzow",
+                away="GKS Katowice",
+                kickoff=past_ko,
+                home_score=3.0,
+                away_score=1.0,
+                source="flashscore",
+            )
+        ],
+    )
+    assert cli_main(["--data-dir", str(ddir), "settle", "--days-back", "4", "--no-publish"]) == 0
+    out_settle = json.loads(capsys.readouterr().out)
+    assert out_settle["settled"] == 1
+    assert out_settle["kpis"]["won"] == 1
+    assert out_settle["kpis"]["pending"] == 0
+    assert out_settle["published"]["detail"]["skipped"] is True
+
+    # Vérifie que la ligne en DB contient le score et la source
+    summary = ledger.get_paper_ledger_summary()
+    assert summary["bets"][0]["score_text"] == "3-1"
+    assert summary["bets"][0]["result_source"] == "flashscore"
+
+
+
 

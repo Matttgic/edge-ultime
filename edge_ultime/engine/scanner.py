@@ -591,7 +591,9 @@ class EdgeScanner:
         if should_settle:
             self.db.set_meta("last_settle_ts", now_iso, now=ref_now)
             try:
-                self.ledger.settle_pending_automatic(days_back=2)
+                settled = self.ledger.settle_pending_automatic(days_back=4, now=ref_now)
+                if settled:
+                    log.info("Règlement automatique Sports : %d pari(s) réglé(s)", settled)
             except Exception as exc:
                 log.warning("Règlement automatique échec : %s", exc)
             for bk in ANJ_BOOKMAKERS:

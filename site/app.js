@@ -1602,7 +1602,12 @@ function renderLiveBetsTable() {
       stake: `+${((b.raw_edge || 0) * 100).toFixed(1)}% · ${((b.kelly_stake_pct || 0) * 100).toFixed(1)}%`,
       clv: b.clv != null ? fmtPct(Number(b.clv), true, 2) : "—",
       status: b.status || "pending",
-      gain: b.profit_units != null ? `${b.profit_units >= 0 ? "+" : ""}${Number(b.profit_units).toFixed(2)} u` : "En attente",
+      gain:
+        b.status === "void"
+          ? (b.score_text ? `Remb. (${b.score_text})` : "Remboursé")
+          : b.profit_units != null
+            ? `${b.profit_units >= 0 ? "+" : ""}${Number(b.profit_units).toFixed(2)} u${b.score_text ? ` · ${b.score_text}` : ""}`
+            : "En attente",
     }));
   }
 
