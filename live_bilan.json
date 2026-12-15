@@ -1,14 +1,36 @@
 {
   "schema_version": 1,
   "status": "live",
-  "updated_at": "2026-12-15T22:58:07.865065+00:00",
+  "updated_at": "2026-12-15T23:08:37.220886+00:00",
   "server": {
     "bankroll_eur": 1000.0,
     "periode_s": 60,
     "publication_s": 300,
     "turf_mode": "paper",
-    "cycles_done": 1292,
+    "cycles_done": 1294,
     "last_cycles": [
+      {
+        "id": 1471,
+        "mode": "complete",
+        "finished_at": "2026-12-15T23:08:37.050829+00:00",
+        "duration_s": 308.62,
+        "sharp_quotes": 37641,
+        "book_quotes": 65031,
+        "matched_matches": 453,
+        "opportunities_count": 0,
+        "sniper_refreshed": 3
+      },
+      {
+        "id": 1469,
+        "mode": "fast",
+        "finished_at": "2026-12-15T23:03:01.903936+00:00",
+        "duration_s": 287.36,
+        "sharp_quotes": 38263,
+        "book_quotes": 42118,
+        "matched_matches": 388,
+        "opportunities_count": 0,
+        "sniper_refreshed": 0
+      },
       {
         "id": 1468,
         "mode": "complete",
@@ -96,42 +118,20 @@
         "matched_matches": 387,
         "opportunities_count": 0,
         "sniper_refreshed": 0
-      },
-      {
-        "id": 1456,
-        "mode": "complete",
-        "finished_at": "2026-12-15T22:21:00.320884+00:00",
-        "duration_s": 278.15,
-        "sharp_quotes": 38368,
-        "book_quotes": 64846,
-        "matched_matches": 459,
-        "opportunities_count": 0,
-        "sniper_refreshed": 2
-      },
-      {
-        "id": 1454,
-        "mode": "fast",
-        "finished_at": "2026-12-15T22:15:58.187206+00:00",
-        "duration_s": 254.13,
-        "sharp_quotes": 38147,
-        "book_quotes": 41900,
-        "matched_matches": 387,
-        "opportunities_count": 0,
-        "sniper_refreshed": 0
       }
     ],
     "sports_heartbeat": {
       "service": "edge-ultime-sports",
-      "updated_at": "2026-12-15T22:58:07.864400+00:00",
-      "cycle_id": 1468,
+      "updated_at": "2026-12-15T23:08:37.220270+00:00",
+      "cycle_id": 1471,
       "mode": "complete",
-      "duration_s": 282.12,
-      "sharp_quotes": 38603,
-      "book_quotes": 64482,
-      "matched_matches": 460,
+      "duration_s": 308.62,
+      "sharp_quotes": 37641,
+      "book_quotes": 65031,
+      "matched_matches": 453,
       "opportunities_jouer": 0,
       "opportunities_surveiller": 0,
-      "opportunities_piege": 4,
+      "opportunities_piege": 2,
       "middles_count": 0,
       "surebets_count": 0,
       "ep2_count": 0,
@@ -141,31 +141,31 @@
       "turf_mode": "paper",
       "pinnfeed": {
         "enabled": true,
-        "quotes": 2092,
-        "age_s": 25,
+        "quotes": 2166,
+        "age_s": 24,
         "error": "basketball: HTTP 403 (sport_not_in_plan)",
         "requetes": 2
       }
     },
     "turf_heartbeat": {
       "service": "edge-ultime-turf",
-      "updated_at": "2026-12-15T22:57:57.692308+00:00",
+      "updated_at": "2026-12-15T23:08:33.836131+00:00",
       "turf_mode": "paper",
       "stake_eur": 2.0,
       "max_bets_day": 22,
-      "date": "2026-12-15",
-      "daily_bets": 66,
+      "date": "2026-12-16",
+      "daily_bets": 0,
       "daily_bets_by_window": {
-        "T-4": 22,
-        "T-2": 22,
-        "T-1": 22
+        "T-4": 0,
+        "T-2": 0,
+        "T-1": 0
       },
-      "active_courses": 50,
+      "active_courses": 51,
       "snapshots_taken": 0,
       "signals_recorded": 0,
       "push_sent": 0,
       "settled_yesterday": 0,
-      "history_days": 6
+      "history_days": 7
     }
   },
   "sources": [
@@ -174,52 +174,52 @@
       "display_name": "Matchbook Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 2147,
-      "matches_count": 81,
-      "latency_ms": 5065,
+      "quotes_count": 2181,
+      "matches_count": 85,
+      "latency_ms": 4225,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "pinnacle",
       "display_name": "Pinnacle",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 34129,
-      "matches_count": 732,
-      "latency_ms": 7238,
-      "age_median_s": 570,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "quotes_count": 33243,
+      "matches_count": 698,
+      "latency_ms": 7823,
+      "age_median_s": 266,
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "polymarket",
       "display_name": "Polymarket (Corroboration)",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 2067,
-      "matches_count": 172,
-      "latency_ms": 5017,
+      "quotes_count": 1961,
+      "matches_count": 166,
+      "latency_ms": 5612,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "smarkets",
       "display_name": "Smarkets Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 9,
-      "matches_count": 6,
-      "latency_ms": 7733,
+      "quotes_count": 5,
+      "matches_count": 4,
+      "latency_ms": 8105,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "betclic",
@@ -228,11 +228,11 @@
       "ok": true,
       "quotes_count": 6986,
       "matches_count": 273,
-      "latency_ms": 17951,
+      "latency_ms": 18536,
       "age_median_s": null,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "netbet",
@@ -241,50 +241,50 @@
       "ok": false,
       "quotes_count": 0,
       "matches_count": 0,
-      "latency_ms": 630,
+      "latency_ms": 849,
       "age_median_s": null,
       "last_ok_at": null,
-      "last_error": "tennis: HTTP 403; football: HTTP 403",
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "last_error": "basket: HTTP 403; football: HTTP 403",
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "olybet",
       "display_name": "OlyBet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 11074,
+      "quotes_count": 11095,
       "matches_count": 265,
-      "latency_ms": 2835,
+      "latency_ms": 2922,
       "age_median_s": null,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "pmu",
       "display_name": "PMU",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 11959,
+      "quotes_count": 11957,
       "matches_count": 217,
-      "latency_ms": 14010,
+      "latency_ms": 14210,
       "age_median_s": null,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "unibet_psel",
       "display_name": "Unibet / Parions Sport",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 2131,
+      "quotes_count": 2711,
       "matches_count": 316,
-      "latency_ms": 33224,
+      "latency_ms": 33262,
       "age_median_s": null,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "vbet",
@@ -293,29 +293,29 @@
       "ok": true,
       "quotes_count": 11870,
       "matches_count": 282,
-      "latency_ms": 3148,
+      "latency_ms": 3379,
       "age_median_s": null,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     },
     {
       "source_name": "winamax",
       "display_name": "Winamax",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 20462,
+      "quotes_count": 20412,
       "matches_count": 310,
-      "latency_ms": 27757,
+      "latency_ms": 30574,
       "age_median_s": null,
-      "last_ok_at": "2026-12-15T22:53:25.564752+00:00",
+      "last_ok_at": "2026-12-15T23:03:28.432882+00:00",
       "last_error": null,
-      "updated_at": "2026-12-15T22:53:25.564752+00:00"
+      "updated_at": "2026-12-15T23:03:28.432882+00:00"
     }
   ],
   "current_opportunities": [
     {
-      "id": "b1af0032d032f9",
+      "id": "cc5219a3ce13ad",
       "sport": "hockey",
       "league": " NHL",
       "home": "Dallas Stars",
@@ -325,50 +325,21 @@
       "bookmaker_label": "OlyBet",
       "market": "TOTAL",
       "period": "MATCH",
-      "line": 6.5,
+      "line": 4.5,
       "outcome": "PLUS",
-      "book_odds": 2.4,
-      "fair_odds": 2.2458,
-      "raw_edge": 0.06864,
-      "eff_edge": 0.03742,
+      "book_odds": 1.35,
+      "fair_odds": 1.3044,
+      "raw_edge": 0.03499,
+      "eff_edge": 0.01319,
       "verdict": "PIEGE",
-      "confidence": 5,
-      "kelly_stake_pct": 0.00334,
-      "kelly_stake_eur": 4.0,
+      "confidence": 18,
+      "kelly_stake_pct": 0.00471,
+      "kelly_stake_eur": 5.0,
       "sharp_sources": [
         "pinnacle"
       ],
-      "sharp_age_s": 489,
-      "freshness_tier": "STALE",
-      "steam_warning": true,
-      "url": "https://www.olybet.fr/sportsbook/pre-match/match/IceHockey"
-    },
-    {
-      "id": "266e052ce21d5c",
-      "sport": "hockey",
-      "league": " NHL",
-      "home": "Dallas Stars",
-      "away": "Washington Capitals",
-      "kickoff": "2026-12-16T02:30:00Z",
-      "bookmaker": "olybet",
-      "bookmaker_label": "OlyBet",
-      "market": "TOTAL",
-      "period": "MATCH",
-      "line": 5.0,
-      "outcome": "PLUS",
-      "book_odds": 1.48,
-      "fair_odds": 1.3897,
-      "raw_edge": 0.06499,
-      "eff_edge": 0.03479,
-      "verdict": "PIEGE",
-      "confidence": 5,
-      "kelly_stake_pct": 0.00906,
-      "kelly_stake_eur": 10.0,
-      "sharp_sources": [
-        "pinnacle"
-      ],
-      "sharp_age_s": 489,
-      "freshness_tier": "STALE",
+      "sharp_age_s": 211,
+      "freshness_tier": "PINNACLE_CACHE",
       "steam_warning": true,
       "url": "https://www.olybet.fr/sportsbook/pre-match/match/IceHockey"
     },
@@ -396,38 +367,9 @@
       "sharp_sources": [
         "pinnacle"
       ],
-      "sharp_age_s": 761,
+      "sharp_age_s": 482,
       "freshness_tier": "STALE",
       "steam_warning": false,
-      "url": "https://www.olybet.fr/sportsbook/pre-match/match/IceHockey"
-    },
-    {
-      "id": "64681ea105872f",
-      "sport": "hockey",
-      "league": " NHL",
-      "home": "Dallas Stars",
-      "away": "Washington Capitals",
-      "kickoff": "2026-12-16T02:30:00Z",
-      "bookmaker": "olybet",
-      "bookmaker_label": "OlyBet",
-      "market": "TOTAL",
-      "period": "MATCH",
-      "line": 6.0,
-      "outcome": "PLUS",
-      "book_odds": 2.06,
-      "fair_odds": 2.0,
-      "raw_edge": 0.03,
-      "eff_edge": 0.0096,
-      "verdict": "PIEGE",
-      "confidence": 5,
-      "kelly_stake_pct": 0.00113,
-      "kelly_stake_eur": 2.0,
-      "sharp_sources": [
-        "pinnacle"
-      ],
-      "sharp_age_s": 489,
-      "freshness_tier": "STALE",
-      "steam_warning": true,
       "url": "https://www.olybet.fr/sportsbook/pre-match/match/IceHockey"
     }
   ],
@@ -682,13 +624,13 @@
         {
           "id": 906,
           "bet_key": "07ddd8dc2173dd",
-          "clv": 0.04084,
-          "playable_clv": 0.04084,
+          "clv": -0.0524,
+          "playable_clv": -0.0524,
           "status": "pending",
           "profit_units": null,
           "book_odds": 8.0,
           "playable_odds": 8.0,
-          "closing_fair_prob": 0.130105,
+          "closing_fair_prob": 0.11845,
           "fair_prob": 0.1301,
           "raw_edge": 0.04084,
           "eff_edge": 0.0174,
@@ -717,13 +659,13 @@
         {
           "id": 904,
           "bet_key": "0af1ba31b0a1b0",
-          "clv": 0.02441,
-          "playable_clv": 0.02441,
+          "clv": 0.02834,
+          "playable_clv": 0.02834,
           "status": "pending",
           "profit_units": null,
           "book_odds": 2.4,
           "playable_odds": 2.4,
-          "closing_fair_prob": 0.426838,
+          "closing_fair_prob": 0.428477,
           "fair_prob": 0.42889,
           "raw_edge": 0.02933,
           "eff_edge": 0.00912,
@@ -1102,13 +1044,13 @@
         {
           "id": 874,
           "bet_key": "2ac9bf8a12a37b",
-          "clv": 0.04696,
-          "playable_clv": -0.02378,
+          "clv": 0.05043,
+          "playable_clv": -0.02054,
           "status": "pending",
           "profit_units": null,
           "book_odds": 3.7,
           "playable_odds": 3.45,
-          "closing_fair_prob": 0.282961,
+          "closing_fair_prob": 0.283901,
           "fair_prob": 0.28296,
           "raw_edge": 0.04696,
           "eff_edge": 0.02181,
@@ -2125,10 +2067,10 @@
         "profit_u": 1.48,
         "expected_u": 0.11,
         "roi_pct": 36.29,
-        "avg_clv_pct": 3.7,
-        "avg_playable_clv_pct": 0.93,
+        "avg_clv_pct": 3.2,
+        "avg_playable_clv_pct": 0.42,
         "clv_samples": 17,
-        "clv_beat_rate_pct": 88.2
+        "clv_beat_rate_pct": 82.4
       },
       "by_freshness": [
         {
@@ -2139,7 +2081,7 @@
         {
           "tier": "> 180s",
           "count": 3,
-          "avg_clv_pct": 8.29
+          "avg_clv_pct": 8.41
         },
         {
           "tier": "60-180s",
@@ -2149,7 +2091,7 @@
         {
           "tier": "Bourse Live (0s)",
           "count": 2,
-          "avg_clv_pct": 3.26
+          "avg_clv_pct": -1.2
         }
       ],
       "by_bookmaker": [
@@ -2159,7 +2101,7 @@
           "settled": 10,
           "roi_pct": -6.06,
           "profit_u": -0.14,
-          "avg_clv_pct": -2.67
+          "avg_clv_pct": -3.89
         },
         {
           "bookmaker": "Betclic",
@@ -2201,7 +2143,7 @@
           "settled": 8,
           "roi_pct": 157.45,
           "profit_u": 1.81,
-          "avg_clv_pct": 2.45
+          "avg_clv_pct": 1.7
         },
         {
           "sport": "basket",
@@ -2217,7 +2159,7 @@
           "settled": 4,
           "roi_pct": 51.96,
           "profit_u": 0.79,
-          "avg_clv_pct": 6.71
+          "avg_clv_pct": 6.78
         },
         {
           "sport": "volley",
@@ -2416,48 +2358,62 @@
     "turf_mode": "paper",
     "stake_eur": 2.0,
     "max_bets_day": 22,
-    "history_days": 6,
+    "history_days": 7,
     "total_signals": 154,
-    "settled": 84,
-    "pending": 70,
-    "won": 11,
-    "lost": 72,
-    "staked_eur": 168.0,
-    "profit_eur": -93.52,
-    "roi_pct": -55.67,
+    "settled": 150,
+    "pending": 4,
+    "won": 15,
+    "lost": 134,
+    "staked_eur": 300.0,
+    "profit_eur": -155.26,
+    "roi_pct": -51.75,
     "t1": {
       "n": 44,
-      "settled": 22,
-      "roi_pct": -60.95,
-      "profit_eur": -26.82
+      "settled": 44,
+      "roi_pct": -74.11,
+      "profit_eur": -65.22
     },
     "t2": {
       "n": 52,
-      "settled": 28,
-      "roi_pct": -63.61,
-      "profit_eur": -35.62
+      "settled": 50,
+      "roi_pct": -14.96,
+      "profit_eur": -14.96
     },
     "gate1": {
       "target_settled": 100,
       "target_roi_pct": 5.0,
-      "current_settled": 22,
-      "current_roi_t1_pct": -60.95,
+      "current_settled": 44,
+      "current_roi_t1_pct": -74.11,
       "passed": false
     },
     "by_strategy": [
       {
+        "strategie": "drz_P_1.05",
+        "n": 22,
+        "settled": 22,
+        "roi_pct": -75.05,
+        "profit_eur": -33.02
+      },
+      {
         "strategie": "modele_G_1.05",
         "n": 21,
-        "settled": 16,
-        "roi_pct": -19.47,
-        "profit_eur": -6.23
+        "settled": 19,
+        "roi_pct": -32.18,
+        "profit_eur": -12.23
       },
       {
         "strategie": "matin_G_1.15",
         "n": 16,
-        "settled": 10,
+        "settled": 15,
+        "roi_pct": -50.13,
+        "profit_eur": -15.04
+      },
+      {
+        "strategie": "drz_P_1.10",
+        "n": 12,
+        "settled": 12,
         "roi_pct": -100.0,
-        "profit_eur": -20.0
+        "profit_eur": -24.0
       },
       {
         "strategie": "modele_G_1.15",
@@ -2467,81 +2423,67 @@
         "profit_eur": 5.77
       },
       {
-        "strategie": "drz_P_1.05",
-        "n": 22,
-        "settled": 8,
-        "roi_pct": -48.87,
-        "profit_eur": -7.82
+        "strategie": "drz_P_1.20",
+        "n": 9,
+        "settled": 9,
+        "roi_pct": -100.0,
+        "profit_eur": -18.0
       },
       {
         "strategie": "matrice_CG_1.30",
         "n": 9,
-        "settled": 5,
+        "settled": 9,
         "roi_pct": -100.0,
-        "profit_eur": -10.0
-      },
-      {
-        "strategie": "modele_P_1.10",
-        "n": 8,
-        "settled": 5,
-        "roi_pct": -100.0,
-        "profit_eur": -10.0
+        "profit_eur": -18.0
       },
       {
         "strategie": "drz_P_fav",
         "n": 8,
-        "settled": 4,
+        "settled": 8,
+        "roi_pct": -82.5,
+        "profit_eur": -13.2
+      },
+      {
+        "strategie": "modele_P_1.10",
+        "n": 8,
+        "settled": 8,
         "roi_pct": -100.0,
-        "profit_eur": -8.0
+        "profit_eur": -16.0
       },
       {
         "strategie": "placemod_P_1.05",
         "n": 8,
-        "settled": 4,
-        "roi_pct": -37.75,
-        "profit_eur": -3.02
+        "settled": 8,
+        "roi_pct": -68.88,
+        "profit_eur": -11.02
       },
       {
         "strategie": "placemod_P_1.10",
         "n": 7,
-        "settled": 4,
-        "roi_pct": -37.75,
-        "profit_eur": -3.02
-      },
-      {
-        "strategie": "drz_P_1.10",
-        "n": 12,
-        "settled": 3,
-        "roi_pct": -100.0,
-        "profit_eur": -6.0
-      },
-      {
-        "strategie": "drz_P_1.20",
-        "n": 9,
-        "settled": 3,
-        "roi_pct": -100.0,
-        "profit_eur": -6.0
-      },
-      {
-        "strategie": "placemod_P_fav",
-        "n": 6,
-        "settled": 3,
-        "roi_pct": -100.0,
-        "profit_eur": -6.0
+        "settled": 7,
+        "roi_pct": -64.43,
+        "profit_eur": -9.02
       },
       {
         "strategie": "couple_CP_1.30",
         "n": 6,
-        "settled": 2,
-        "roi_pct": -50.0,
-        "profit_eur": -2.0
+        "settled": 6,
+        "roi_pct": -83.33,
+        "profit_eur": -10.0
+      },
+      {
+        "strategie": "placemod_P_fav",
+        "n": 6,
+        "settled": 6,
+        "roi_pct": -100.0,
+        "profit_eur": -12.0
       },
       {
         "strategie": "couple_CG_1.30",
         "n": 5,
-        "settled": 2,
-        "roi_pct": -100.0,
-        "profit_eur": -4.0
+        "settled": 5,
+        "roi_pct": 397.0,
+        "profit_eur": 39.7
       },
       {
         "strategie": "modele_G_1.30",
@@ -2553,9 +2495,9 @@
       {
         "strategie": "placemod_P_1.20",
         "n": 2,
-        "settled": 1,
+        "settled": 2,
         "roi_pct": -100.0,
-        "profit_eur": -2.0
+        "profit_eur": -4.0
       },
       {
         "strategie": "favori_G",
@@ -2573,156 +2515,6 @@
       }
     ],
     "curve": [
-      {
-        "idx": 1,
-        "date": "2026-12-14",
-        "profit_eur": -2.0
-      },
-      {
-        "idx": 2,
-        "date": "2026-12-14",
-        "profit_eur": -4.0
-      },
-      {
-        "idx": 3,
-        "date": "2026-12-14",
-        "profit_eur": -6.0
-      },
-      {
-        "idx": 4,
-        "date": "2026-12-14",
-        "profit_eur": -8.0
-      },
-      {
-        "idx": 5,
-        "date": "2026-12-14",
-        "profit_eur": -10.0
-      },
-      {
-        "idx": 6,
-        "date": "2026-12-14",
-        "profit_eur": -12.0
-      },
-      {
-        "idx": 7,
-        "date": "2026-12-14",
-        "profit_eur": -14.0
-      },
-      {
-        "idx": 8,
-        "date": "2026-12-14",
-        "profit_eur": -16.0
-      },
-      {
-        "idx": 9,
-        "date": "2026-12-14",
-        "profit_eur": -18.0
-      },
-      {
-        "idx": 10,
-        "date": "2026-12-14",
-        "profit_eur": -20.0
-      },
-      {
-        "idx": 11,
-        "date": "2026-12-14",
-        "profit_eur": -22.0
-      },
-      {
-        "idx": 12,
-        "date": "2026-12-14",
-        "profit_eur": -24.0
-      },
-      {
-        "idx": 13,
-        "date": "2026-12-14",
-        "profit_eur": -26.0
-      },
-      {
-        "idx": 14,
-        "date": "2026-12-14",
-        "profit_eur": -25.2
-      },
-      {
-        "idx": 15,
-        "date": "2026-12-14",
-        "profit_eur": -27.2
-      },
-      {
-        "idx": 16,
-        "date": "2026-12-14",
-        "profit_eur": -29.2
-      },
-      {
-        "idx": 17,
-        "date": "2026-12-14",
-        "profit_eur": -31.2
-      },
-      {
-        "idx": 18,
-        "date": "2026-12-14",
-        "profit_eur": -33.2
-      },
-      {
-        "idx": 19,
-        "date": "2026-12-14",
-        "profit_eur": -35.2
-      },
-      {
-        "idx": 20,
-        "date": "2026-12-14",
-        "profit_eur": -37.2
-      },
-      {
-        "idx": 21,
-        "date": "2026-12-14",
-        "profit_eur": -39.2
-      },
-      {
-        "idx": 22,
-        "date": "2026-12-14",
-        "profit_eur": -41.2
-      },
-      {
-        "idx": 23,
-        "date": "2026-12-14",
-        "profit_eur": -43.2
-      },
-      {
-        "idx": 24,
-        "date": "2026-12-14",
-        "profit_eur": -45.2
-      },
-      {
-        "idx": 25,
-        "date": "2026-12-14",
-        "profit_eur": -47.2
-      },
-      {
-        "idx": 26,
-        "date": "2026-12-14",
-        "profit_eur": -49.2
-      },
-      {
-        "idx": 27,
-        "date": "2026-12-14",
-        "profit_eur": -51.2
-      },
-      {
-        "idx": 28,
-        "date": "2026-12-14",
-        "profit_eur": -53.2
-      },
-      {
-        "idx": 29,
-        "date": "2026-12-14",
-        "profit_eur": -53.2
-      },
-      {
-        "idx": 30,
-        "date": "2026-12-14",
-        "profit_eur": -55.2
-      },
       {
         "idx": 31,
         "date": "2026-12-14",
@@ -2992,6 +2784,336 @@
         "idx": 84,
         "date": "2026-12-14",
         "profit_eur": -93.52
+      },
+      {
+        "idx": 85,
+        "date": "2026-12-15",
+        "profit_eur": -45.82
+      },
+      {
+        "idx": 86,
+        "date": "2026-12-15",
+        "profit_eur": -47.82
+      },
+      {
+        "idx": 87,
+        "date": "2026-12-15",
+        "profit_eur": -49.82
+      },
+      {
+        "idx": 88,
+        "date": "2026-12-15",
+        "profit_eur": -51.82
+      },
+      {
+        "idx": 89,
+        "date": "2026-12-15",
+        "profit_eur": -53.82
+      },
+      {
+        "idx": 90,
+        "date": "2026-12-15",
+        "profit_eur": -55.82
+      },
+      {
+        "idx": 91,
+        "date": "2026-12-15",
+        "profit_eur": -57.82
+      },
+      {
+        "idx": 92,
+        "date": "2026-12-15",
+        "profit_eur": -59.82
+      },
+      {
+        "idx": 93,
+        "date": "2026-12-15",
+        "profit_eur": -46.86
+      },
+      {
+        "idx": 94,
+        "date": "2026-12-15",
+        "profit_eur": -48.86
+      },
+      {
+        "idx": 95,
+        "date": "2026-12-15",
+        "profit_eur": -50.86
+      },
+      {
+        "idx": 96,
+        "date": "2026-12-15",
+        "profit_eur": -52.86
+      },
+      {
+        "idx": 97,
+        "date": "2026-12-15",
+        "profit_eur": -54.86
+      },
+      {
+        "idx": 98,
+        "date": "2026-12-15",
+        "profit_eur": -56.86
+      },
+      {
+        "idx": 99,
+        "date": "2026-12-15",
+        "profit_eur": -58.86
+      },
+      {
+        "idx": 100,
+        "date": "2026-12-15",
+        "profit_eur": -60.86
+      },
+      {
+        "idx": 101,
+        "date": "2026-12-15",
+        "profit_eur": -62.86
+      },
+      {
+        "idx": 102,
+        "date": "2026-12-15",
+        "profit_eur": -64.86
+      },
+      {
+        "idx": 103,
+        "date": "2026-12-15",
+        "profit_eur": -66.86
+      },
+      {
+        "idx": 104,
+        "date": "2026-12-15",
+        "profit_eur": -68.86
+      },
+      {
+        "idx": 105,
+        "date": "2026-12-15",
+        "profit_eur": -70.86
+      },
+      {
+        "idx": 106,
+        "date": "2026-12-15",
+        "profit_eur": -72.86
+      },
+      {
+        "idx": 107,
+        "date": "2026-12-15",
+        "profit_eur": -74.86
+      },
+      {
+        "idx": 108,
+        "date": "2026-12-15",
+        "profit_eur": -76.86
+      },
+      {
+        "idx": 109,
+        "date": "2026-12-15",
+        "profit_eur": -78.86
+      },
+      {
+        "idx": 110,
+        "date": "2026-12-15",
+        "profit_eur": -80.86
+      },
+      {
+        "idx": 111,
+        "date": "2026-12-15",
+        "profit_eur": -82.86
+      },
+      {
+        "idx": 112,
+        "date": "2026-12-15",
+        "profit_eur": -84.86
+      },
+      {
+        "idx": 113,
+        "date": "2026-12-15",
+        "profit_eur": -86.86
+      },
+      {
+        "idx": 114,
+        "date": "2026-12-15",
+        "profit_eur": -88.86
+      },
+      {
+        "idx": 115,
+        "date": "2026-12-15",
+        "profit_eur": -90.86
+      },
+      {
+        "idx": 116,
+        "date": "2026-12-15",
+        "profit_eur": -92.86
+      },
+      {
+        "idx": 117,
+        "date": "2026-12-15",
+        "profit_eur": -94.86
+      },
+      {
+        "idx": 118,
+        "date": "2026-12-15",
+        "profit_eur": -96.86
+      },
+      {
+        "idx": 119,
+        "date": "2026-12-15",
+        "profit_eur": -98.86
+      },
+      {
+        "idx": 120,
+        "date": "2026-12-15",
+        "profit_eur": -100.86
+      },
+      {
+        "idx": 121,
+        "date": "2026-12-15",
+        "profit_eur": -102.86
+      },
+      {
+        "idx": 122,
+        "date": "2026-12-15",
+        "profit_eur": -104.86
+      },
+      {
+        "idx": 123,
+        "date": "2026-12-15",
+        "profit_eur": -106.86
+      },
+      {
+        "idx": 124,
+        "date": "2026-12-15",
+        "profit_eur": -108.86
+      },
+      {
+        "idx": 125,
+        "date": "2026-12-15",
+        "profit_eur": -110.86
+      },
+      {
+        "idx": 126,
+        "date": "2026-12-15",
+        "profit_eur": -112.86
+      },
+      {
+        "idx": 127,
+        "date": "2026-12-15",
+        "profit_eur": -114.86
+      },
+      {
+        "idx": 128,
+        "date": "2026-12-15",
+        "profit_eur": -116.86
+      },
+      {
+        "idx": 129,
+        "date": "2026-12-15",
+        "profit_eur": -118.86
+      },
+      {
+        "idx": 130,
+        "date": "2026-12-15",
+        "profit_eur": -120.86
+      },
+      {
+        "idx": 131,
+        "date": "2026-12-15",
+        "profit_eur": -122.86
+      },
+      {
+        "idx": 132,
+        "date": "2026-12-15",
+        "profit_eur": -124.86
+      },
+      {
+        "idx": 133,
+        "date": "2026-12-15",
+        "profit_eur": -126.86
+      },
+      {
+        "idx": 134,
+        "date": "2026-12-15",
+        "profit_eur": -128.86
+      },
+      {
+        "idx": 135,
+        "date": "2026-12-15",
+        "profit_eur": -130.86
+      },
+      {
+        "idx": 136,
+        "date": "2026-12-15",
+        "profit_eur": -132.86
+      },
+      {
+        "idx": 137,
+        "date": "2026-12-15",
+        "profit_eur": -134.86
+      },
+      {
+        "idx": 138,
+        "date": "2026-12-15",
+        "profit_eur": -136.86
+      },
+      {
+        "idx": 139,
+        "date": "2026-12-15",
+        "profit_eur": -138.86
+      },
+      {
+        "idx": 140,
+        "date": "2026-12-15",
+        "profit_eur": -140.86
+      },
+      {
+        "idx": 141,
+        "date": "2026-12-15",
+        "profit_eur": -142.86
+      },
+      {
+        "idx": 142,
+        "date": "2026-12-15",
+        "profit_eur": -144.86
+      },
+      {
+        "idx": 143,
+        "date": "2026-12-15",
+        "profit_eur": -146.86
+      },
+      {
+        "idx": 144,
+        "date": "2026-12-15",
+        "profit_eur": -148.86
+      },
+      {
+        "idx": 145,
+        "date": "2026-12-15",
+        "profit_eur": -150.86
+      },
+      {
+        "idx": 146,
+        "date": "2026-12-15",
+        "profit_eur": -152.86
+      },
+      {
+        "idx": 147,
+        "date": "2026-12-15",
+        "profit_eur": -154.86
+      },
+      {
+        "idx": 148,
+        "date": "2026-12-15",
+        "profit_eur": -154.06
+      },
+      {
+        "idx": 149,
+        "date": "2026-12-15",
+        "profit_eur": -156.06
+      },
+      {
+        "idx": 150,
+        "date": "2026-12-15",
+        "profit_eur": -155.26
       }
     ],
     "recent_bets": [
@@ -3006,9 +3128,9 @@
         "cote_vue": 2.3,
         "ev": 1.0573,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": 0.3998,
+        "profit_eur": 0.8,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:11:25.441739+00:00"
       },
@@ -3023,9 +3145,9 @@
         "cote_vue": 209.0,
         "ev": 1.0512,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:11:25.441739+00:00"
       },
@@ -3040,9 +3162,9 @@
         "cote_vue": 2.3,
         "ev": 1.0573,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": 0.3998,
+        "profit_eur": 0.8,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:11:25.441739+00:00"
       },
@@ -3057,9 +3179,9 @@
         "cote_vue": 221.0,
         "ev": 1.0623,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:11:25.441739+00:00"
       },
@@ -3074,9 +3196,9 @@
         "cote_vue": 19.0,
         "ev": 1.097,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:11:25.441739+00:00"
       },
@@ -3091,9 +3213,9 @@
         "cote_vue": 87.2,
         "ev": 2.671,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:11:25.441739+00:00"
       },
@@ -3108,9 +3230,9 @@
         "cote_vue": 10.82,
         "ev": 2.1923,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:11:25.441739+00:00"
       },
@@ -3125,9 +3247,9 @@
         "cote_vue": 30.53,
         "ev": 2.794,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:11:25.441739+00:00"
       },
@@ -3142,9 +3264,9 @@
         "cote_vue": 15.0,
         "ev": 1.165,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:08:36.140104+00:00"
       },
@@ -3159,9 +3281,9 @@
         "cote_vue": 74.35,
         "ev": 2.4741,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:08:36.140104+00:00"
       },
@@ -3176,9 +3298,9 @@
         "cote_vue": 9.77,
         "ev": 2.087,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:08:36.140104+00:00"
       },
@@ -3193,9 +3315,9 @@
         "cote_vue": 32.89,
         "ev": 3.2591,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T10:08:36.140104+00:00"
       },
@@ -3210,9 +3332,9 @@
         "cote_vue": 3.6,
         "ev": 1.1756,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3227,9 +3349,9 @@
         "cote_vue": 3.6,
         "ev": 1.2309,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3244,9 +3366,9 @@
         "cote_vue": 3.6,
         "ev": 1.274,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3261,9 +3383,9 @@
         "cote_vue": 3.6,
         "ev": 1.274,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3278,9 +3400,9 @@
         "cote_vue": 18.0,
         "ev": 1.2808,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3295,9 +3417,9 @@
         "cote_vue": 18.0,
         "ev": 1.2808,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3312,9 +3434,9 @@
         "cote_vue": 68.0,
         "ev": 1.2966,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3329,9 +3451,9 @@
         "cote_vue": 7.0,
         "ev": 1.0918,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3346,9 +3468,9 @@
         "cote_vue": 3.6,
         "ev": 1.1895,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3363,9 +3485,9 @@
         "cote_vue": 3.6,
         "ev": 1.1895,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3380,9 +3502,9 @@
         "cote_vue": 3.6,
         "ev": 1.1895,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3397,9 +3519,9 @@
         "cote_vue": 3.6,
         "ev": 1.274,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3414,9 +3536,9 @@
         "cote_vue": 3.6,
         "ev": 1.274,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3431,9 +3553,9 @@
         "cote_vue": 18.0,
         "ev": 1.2808,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:36.033647+00:00"
       },
@@ -3448,9 +3570,9 @@
         "cote_vue": 3.8,
         "ev": 1.1972,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3465,9 +3587,9 @@
         "cote_vue": 17.0,
         "ev": 1.322,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3482,9 +3604,9 @@
         "cote_vue": 17.0,
         "ev": 1.322,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3499,9 +3621,9 @@
         "cote_vue": 64.0,
         "ev": 1.3454,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3516,9 +3638,9 @@
         "cote_vue": 6.8,
         "ev": 1.0963,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3533,9 +3655,9 @@
         "cote_vue": 3.8,
         "ev": 1.1485,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3550,9 +3672,9 @@
         "cote_vue": 3.8,
         "ev": 1.1485,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3567,9 +3689,9 @@
         "cote_vue": 3.8,
         "ev": 1.1485,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3584,9 +3706,9 @@
         "cote_vue": 3.8,
         "ev": 1.1972,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3601,9 +3723,9 @@
         "cote_vue": 3.8,
         "ev": 1.1972,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3618,9 +3740,9 @@
         "cote_vue": 17.0,
         "ev": 1.322,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:54:04.243700+00:00"
       },
@@ -3635,9 +3757,9 @@
         "cote_vue": 18.0,
         "ev": 1.1311,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3652,9 +3774,9 @@
         "cote_vue": 3.7,
         "ev": 1.2178,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3669,9 +3791,9 @@
         "cote_vue": 6.3,
         "ev": 1.2545,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3686,9 +3808,9 @@
         "cote_vue": 6.3,
         "ev": 1.2545,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3703,9 +3825,9 @@
         "cote_vue": 3.7,
         "ev": 1.2792,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3720,9 +3842,9 @@
         "cote_vue": 3.7,
         "ev": 1.3419,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3737,9 +3859,9 @@
         "cote_vue": 3.7,
         "ev": 1.3419,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3754,9 +3876,9 @@
         "cote_vue": 6.6,
         "ev": 1.1096,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3771,9 +3893,9 @@
         "cote_vue": 3.7,
         "ev": 1.2178,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3788,9 +3910,9 @@
         "cote_vue": 6.3,
         "ev": 1.0733,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3805,9 +3927,9 @@
         "cote_vue": 3.7,
         "ev": 1.2178,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3822,9 +3944,9 @@
         "cote_vue": 3.7,
         "ev": 1.2178,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       },
@@ -3839,9 +3961,9 @@
         "cote_vue": 3.7,
         "ev": 1.3419,
         "mise_eur": 2.0,
-        "regle": false,
-        "gain": null,
-        "profit_eur": null,
+        "regle": true,
+        "gain": -1.0,
+        "profit_eur": -2.0,
         "mode": "paper",
         "recorded_at": "2026-12-15T09:51:25.660737+00:00"
       }
