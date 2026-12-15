@@ -512,5 +512,11 @@ export const EXPLICATIONS = {
     titre: "Pourquoi le tableau des opportunités est souvent vide",
     texte: "C'est normal : la règle stricte exige Pinnacle/Bourse frais ≤ 60 s (ou ≥ 2 sharps concordants), écart brut ≥ +3,5 % (+6–10 % sur Betclic solo), Anti-Steam WAL négatif et mise Kelly ⅛ ≥ 0,4 %. Sur 8 064 détections brutes passées, seuls 343 paris (~5/jour) passaient le filtre — d'où +17,1 % de ROI réel.",
     preuve: "Aucune alerte inutile = protection du capital et économie du quota Pushover."
+  },
+  sante_sources: {
+    cat: "Santé des Collecteurs",
+    titre: "Bookmakers français vs Références du marché",
+    texte: "Le robot compare en continu 7 bookmakers français (PMU, Winamax, Unibet/PSEL, Betclic, OlyBet, Vbet, NetBet) contre 4 références sharp (Pinnacle, Matchbook, Smarkets, Polymarket). Si NetBet renvoie parfois HTTP 403 depuis l'IP du serveur, il est marqué « Optionnel » et n'affecte ni les alertes ni les autres sites.",
+    preuve: "Une alerte Pushover est envoyée uniquement si une source cœur (Pinnacle, Matchbook, Betclic, Winamax, PMU, Unibet) décroche 5 cycles de suite."
   }
 };

@@ -125,9 +125,10 @@ def test_multipage_views_et_live_bilan_fallback() -> None:
     assert "turf_ledger" in live_doc
 
     html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
-    expected_pages = ("accueil", "bilan", "simulateur", "piliers", "contabo", "audit", "plan")
+    expected_pages = ("bilan", "sante", "accueil", "simulateur", "piliers", "contabo", "audit", "plan")
     for p in expected_pages:
         assert f'data-page="{p}"' in html, f"Page manquante : {p}"
         assert f'data-page-tab="{p}"' in html, f"Onglet manquant : {p}"
+    assert 'id="page-bilan" class="page-view active"' in html
 
 

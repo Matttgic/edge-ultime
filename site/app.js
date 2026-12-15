@@ -1,4 +1,4 @@
-import { EXPLICATIONS } from "./explications.js?v=5";
+import { EXPLICATIONS } from "./explications.js?v=6";
 
 // ============================================================================
 // État global & données chargées depuis ./data/
@@ -8,7 +8,8 @@ let closePopover = () => {};
 const state = {
   data: null,
   promptText: "",
-  activePage: "accueil",
+  activePage: "bilan",
+  lastTechPage: "accueil",
   subtabs: {
     bilan: "live",
     audit: "repos",
@@ -1110,11 +1111,14 @@ function setupPromptStudio(text) {
 }
 
 // ============================================================================
-// 10. Routeur Multi-Pages, Sous-Onglets & Bilan Live / Historique
+// 10. Routeur Multi-Pages (Suivi, Santé, Technique), Helpers FR & Live Contabo
 // ============================================================================
-const PAGE_ORDER = ["accueil", "bilan", "simulateur", "piliers", "contabo", "audit", "plan"];
+const PAGE_ORDER = ["bilan", "sante", "accueil", "simulateur", "piliers", "contabo", "audit", "plan"];
+const TECH_PAGES = new Set(["accueil", "simulateur", "piliers", "contabo", "audit", "plan"]);
 
 const LEGACY_HASH_MAP = {
+  suivi: { page: "bilan" },
+  sante: { page: "sante" },
   "chap-01": { page: "simulateur" },
   "chap-02": { page: "piliers" },
   "chap-03": { page: "audit", subtab: "repos" },
@@ -1155,8 +1159,12 @@ function setSubTab(group, subtab) {
 }
 
 function setActivePage(pageId, { updateHash = true, scrollTop = true } = {}) {
-  const target = PAGE_ORDER.includes(pageId) ? pageId : "accueil";
+  const target = PAGE_ORDER.includes(pageId) ? pageId : "bilan";
+  const isTech = TECH_PAGES.has(target);
   state.activePage = target;
+  if (isTech) {
+    state.lastTechPage = target;
+  }
   closePopover();
 
   document.querySelectorAll(".page-view[data-page]").forEach((sec) => {
@@ -1167,6 +1175,16 @@ function setActivePage(pageId, { updateHash = true, scrollTop = true } = {}) {
     tab.classList.toggle("active", isOn);
     tab.setAttribute("aria-selected", String(isOn));
   });
+
+  const techNav = document.getElementById("tech-subnav");
+  if (techNav) {
+    techNav.hidden = !isTech;
+  }
+  const techBtn = document.getElementById("nav-tech-btn");
+  if (techBtn) {
+    techBtn.classList.toggle("active", isTech);
+    techBtn.setAttribute("aria-selected", String(isTech));
+  }
 
   if (updateHash && window.location.hash !== `#${target}`) {
     try {
@@ -1181,7 +1199,8 @@ function setActivePage(pageId, { updateHash = true, scrollTop = true } = {}) {
   if (target === "simulateur") {
     renderFanChart();
   } else if (target === "bilan" && state.liveBilan) {
-    renderLiveEquitySvg(state.liveBilan?.sports_ledger?.all?.curve || []);
+    const bankroll = Number(state.liveBilan?.server?.bankroll_eur || 1000);
+    renderLiveEquitySvg(state.liveBilan?.sports_ledger?.all?.curve || [], bankroll / 100);
   }
 }
 
@@ -1196,7 +1215,7 @@ function resolveRouteFromLocation() {
   } else if (PAGE_ORDER.includes(rawHash)) {
     setActivePage(rawHash, { updateHash: false, scrollTop: false });
   } else {
-    setActivePage("accueil", { updateHash: false, scrollTop: false });
+    setActivePage("bilan", { updateHash: false, scrollTop: false });
   }
 
   const journalAction = params.get("r");
@@ -1222,11 +1241,84 @@ function formatRelativeTimeFr(isoStr) {
   return dt.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
+function formatShortDateFr(isoStr) {
+  if (!isoStr) return "—";
+  const dt = new Date(isoStr);
+  if (Number.isNaN(dt.getTime())) return String(isoStr).slice(0, 10);
+  return dt.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+}
+
+function formatSportFr(sport) {
+  const s = String(sport || "").toLowerCase().trim();
+  const map = {
+    football: "Foot",
+    basket: "Basket",
+    basketball: "Basket",
+    hockey: "Hockey",
+    volley: "Volley",
+    volleyball: "Volley",
+    tennis: "Tennis",
+    handball: "Handball",
+    rugby: "Rugby",
+    football_americain: "Foot US",
+    baseball: "Baseball",
+  };
+  return map[s] || (sport ? String(sport) : "");
+}
+
+function formatBetLabelFr(b) {
+  const mk = String(b.market || "").toUpperCase();
+  const oc = String(b.outcome || "").toUpperCase();
+  const per = String(b.period || "MATCH").toUpperCase();
+  const home = b.home || "Domicile";
+  const away = b.away || "Extérieur";
+  const lnNum = b.line != null ? Number(b.line) : null;
+  const lnStr = lnNum != null ? String(lnNum).replace(".", ",") : "";
+
+  let label = "";
+  if (mk === "RESULTAT_1N2") {
+    label = oc === "DOM" ? `Victoire ${home}` : oc === "EXT" ? `Victoire ${away}` : "Match nul";
+  } else if (mk === "VAINQUEUR") {
+    label = oc === "DOM" ? `${home} gagne` : `${away} gagne`;
+  } else if (mk === "DRAW_NO_BET") {
+    label = oc === "DOM" ? `${home} (remb. si nul)` : `${away} (remb. si nul)`;
+  } else if (mk === "DOUBLE_CHANCE") {
+    if (oc === "DOM_NUL" || oc === "1X" || oc === "1N") label = `${home} ou Nul`;
+    else if (oc === "EXT_NUL" || oc === "X2" || oc === "N2") label = `${away} ou Nul`;
+    else label = `${home} ou ${away}`;
+  } else if (mk === "BOTH_TEAMS_TO_SCORE") {
+    label = oc === "YES" || oc === "OUI" ? "Les 2 équipes marquent" : "Les 2 équipes ne marquent pas";
+  } else if (mk === "TOTAL" || mk === "TOTAL_EXT" || mk === "TOTAL_DOM" || mk === "SETS_TOTAL" || mk === "POINTS_TOTAL" || mk === "JEUX_TOTAL") {
+    const dir = oc === "PLUS" ? "Plus de" : "Moins de";
+    const unit = mk === "SETS_TOTAL" ? " sets" : mk === "POINTS_TOTAL" ? " pts" : mk === "JEUX_TOTAL" ? " jeux" : "";
+    if (mk === "TOTAL_DOM") label = `${home} : ${dir} ${lnStr}`;
+    else if (mk === "TOTAL_EXT") label = `${away} : ${dir} ${lnStr}`;
+    else label = `${dir} ${lnStr}${unit}`;
+  } else if (mk.endsWith("HANDICAP") && lnNum != null) {
+    const val = oc === "EXT" ? -lnNum : lnNum;
+    const valStr = `${val >= 0 ? "+" : ""}${String(val).replace(".", ",")}`;
+    const target = oc === "DOM" ? home : away;
+    const hUnit = mk === "SETS_HANDICAP" ? " sets" : mk === "POINTS_HANDICAP" ? " pts" : mk === "JEUX_HANDICAP" ? " jeux" : "";
+    label = `${target} (${valStr}${hUnit})`;
+  } else {
+    label = `${mk} ${oc}${lnStr ? ` (${lnStr})` : ""}`;
+  }
+
+  let perSuffix = "";
+  if (per === "TEMPS_REG") perSuffix = " · Temps régl.";
+  else if (per === "MT1") perSuffix = " · 1re MT";
+  else if (per === "MT2") perSuffix = " · 2e MT";
+  else if (/^(P[1-3]|QT[1-4]|SET[1-3])$/.test(per)) perSuffix = ` · ${per}`;
+  return `${label}${perSuffix}`;
+}
+
 async function fetchLiveBilan(forceFresh = false) {
   if (state.liveRefreshing) return;
   state.liveRefreshing = true;
-  const btn = document.getElementById("refresh-live-btn");
-  if (btn) btn.textContent = "Sync…";
+  const refreshBtns = [document.getElementById("refresh-live-btn"), ...document.querySelectorAll("[data-refresh-live]")].filter(Boolean);
+  refreshBtns.forEach((b) => {
+    b.textContent = "Synchro…";
+  });
 
   const isLocal =
     ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ||
@@ -1264,203 +1356,252 @@ async function fetchLiveBilan(forceFresh = false) {
     }
   } finally {
     state.liveRefreshing = false;
-    if (btn) btn.textContent = "Rafraîchir";
+    refreshBtns.forEach((b) => {
+      b.textContent = "Actualiser";
+    });
   }
 }
 
-function renderLiveEquitySvg(curve) {
+function renderLiveEquitySvg(curve, unitToEur = 10) {
   const svg = document.getElementById("live-equity-svg");
   if (!svg) return;
 
   const W = 640;
-  const H = 190;
+  const H = 180;
   if (!Array.isArray(curve) || curve.length === 0) {
     svg.innerHTML = `
-      <line x1="48" y1="115" x2="612" y2="115" stroke="var(--rule-light)" stroke-dasharray="3 3" />
-      <text x="330" y="96" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="11.5">
-        Courbe P&amp;L en attente des premiers paris réglés (0 pari clôturé pour l'instant)
+      <line x1="48" y1="108" x2="612" y2="108" stroke="var(--rule-light)" stroke-dasharray="3 3" />
+      <text x="330" y="90" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">
+        La courbe apparaîtra dès les premiers matchs terminés.
       </text>
     `;
     return;
   }
 
+  const pts = [{ profit: 0, expected: 0, date: curve[0].date || "" }, ...curve.map((d) => ({
+    profit: Number(d.profit_u || 0) * unitToEur,
+    expected: Number(d.expected_u || 0) * unitToEur,
+    date: d.date || "",
+  }))];
+
   const m = { top: 18, right: 24, bottom: 26, left: 56 };
   const pw = W - m.left - m.right;
   const ph = H - m.top - m.bottom;
 
-  const vals = curve.flatMap((d) => [Number(d.profit_u || 0), Number(d.expected_u || 0), 0]);
-  const minY = Math.min(-1, ...vals) - 0.5;
-  const maxY = Math.max(1, ...vals) + 0.5;
-  const n = Math.max(1, curve.length - 1);
+  const vals = pts.flatMap((d) => [d.profit, d.expected, 0]);
+  const minY = Math.min(-2, ...vals) - 2;
+  const maxY = Math.max(4, ...vals) + 2;
+  const n = Math.max(1, pts.length - 1);
 
   const xScale = (i) => m.left + (i / n) * pw;
-  const yScale = (v) => m.top + ph - ((v - minY) / Math.max(0.1, maxY - minY)) * ph;
+  const yScale = (v) => m.top + ph - ((v - minY) / Math.max(1, maxY - minY)) * ph;
 
-  const profitPath = "M " + curve.map((d, i) => `${xScale(i).toFixed(1)},${yScale(d.profit_u || 0).toFixed(1)}`).join(" L ");
-  const evPath = "M " + curve.map((d, i) => `${xScale(i).toFixed(1)},${yScale(d.expected_u || 0).toFixed(1)}`).join(" L ");
+  const profitPath = "M " + pts.map((d, i) => `${xScale(i).toFixed(1)},${yScale(d.profit).toFixed(1)}`).join(" L ");
+  const evPath = "M " + pts.map((d, i) => `${xScale(i).toFixed(1)},${yScale(d.expected).toFixed(1)}`).join(" L ");
   const zeroY = yScale(0).toFixed(1);
-  const last = curve[curve.length - 1];
-  const lx = xScale(curve.length - 1).toFixed(1);
-  const ly = yScale(last.profit_u || 0).toFixed(1);
+  const areaPath = `${profitPath} L ${xScale(pts.length - 1).toFixed(1)},${zeroY} L ${xScale(0).toFixed(1)},${zeroY} Z`;
+
+  const last = pts[pts.length - 1];
+  const lx = xScale(pts.length - 1).toFixed(1);
+  const ly = yScale(last.profit).toFixed(1);
+  const strokeCol = last.profit >= 0 ? "var(--accent)" : "var(--crimson)";
 
   svg.innerHTML = `
+    <defs>
+      <linearGradient id="live-eq-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.01" />
+      </linearGradient>
+    </defs>
     <line x1="${m.left}" y1="${zeroY}" x2="${W - m.right}" y2="${zeroY}" stroke="var(--rule-mid)" stroke-dasharray="3 3" />
-    <text x="${m.left - 8}" y="${Number(zeroY) + 4}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">0 u</text>
+    <text x="${m.left - 8}" y="${Number(zeroY) + 4}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">0 €</text>
+    <path d="${areaPath}" fill="url(#live-eq-grad)" />
     <path d="${evPath}" fill="none" stroke="var(--ink-muted)" stroke-width="1.4" stroke-dasharray="4 3" />
-    <path d="${profitPath}" fill="none" stroke="var(--accent)" stroke-width="2.4" />
-    <circle cx="${lx}" cy="${ly}" r="4" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="2" />
-    <text x="${m.left}" y="${H - 6}" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">#1 (${escapeHtml(last.date || "")})</text>
-    <text x="${W - m.right}" y="${H - 6}" text-anchor="end" fill="var(--accent)" font-family="var(--font-mono)" font-size="10">Cumul ${(last.profit_u >= 0 ? "+" : "") + Number(last.profit_u || 0).toFixed(2)} u</text>
+    <path d="${profitPath}" fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="${lx}" cy="${ly}" r="4.5" fill="${strokeCol}" stroke="var(--bg-surface)" stroke-width="2" />
+    <text x="${m.left}" y="${H - 6}" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">Départ (${escapeHtml(formatShortDateFr(last.date))})</text>
+    <text x="${W - m.right}" y="${H - 6}" text-anchor="end" fill="${strokeCol}" font-family="var(--font-mono)" font-size="10.5" font-weight="600">${escapeHtml(fmtEur(last.profit, true, 2))}</text>
   `;
 }
 
-function renderLiveBilan() {
-  const data = state.liveBilan;
-  if (!data) return;
-
+function renderSantePage(data, isLive, isFresh, sources, anj) {
   const srv = data.server || {};
-  const cyclesDone = Number(srv.cycles_done || 0);
-  const isLive = data.status === "live" && (cyclesDone > 0 || Boolean(srv.sports_heartbeat) || Boolean(srv.turf_heartbeat));
-  const updatedDt = data.updated_at ? new Date(data.updated_at) : null;
-  const ageMin = updatedDt && !Number.isNaN(updatedDt.getTime()) ? (Date.now() - updatedDt.getTime()) / 60000 : null;
-  const isFresh = isLive && ageMin !== null && ageMin < 30;
+  const shb = srv.sports_heartbeat || {};
+  const thb = srv.turf_heartbeat || {};
+  const alerts = data.alerts || {};
 
-  // Topbar pill & nav indicator
+  const santeUpd = document.getElementById("sante-updated-badge");
+  if (santeUpd) {
+    santeUpd.textContent = data.updated_at ? `Mis à jour ${formatRelativeTimeFr(data.updated_at)}` : "En attente de synchronisation";
+  }
+
+  const books = sources.filter((s) => s.role === "bookmaker");
+  const sharps = sources.filter((s) => s.role === "sharp");
+  const coreSources = sources.filter((s) => s.source_name !== "netbet");
+  const coreOk = coreSources.filter((s) => s.ok).length;
+  const allOk = sources.filter((s) => s.ok).length;
+  const allHealthy = isFresh && coreSources.length > 0 && coreOk === coreSources.length;
+
+  // Topbar live pill & nav dot
   const pill = document.getElementById("topbar-live-pill");
   const pillDot = document.getElementById("topbar-live-dot");
   const pillText = document.getElementById("topbar-live-text");
-  const navDot = document.getElementById("nav-bilan-dot");
+  const santeDot = document.getElementById("nav-sante-dot");
   if (pill && pillDot && pillText) {
     pill.className = `live-pill ${isFresh ? "online" : "offline"}`;
-    pillDot.className = `dot ${isFresh ? "dot-ok" : "dot-warn"}`;
-    pillText.textContent = isFresh
-      ? `Contabo · Live (${cyclesDone} c.)`
-      : isLive
-        ? `Contabo · ${formatRelativeTimeFr(data.updated_at)}`
-        : "Contabo · Attente synchro";
-  }
-  if (navDot) {
-    navDot.className = `tab-dot ${isFresh ? "ok" : "warn"}`;
-  }
-
-  const updBadge = document.getElementById("live-updated-badge");
-  if (updBadge) {
-    updBadge.className = `tag ${isFresh ? "tag-ok" : "tag-info"}`;
-    updBadge.textContent = data.updated_at ? `Synchro : ${formatRelativeTimeFr(data.updated_at)}` : "Synchro : non activée";
-  }
-
-  // Bandeau Accueil
-  const accDot = document.getElementById("accueil-live-dot");
-  const accTitle = document.getElementById("accueil-live-title");
-  const accSub = document.getElementById("accueil-live-sub");
-  const sportsAll = data.sports_ledger?.all || {};
-  const kpis = sportsAll.kpis || {};
-  const userKpis = data.user_bets?.kpis || {};
-  const turf = data.turf_ledger || {};
-  const opps = Array.isArray(data.current_opportunities) ? data.current_opportunities : [];
-
-  if (accDot && accTitle && accSub) {
-    accDot.className = `dot ${isFresh ? "dot-ok" : "dot-warn"}`;
-    if (isLive) {
-      const shb = srv.sports_heartbeat || {};
-      accTitle.innerHTML = `Contabo actif — ${cyclesDone} cycles complétés · ${opps.length} opportunité(s) active(s)`;
-      accSub.textContent = `Dernier scan ${formatRelativeTimeFr(data.updated_at)} · ${shb.matched_matches || 0} matchs croisés · Paper Sports : ${kpis.total || 0} paris · Turf T-1 : ${turf.gate1?.current_settled || 0}/100 (${String(turf.turf_mode || "paper").toUpperCase()}).`;
+    pillDot.className = `dot ${allHealthy ? "dot-ok" : "dot-warn"}`;
+    if (isLive && sources.length > 0) {
+      pillText.textContent = `${allOk}/${sources.length} OK · ${formatRelativeTimeFr(data.updated_at).replace("il y a ", "")}`;
+    } else if (isLive) {
+      pillText.textContent = `En ligne · ${formatRelativeTimeFr(data.updated_at).replace("il y a ", "")}`;
     } else {
-      accTitle.innerHTML = `Statut Contabo : en attente de synchronisation vers la branche <code>donnees</code>`;
-      accSub.innerHTML = `Votre bot scanne sur Contabo mais aucune mise n'est jouée automatiquement : activez <code>EDGE_GITHUB_TOKEN</code> sur le serveur pour remonter le live ici toutes les 5 min.`;
+      pillText.textContent = "Hors ligne";
+    }
+  }
+  if (santeDot) {
+    santeDot.className = `tab-dot ${allHealthy ? "ok" : "warn"}`;
+  }
+
+  // Bandeau global Santé
+  const gBanner = document.getElementById("sante-global-banner");
+  const gDot = document.getElementById("sante-global-dot");
+  const gTitle = document.getElementById("sante-global-title");
+  const gSub = document.getElementById("sante-global-sub");
+  const syncWrap = document.getElementById("sante-sync-cmd-wrap");
+  if (gBanner && gDot && gTitle && gSub) {
+    if (!isLive) {
+      gBanner.className = "sante-hero pending";
+      gDot.className = "dot dot-warn";
+      gTitle.textContent = "Serveur Contabo non synchronisé";
+      gSub.textContent = "Lancez la commande ci-dessous dans Termius pour connecter les remontées temps réel.";
+      if (syncWrap) syncWrap.style.display = "flex";
+    } else {
+      if (syncWrap) syncWrap.style.display = "none";
+      const hasCoreKo = coreOk < coreSources.length;
+      gBanner.className = `sante-hero ${isFresh && !hasCoreKo ? "online" : "pending"}`;
+      gDot.className = `dot ${isFresh && !hasCoreKo ? "dot-ok" : "dot-warn"}`;
+      gTitle.textContent = isFresh
+        ? (hasCoreKo ? "Attention sur une source importante" : "Tout fonctionne normalement")
+        : "Synchronisation ralentie";
+      const netbetKo = sources.some((s) => s.source_name === "netbet" && !s.ok);
+      gSub.textContent = `Dernier signal ${formatRelativeTimeFr(data.updated_at)} · ${coreOk}/${coreSources.length} sources principales OK${netbetKo ? " (NetBet optionnel bloqué)" : ""}.`;
     }
   }
 
-  // Status banner inside Bilan & Live
-  const banner = document.getElementById("live-status-banner");
-  if (banner) {
-    if (isLive) {
-      const shb = srv.sports_heartbeat || {};
-      banner.className = "status-banner online";
-      banner.innerHTML = `
-        <div class="status-banner-main">
-          <div style="font-weight: 600; font-size: 0.94rem;">
-            Serveur Contabo synchronisé (${escapeHtml(formatRelativeTimeFr(data.updated_at))}) — ${cyclesDone} cycles exécutés
-          </div>
-          <p style="margin: 0.3rem 0 0; font-size: 0.83rem; color: var(--ink-secondary);">
-            Bankroll : <strong class="mono">${Number(srv.bankroll_eur || 1000).toLocaleString("fr-FR")} €</strong> ·
-            Dernier cycle : <span class="mono">${shb.sharp_quotes || 0} cotes sharp / ${shb.book_quotes || 0} cotes ANJ (${shb.matched_matches || 0} matchs)</span> ·
-            Turf : <code>${escapeHtml(String(turf.turf_mode || "paper").toUpperCase())}</code> ·
-            Alertes envoyées (72 h) : <strong class="mono">${data.alerts?.sent_72h || 0}</strong> (file récap : ${data.alerts?.pending_recap || 0}).
-          </p>
-        </div>
-      `;
-    } else {
-      banner.className = "status-banner pending";
-      banner.innerHTML = `
-        <div class="status-banner-main">
-          <div style="font-weight: 600; font-size: 0.94rem;">En attente de la première synchronisation automatique depuis Contabo</div>
-          <p style="margin: 0.35rem 0 0; font-size: 0.84rem; color: var(--ink-secondary); max-width: 74ch;">
-            Votre bot tourne déjà sur Contabo, mais deux choses expliquent « 0 pari » :
-            <strong>(1)</strong> le moteur n'exécute jamais de mise automatique sans vous alerter sur Pushover,
-            et <strong>(2)</strong> la synchro vers cet onglet (<code>EDGE_GITHUB_TOKEN</code> → branche <code>donnees</code>) vient d'être ajoutée dans cette mise à jour.
-          </p>
-          <div class="sync-cmd-row">
-            <code class="deploy-cmd" id="sync-deploy-cmd">sudo bash -c 'git -C /opt/edge-ultime pull --ff-only &amp;&amp; bash /opt/edge-ultime/serveur/installer.sh'</code>
-            <button type="button" id="copy-sync-cmd-btn" class="btn-ghost" style="padding: 0.28rem 0.65rem; font-size: 0.75rem; white-space: nowrap;">Copier</button>
-          </div>
-        </div>
-      `;
-    }
+  // Cartes 2 moteurs Contabo
+  const spCard = document.getElementById("sante-sports-card");
+  if (spCard) {
+    const spFresh = shb.updated_at && (Date.now() - new Date(shb.updated_at).getTime()) < 30 * 60000;
+    const pf = shb.pinnfeed || {};
+    spCard.innerHTML = `
+      <div class="panel-head">
+        <h2 class="panel-title">Moteur Sports</h2>
+        <span class="tag ${spFresh ? "tag-ok" : "tag-warn"}">${shb.updated_at ? (spFresh ? "Actif" : "En pause") : "En attente"}</span>
+      </div>
+      ${
+        shb.updated_at
+          ? `<div class="sante-kv-list">
+              <div class="sante-kv"><span>Dernier cycle</span><strong>#${shb.cycle_id || "?"} (${escapeHtml(formatRelativeTimeFr(shb.updated_at))})</strong></div>
+              <div class="sante-kv"><span>Cotes croisées</span><strong>${Number(shb.sharp_quotes || 0).toLocaleString("fr-FR")} sharp · ${Number(shb.book_quotes || 0).toLocaleString("fr-FR")} FR</strong></div>
+              <div class="sante-kv"><span>Matchs suivis</span><strong>${shb.matched_matches || 0} matchs · durée ${Number(shb.duration_s || 0).toFixed(0)} s</strong></div>
+              <div class="sante-kv"><span>PinnFeed rapide</span><strong>${pf.enabled ? `${Number(pf.quotes || 0).toLocaleString("fr-FR")} cotes · ${pf.age_s ?? "?"} s` : "Inactif"}</strong></div>
+            </div>`
+          : `<p class="sante-muted">Aucune remontée récente du daemon Sports.</p>`
+      }`;
   }
 
-  // 4 KPI Cards
-  document.getElementById("live-kpi-paper-cnt").textContent = String(kpis.total || 0);
-  document.getElementById("live-kpi-paper-sub").textContent = `${data.sports_ledger?.jouer_kpis?.total || 0} JOUER · ${kpis.pending || 0} en attente · ${(kpis.won || 0) + (kpis.lost || 0)} réglés`;
+  const tfCard = document.getElementById("sante-turf-card");
+  if (tfCard) {
+    const tfFresh = thb.updated_at && (Date.now() - new Date(thb.updated_at).getTime()) < 45 * 60000;
+    const winMap = thb.daily_bets_by_window || {};
+    tfCard.innerHTML = `
+      <div class="panel-head">
+        <h2 class="panel-title">Moteur Turf PMU</h2>
+        <span class="tag ${tfFresh ? "tag-ok" : "tag-warn"}">${thb.updated_at ? (tfFresh ? "Actif (0 € paper)" : "Veille") : "En attente"}</span>
+      </div>
+      ${
+        thb.updated_at
+          ? `<div class="sante-kv-list">
+              <div class="sante-kv"><span>Dernier passage</span><strong>${escapeHtml(formatRelativeTimeFr(thb.updated_at))}</strong></div>
+              <div class="sante-kv"><span>Courses du jour</span><strong>${thb.active_courses || 0} courses suivies</strong></div>
+              <div class="sante-kv"><span>Relevés aujourd'hui</span><strong>T-4 : ${winMap["T-4"] || 0} · T-2 : ${winMap["T-2"] || 0} · T-1 : ${winMap["T-1"] || 0}</strong></div>
+              <div class="sante-kv"><span>Historique PMU</span><strong>${thb.history_days || 0} jour(s) archivé(s)</strong></div>
+            </div>`
+          : `<p class="sante-muted">Aucune remontée récente du daemon Turf.</p>`
+      }`;
+  }
 
-  const roiEl = document.getElementById("live-kpi-roi");
-  const roiPct = Number(kpis.roi_pct || 0);
-  roiEl.textContent = fmtRawPct(roiPct);
-  roiEl.className = `kpi-value ${roiPct > 0 ? "pos" : ""}`;
-  document.getElementById("live-kpi-profit-sub").textContent = `${(kpis.profit_u >= 0 ? "+" : "") + Number(kpis.profit_u || 0).toFixed(2)} u · EV attendue ${(kpis.expected_u >= 0 ? "+" : "") + Number(kpis.expected_u || 0).toFixed(2)} u`;
-
-  const clvTxt = kpis.avg_clv_pct != null ? fmtRawPct(Number(kpis.avg_clv_pct), true, 2) : "—";
-  const pclvTxt = kpis.avg_playable_clv_pct != null ? fmtRawPct(Number(kpis.avg_playable_clv_pct), true, 2) : "—";
-  document.getElementById("live-kpi-clv").textContent = `${clvTxt} / ${pclvTxt}`;
-  document.getElementById("live-kpi-clv-sub").textContent = `${kpis.clv_samples || 0} échantillons · battu ${kpis.clv_beat_rate_pct != null ? fmtRawPct(Number(kpis.clv_beat_rate_pct), false) : "—"}`;
-
-  document.getElementById("live-kpi-real").textContent = fmtEur(Number(userKpis.profit_eur || 0), true, 2);
-  document.getElementById("live-kpi-real-sub").textContent = `${userKpis.total || 0} ticket(s) · misé ${fmtEur(Number(userKpis.staked_eur || 0), false, 0)} · edge-ultime add-bet`;
-
-  // Sources Health
-  const sources = Array.isArray(data.sources) ? data.sources : [];
-  const srcGrid = document.getElementById("live-sources-grid");
+  // Sources séparées (Bookmakers FR vs Sharps)
   const srcBadge = document.getElementById("live-sources-badge");
-  if (srcGrid && srcBadge) {
-    if (sources.length === 0) {
-      srcBadge.textContent = "En attente";
-      srcBadge.className = "tag tag-info";
-      srcGrid.innerHTML = `<div class="empty-inline">Aucune remontée de flux enregistrée pour le moment dans <code>live_bilan.json</code>.</div>`;
+  if (srcBadge) {
+    srcBadge.textContent = sources.length > 0 ? `${allOk}/${sources.length} en ligne` : "En attente";
+    srcBadge.className = `tag ${allHealthy ? "tag-ok" : "tag-warn"}`;
+  }
+
+  const renderSourceRow = (s) => {
+    const isOptional = s.source_name === "netbet" && !s.ok;
+    const dotCls = s.ok ? "dot-ok" : isOptional ? "dot-warn" : "dot-bad";
+    const rightTxt = s.ok
+      ? `${Number(s.quotes_count || 0).toLocaleString("fr-FR")} cotes${s.age_median_s != null ? ` · ${s.age_median_s}s` : ""}`
+      : isOptional
+        ? "Optionnel · bloqué (HTTP 403)"
+        : escapeHtml(s.last_error || "Erreur");
+    return `
+      <div class="sante-source-row ${s.ok ? "" : isOptional ? "is-opt" : "is-ko"}">
+        <span class="sante-source-name">
+          <span class="dot ${dotCls}"></span>
+          <span>${escapeHtml(s.display_name || s.source_name)}</span>
+          ${isOptional ? '<span class="tag tag-info" style="font-size:0.65rem;padding:0.05rem 0.38rem;">Optionnel</span>' : ""}
+        </span>
+        <span class="mono sante-source-meta">${rightTxt}</span>
+      </div>`;
+  };
+
+  const booksEl = document.getElementById("sante-books-grid");
+  if (booksEl) {
+    booksEl.innerHTML = books.length > 0 ? books.map(renderSourceRow).join("") : `<div class="empty-inline">En attente…</div>`;
+  }
+  const sharpsEl = document.getElementById("sante-sharps-grid");
+  if (sharpsEl) {
+    sharpsEl.innerHTML = sharps.length > 0 ? sharps.map(renderSourceRow).join("") : `<div class="empty-inline">En attente…</div>`;
+  }
+
+  // Alertes Pushover + ANJ limitations
+  const alertsBadge = document.getElementById("sante-alerts-badge");
+  const alertsEl = document.getElementById("sante-alerts-summary");
+  if (alertsBadge && alertsEl) {
+    const sent72 = Number(alerts.sent_72h || 0);
+    const pendingRecap = Number(alerts.pending_recap || 0);
+    const recent = Array.isArray(alerts.recent) ? alerts.recent : [];
+    alertsBadge.textContent = `${sent72} envoyée(s) / 72 h`;
+    alertsBadge.className = `tag ${sent72 > 0 ? "tag-ok" : "tag-info"}`;
+    if (recent.length === 0 && sent72 === 0) {
+      alertsEl.innerHTML = `<div class="empty-inline">Aucune notification Pushover envoyée sur les 72 dernières heures.</div>`;
     } else {
-      const okCount = sources.filter((s) => s.ok).length;
-      srcBadge.textContent = `${okCount}/${sources.length} OK`;
-      srcBadge.className = `tag ${okCount >= sources.length - 1 ? "tag-ok" : "tag-warn"}`;
-      srcGrid.innerHTML = sources
-        .map(
-          (s) => `
-          <div class="source-item">
-            <span class="source-name"><span class="dot ${s.ok ? "dot-ok" : "dot-bad"}"></span>${escapeHtml(s.display_name || s.source_name)}</span>
-            <span class="mono" style="color: var(--ink-muted); font-size: 0.72rem; white-space: nowrap;">
-              ${s.ok ? `${Number(s.quotes_count || 0).toLocaleString("fr-FR")} q${s.age_median_s != null ? ` · ${s.age_median_s}s` : ""}` : escapeHtml(s.last_error || "KO")}
-            </span>
-          </div>`
-        )
-        .join("");
+      const labelType = (k) => {
+        const s = String(k || "");
+        if (s.includes("|val|")) return "Value Sports";
+        if (s.includes("|surebet|")) return "Surebet";
+        if (s.includes("|ep2|")) return "EP+2";
+        if (s.includes("|mid|")) return "Milieu";
+        if (s.includes("|health|")) return "Santé flux";
+        return "Alerte";
+      };
+      alertsEl.innerHTML = `
+        <div class="sante-alerts-meta">
+          <span>File récap matinal : <strong>${pendingRecap}</strong> en attente</span>
+        </div>
+        <div class="sante-alerts-pills">
+          ${recent.slice(0, 6).map((a) => `<span class="tag tag-info">${escapeHtml(labelType(a.dedup_key))} · ${escapeHtml(formatRelativeTimeFr(a.sent_at))}</span>`).join("")}
+        </div>`;
     }
   }
 
-  // ANJ Limitations
-  const anj = Array.isArray(data.anj_limitations) ? data.anj_limitations : [];
   const anjGrid = document.getElementById("live-anj-grid");
   if (anjGrid) {
     const activeAnj = anj.filter((a) => (a.total || 0) > 0 || a.limited);
     if (activeAnj.length === 0) {
-      anjGrid.innerHTML = `<div class="empty-inline">0 alerte plafonnée journalisée sur vos comptes ANJ.</div>`;
+      anjGrid.innerHTML = `<div class="empty-inline">Aucune limitation détectée sur vos comptes bookmakers.</div>`;
     } else {
       anjGrid.innerHTML = activeAnj
         .map(
@@ -1473,8 +1614,219 @@ function renderLiveBilan() {
         .join("");
     }
   }
+}
 
-  // Turf Porte 1
+function renderLiveBilan() {
+  const data = state.liveBilan;
+  if (!data) return;
+
+  const srv = data.server || {};
+  const bankroll = Number(srv.bankroll_eur || 1000);
+  const unitToEur = bankroll / 100.0;
+  const cyclesDone = Number(srv.cycles_done || 0);
+  const isLive = data.status === "live" && (cyclesDone > 0 || Boolean(srv.sports_heartbeat) || Boolean(srv.turf_heartbeat));
+  const updatedDt = data.updated_at ? new Date(data.updated_at) : null;
+  const ageMin = updatedDt && !Number.isNaN(updatedDt.getTime()) ? (Date.now() - updatedDt.getTime()) / 60000 : null;
+  const isFresh = isLive && ageMin !== null && ageMin < 30;
+
+  const updBadge = document.getElementById("live-updated-badge");
+  if (updBadge) {
+    updBadge.textContent = data.updated_at
+      ? `Mis à jour ${formatRelativeTimeFr(data.updated_at)} · Base ${bankroll.toLocaleString("fr-FR")} €`
+      : "En attente de synchronisation Contabo";
+  }
+
+  const sportsAll = data.sports_ledger?.all || {};
+  const kpis = sportsAll.kpis || {};
+  const userKpis = data.user_bets?.kpis || {};
+  const turf = data.turf_ledger || {};
+  const opps = Array.isArray(data.current_opportunities) ? data.current_opportunities : [];
+  const sources = Array.isArray(data.sources) ? data.sources : [];
+  const anj = Array.isArray(data.anj_limitations) ? data.anj_limitations : [];
+
+  // Mise à jour page Santé & Topbar
+  renderSantePage(data, isLive, isFresh, sources, anj);
+
+  // Bandeau dans l'onglet Technique -> Synthèse
+  const accDot = document.getElementById("accueil-live-dot");
+  const accTitle = document.getElementById("accueil-live-title");
+  const accSub = document.getElementById("accueil-live-sub");
+  if (accDot && accTitle && accSub) {
+    accDot.className = `dot ${isFresh ? "dot-ok" : "dot-warn"}`;
+    if (isLive) {
+      const shb = srv.sports_heartbeat || {};
+      accTitle.innerHTML = `Contabo actif — ${cyclesDone} cycles complétés · ${opps.filter((o) => o.verdict !== "PIEGE").length} opportunité(s) active(s)`;
+      accSub.textContent = `Dernier scan ${formatRelativeTimeFr(data.updated_at)} · ${shb.matched_matches || 0} matchs croisés · Paper Sports : ${kpis.total || 0} paris.`;
+    }
+  }
+
+  // 1. Carte Verdict « Est-ce que ça marche ? »
+  const won = Number(kpis.won || 0);
+  const lost = Number(kpis.lost || 0);
+  const voidCnt = Number(kpis.void || 0);
+  const pending = Number(kpis.pending || 0);
+  const settledCnt = won + lost + voidCnt;
+  const profitEur = Number(kpis.profit_u || 0) * unitToEur;
+  const roiPct = Number(kpis.roi_pct || 0);
+
+  const heroEurEl = document.getElementById("live-hero-eur");
+  const heroRoiEl = document.getElementById("live-hero-roi");
+  const heroRecEl = document.getElementById("live-hero-record");
+  const verdictBadge = document.getElementById("live-verdict-badge");
+  const verdictBox = document.getElementById("live-verdict-box");
+
+  if (heroEurEl) {
+    heroEurEl.textContent = settledCnt > 0 ? fmtEur(profitEur, true, 2) : "0,00 €";
+    heroEurEl.className = `verdict-amount ${profitEur > 0 ? "pos" : profitEur < 0 ? "neg" : ""}`;
+  }
+  if (heroRoiEl) {
+    heroRoiEl.textContent = settledCnt > 0 ? `${fmtRawPct(roiPct, true, 1)} ROI` : "En attente";
+    heroRoiEl.className = `verdict-roi-pill ${roiPct > 0 ? "pos" : roiPct < 0 ? "neg" : ""}`;
+  }
+  if (heroRecEl) {
+    heroRecEl.textContent = `${won} gagné${won > 1 ? "s" : ""} · ${lost} perdu${lost > 1 ? "s" : ""}${voidCnt > 0 ? ` · ${voidCnt} remboursé${voidCnt > 1 ? "s" : ""}` : ""} · ${pending} à venir`;
+  }
+
+  if (verdictBadge && verdictBox) {
+    const samples = Number(kpis.clv_samples || 0);
+    const clv = kpis.avg_clv_pct != null ? Number(kpis.avg_clv_pct) : null;
+    const beat = kpis.clv_beat_rate_pct != null ? Number(kpis.clv_beat_rate_pct) : null;
+
+    if (!isLive) {
+      verdictBadge.textContent = "En attente";
+      verdictBadge.className = "tag tag-info";
+      verdictBox.textContent = "En attente de la première remontée du serveur Contabo.";
+    } else if (samples >= 5 && clv !== null && clv >= 1.5 && profitEur >= 0) {
+      verdictBadge.textContent = "Oui, c'est positif";
+      verdictBadge.className = "tag tag-ok";
+      verdictBox.textContent = `Oui — on bat les cotes de clôture dans ${beat != null ? Math.round(beat) : "—"} % des cas (+${clv.toFixed(1).replace(".", ",")} % en moyenne) et le test est en positif (${fmtEur(profitEur, true, 2)}).`;
+    } else if (samples >= 5 && clv !== null && clv >= 1.0 && profitEur < 0) {
+      verdictBadge.textContent = "Bonnes cotes, variance";
+      verdictBadge.className = "tag tag-warn";
+      verdictBox.textContent = `Résultat temporairement négatif (${fmtEur(profitEur, true, 2)}), mais on bat quand même le marché (+${clv.toFixed(1).replace(".", ",")} % en moyenne).`;
+    } else if (settledCnt > 0 && samples < 5) {
+      verdictBadge.textContent = profitEur >= 0 ? "Début positif" : "Début en cours";
+      verdictBadge.className = `tag ${profitEur >= 0 ? "tag-ok" : "tag-info"}`;
+      verdictBox.textContent = `${settledCnt} match(s) terminé(s) (${fmtEur(profitEur, true, 2)}) — il faut encore un peu de volume pour conclure.`;
+    } else if (clv !== null && clv < 0) {
+      verdictBadge.textContent = "À surveiller";
+      verdictBadge.className = "tag tag-bad";
+      verdictBox.textContent = `Les cotes prises sont en dessous de la clôture (${clv.toFixed(1).replace(".", ",")} %) — continuer à observer sans miser.`;
+    } else {
+      verdictBadge.textContent = "Observation en cours";
+      verdictBadge.className = "tag tag-info";
+      verdictBox.textContent = `Le robot suit ${kpis.total || 0} matchs en test — les premiers résultats arrivent dès la fin des rencontres.`;
+    }
+  }
+
+  // 3 indicateurs sobres
+  const clvEl = document.getElementById("live-kpi-clv");
+  const clvSubEl = document.getElementById("live-kpi-clv-sub");
+  if (clvEl && clvSubEl) {
+    clvEl.textContent = kpis.avg_clv_pct != null ? fmtRawPct(Number(kpis.avg_clv_pct), true, 1) : "—";
+    const pclvTxt = kpis.avg_playable_clv_pct != null ? fmtRawPct(Number(kpis.avg_playable_clv_pct), true, 1) : "—";
+    const beatTxt = kpis.clv_beat_rate_pct != null ? `${Math.round(Number(kpis.clv_beat_rate_pct))}% battues` : "En attente";
+    clvSubEl.textContent = `${beatTxt} · à +3 min : ${pclvTxt}`;
+  }
+
+  const pCntEl = document.getElementById("live-kpi-paper-cnt");
+  const pSubEl = document.getElementById("live-kpi-paper-sub");
+  if (pCntEl && pSubEl) {
+    pCntEl.textContent = String(kpis.total || 0);
+    pSubEl.textContent = `${settledCnt} terminé${settledCnt > 1 ? "s" : ""} · ${pending} à venir`;
+  }
+
+  const rEl = document.getElementById("live-kpi-real");
+  const rSubEl = document.getElementById("live-kpi-real-sub");
+  if (rEl && rSubEl) {
+    const rTotal = Number(userKpis.total || 0);
+    rEl.textContent = fmtEur(Number(userKpis.profit_eur || 0), rTotal > 0, 2);
+    rSubEl.textContent = rTotal > 0
+      ? `${rTotal} ticket(s) · misé ${fmtEur(Number(userKpis.staked_eur || 0), false, 0)}`
+      : "Aucun vrai ticket saisi (Pushover alerte d'abord)";
+  }
+
+  // Courbe d'équité (€)
+  const curve = Array.isArray(sportsAll.curve) ? sportsAll.curve : [];
+  const curveBadge = document.getElementById("live-curve-badge");
+  if (curveBadge) {
+    curveBadge.textContent = `${settledCnt} match${settledCnt > 1 ? "s" : ""} réglé${settledCnt > 1 ? "s" : ""}`;
+  }
+  renderLiveEquitySvg(curve, unitToEur);
+
+  // 2. À jouer en ce moment
+  const oppsCount = document.getElementById("live-opps-count");
+  const oppsContainer = document.getElementById("live-opps-container");
+  if (oppsCount && oppsContainer) {
+    const actionable = opps.filter((o) => o.verdict === "JOUER" || o.verdict === "SURVEILLER");
+    const pieges = opps.filter((o) => o.verdict === "PIEGE");
+    const hasJouer = actionable.some((o) => o.verdict === "JOUER");
+
+    if (actionable.length === 0) {
+      oppsCount.textContent = pieges.length > 0 ? `Calme · ${pieges.length} filtrée(s)` : "Calme";
+      oppsCount.className = "tag tag-info";
+      oppsContainer.innerHTML = `
+        <div class="opp-calm-bar">
+          Rien à jouer pour l'instant — le filtre reste exigeant et vous prévient sur Pushover dès qu'une vraie opportunité apparaît.
+        </div>
+        ${
+          pieges.length > 0
+            ? `<details class="clean-details"><summary>Voir les ${pieges.length} fausse(s) piste(s) écartée(s) automatiquement</summary>
+                <div class="piege-mini-list">
+                  ${pieges
+                    .slice(0, 10)
+                    .map(
+                      (p) =>
+                        `<div class="piege-mini-row"><span><strong>${escapeHtml(p.home || "")} – ${escapeHtml(p.away || "")}</strong> · ${escapeHtml(formatBetLabelFr(p))}</span><span class="mono">${escapeHtml(p.bookmaker_label || p.bookmaker || "")} @ ${Number(p.book_odds || 0).toFixed(2)}</span></div>`
+                    )
+                    .join("")}
+                </div>
+              </details>`
+            : ""
+        }`;
+    } else {
+      oppsCount.textContent = `${actionable.length} opportunité${actionable.length > 1 ? "s" : ""}`;
+      oppsCount.className = `tag ${hasJouer ? "tag-ok" : "tag-warn"}`;
+      oppsContainer.innerHTML = `
+        <div tabindex="0" role="region" aria-label="Opportunités à jouer" class="table-wrapper table-wrapper-flat">
+          <table class="ledger-table suivi-table">
+            <thead>
+              <tr>
+                <th>Match &amp; Pari</th>
+                <th>Site</th>
+                <th class="num">Cote</th>
+                <th class="num">Avantage</th>
+                <th class="num">Mise</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${actionable
+                .slice(0, 25)
+                .map((o) => {
+                  const badgeCls = o.verdict === "JOUER" ? "tag-ok" : "tag-warn";
+                  const vLabel = o.verdict === "JOUER" ? "À jouer" : "À surveiller";
+                  return `
+                    <tr>
+                      <td data-label="Match &amp; Pari">
+                        <strong>${escapeHtml(o.home || "")} – ${escapeHtml(o.away || "")}</strong>
+                        <div class="bet-sub">${escapeHtml(formatSportFr(o.sport))} · ${escapeHtml(formatBetLabelFr(o))}</div>
+                      </td>
+                      <td data-label="Site">${escapeHtml(o.bookmaker_label || o.bookmaker || "")}</td>
+                      <td data-label="Cote" class="num mono">${Number(o.book_odds || 0).toFixed(2)}</td>
+                      <td data-label="Avantage" class="num mono val-pos">+${((o.raw_edge || 0) * 100).toFixed(1)} %</td>
+                      <td data-label="Mise" class="num mono">${fmtEur(Number(o.kelly_stake_eur || 0), false, 0)}</td>
+                      <td data-label="Statut"><span class="tag ${badgeCls}">${vLabel}</span></td>
+                    </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  // 3. Turf PMU — Test gratuit
   const gate1 = turf.gate1 || {};
   const settledT1 = Number(gate1.current_settled || 0);
   const targetT1 = Number(gate1.target_settled || 100);
@@ -1483,76 +1835,63 @@ function renderLiveBilan() {
   if (modeTag) {
     const isPaper = String(turf.turf_mode || "paper") !== "live";
     modeTag.className = `tag ${isPaper ? "tag-warn" : "tag-ok"}`;
-    modeTag.textContent = isPaper ? `MODE PAPER (${Number(turf.stake_eur || 2)} € virtuel)` : `MODE LIVE (${Number(turf.stake_eur || 2)} €)`;
+    modeTag.textContent = isPaper ? "Test à blanc (0 €)" : `Live (${Number(turf.stake_eur || 2)} €)`;
   }
-  document.getElementById("live-turf-gate1-text").textContent = `${settledT1} / ${targetT1} paris T-1 réglés (${pctT1} %)`;
-  document.getElementById("live-turf-t1-roi").textContent = `ROI T-1 : ${settledT1 > 0 ? fmtRawPct(Number(gate1.current_roi_t1_pct || 0)) : "—"} (cible ≥ +5,0 %)`;
-  document.getElementById("live-turf-progress-bar").style.width = `${pctT1}%`;
-  document.getElementById("live-turf-hist-days").textContent = `${turf.history_days || 0} j`;
-  document.getElementById("live-turf-signals").textContent = `${turf.total_signals || 0} (${turf.t1?.n || 0} T-1)`;
-  document.getElementById("live-turf-profit").textContent = fmtEur(Number(turf.profit_eur || 0));
+  const g1Text = document.getElementById("live-turf-gate1-text");
+  const g1Roi = document.getElementById("live-turf-t1-roi");
+  const g1Bar = document.getElementById("live-turf-progress-bar");
+  const g1Note = document.getElementById("live-turf-note");
+  if (g1Text) g1Text.textContent = `${settledT1} / ${targetT1} courses observées à 1 min du départ (${pctT1} %)`;
+  if (g1Roi) g1Roi.textContent = `Résultat T-1 : ${settledT1 > 0 ? fmtRawPct(Number(gate1.current_roi_t1_pct || 0)) : "—"} (objectif ≥ +5,0 %)`;
+  if (g1Bar) g1Bar.style.width = `${pctT1}%`;
+  if (g1Note) {
+    if (settledT1 === 0) {
+      g1Note.textContent = "Le robot observe les courses PMU sans miser d'argent réel pendant les 100 premières courses T-1.";
+    } else if (Number(gate1.current_roi_t1_pct || 0) < 0) {
+      g1Note.textContent = `Test en cours sur ${settledT1} courses (${fmtRawPct(Number(gate1.current_roi_t1_pct || 0))}) : le blocage à 0 € reste actif tant que l'objectif (+5 %) n'est pas atteint.`;
+    } else {
+      g1Note.textContent = `Résultat positif sur ${settledT1} courses — validation complète à 100 courses avant passage en réel.`;
+    }
+  }
+  const tDays = document.getElementById("live-turf-hist-days");
+  const tSig = document.getElementById("live-turf-signals");
+  const tProf = document.getElementById("live-turf-profit");
+  if (tDays) tDays.textContent = `${turf.history_days || 0} j`;
+  if (tSig) tSig.textContent = `${turf.total_signals || 0} (${turf.t1?.n || 0} T-1)`;
+  if (tProf) tProf.textContent = fmtEur(Number(turf.profit_eur || 0), true, 2);
 
   const turfStrats = Array.isArray(turf.by_strategy) ? turf.by_strategy : [];
   const stratsEl = document.getElementById("live-turf-strats");
   if (stratsEl) {
     stratsEl.innerHTML =
       turfStrats.length === 0
-        ? "Le daemon <code>edge-ultime-turf.service</code> enregistre automatiquement les signaux PMU T-4 / T-2 / T-1 sans miser d'euro réel."
+        ? "Les résultats détaillés par stratégie apparaîtront dès que les premières courses seront réglées."
         : turfStrats
-            .slice(0, 6)
+            .slice(0, 8)
             .map(
               (s) =>
-                `<span class="tag tag-info" style="margin: 0.15rem 0.25rem 0 0;">${escapeHtml(s.strategie)} · ${s.settled}/${s.n} · ${s.settled > 0 ? fmtRawPct(s.roi_pct) : "paper"}</span>`
+                `<span class="tag tag-info" style="margin: 0.15rem 0.25rem 0 0;">${escapeHtml(s.strategie)} · ${s.settled}/${s.n} · ${s.settled > 0 ? fmtRawPct(s.roi_pct) : "en cours"}</span>`
             )
             .join("");
   }
 
-  // Active opportunities table
-  const oppsCount = document.getElementById("live-opps-count");
-  const oppsBody = document.getElementById("live-opps-tbody");
-  if (oppsCount && oppsBody) {
-    const hasJouer = opps.some((o) => o.verdict === "JOUER");
-    const hasSurv = opps.some((o) => o.verdict === "SURVEILLER");
-    const playCnt = opps.filter((o) => o.verdict === "JOUER" || o.verdict === "SURVEILLER").length;
-    const piegeCnt = opps.length - playCnt;
-    oppsCount.textContent =
-      piegeCnt > 0 ? `${playCnt} active(s) · ${piegeCnt} piège(s) filtré(s)` : `${playCnt} active(s)`;
-    oppsCount.className = `tag ${hasJouer ? "tag-ok" : hasSurv ? "tag-warn" : "tag-info"}`;
-    if (opps.length === 0) {
-      oppsBody.innerHTML = `
-        <tr>
-          <td colspan="7" style="color: var(--ink-muted); padding: 1rem 0.75rem; white-space: normal;">
-            Aucune opportunité active sur ce cycle (seuil strict ≤ 60 s, edge ≥ +3,5 %, Anti-Steam). Sur 8 064 détections brutes passées, seules ~5/jour passaient tous les filtres.
-          </td>
-        </tr>`;
-    } else {
-      oppsBody.innerHTML = opps
-        .slice(0, 30)
-        .map((o) => {
-          const lineStr = o.line != null ? ` (${o.line})` : "";
-          const badgeCls = o.verdict === "JOUER" ? "tag-ok" : o.verdict === "SURVEILLER" ? "tag-warn" : "tag-bad";
-          return `
-            <tr>
-              <td data-label="Match"><strong>${escapeHtml(o.home || "")} – ${escapeHtml(o.away || "")}</strong><div class="mono" style="font-size:0.72rem;color:var(--ink-muted);">${escapeHtml(o.sport || "")} · ${escapeHtml(o.market || "")} ${escapeHtml(o.outcome || "")}${escapeHtml(lineStr)}</div></td>
-              <td data-label="Bookmaker">${escapeHtml(o.bookmaker_label || o.bookmaker || "")}</td>
-              <td data-label="Cote / Juste" class="num">${Number(o.book_odds || 0).toFixed(2)} <span style="color:var(--ink-muted);">(${Number(o.fair_odds || 0).toFixed(2)})</span></td>
-              <td data-label="Edge brut" class="num val-pos">+${((o.raw_edge || 0) * 100).toFixed(1)} %</td>
-              <td data-label="Kelly" class="num">${fmtEur(Number(o.kelly_stake_eur || 0), false, 0)}</td>
-              <td data-label="Sources"><span class="mono" style="font-size:0.74rem;">${escapeHtml((o.sharp_sources || []).join(", "))}${o.sharp_age_s != null ? ` · ${o.sharp_age_s}s` : ""}</span></td>
-              <td data-label="Verdict"><span class="tag ${badgeCls}">${escapeHtml(o.verdict || "")}</span></td>
-            </tr>`;
-        })
-        .join("");
-    }
-  }
+  // Compteurs pilules du journal des paris
+  const sportsBets = Array.isArray(sportsAll.bets) ? sportsAll.bets : [];
+  const userBets = Array.isArray(data.user_bets?.bets) ? data.user_bets.bets : [];
+  const turfBets = Array.isArray(turf.recent_bets) ? turf.recent_bets : [];
+  const countsMap = {
+    "cnt-bet-all": sportsBets.length,
+    "cnt-bet-settled": sportsBets.filter((b) => b.status && b.status !== "pending").length,
+    "cnt-bet-pending": sportsBets.filter((b) => !b.status || b.status === "pending").length,
+    "cnt-bet-jouer": sportsBets.filter((b) => b.verdict === "JOUER").length,
+    "cnt-bet-real": userBets.length,
+    "cnt-bet-turf": turfBets.length,
+  };
+  Object.entries(countsMap).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  });
 
-  // Equity SVG + Journal table
-  const curve = Array.isArray(sportsAll.curve) ? sportsAll.curve : [];
-  const curveBadge = document.getElementById("live-curve-badge");
-  if (curveBadge) {
-    curveBadge.textContent = `${(kpis.won || 0) + (kpis.lost || 0)} pari(s) réglé(s)`;
-  }
-  renderLiveEquitySvg(curve);
   renderLiveBetsTable();
 }
 
@@ -1561,6 +1900,8 @@ function renderLiveBetsTable() {
   const tbody = document.getElementById("live-bets-tbody");
   if (!tbody || !data) return;
 
+  const bankroll = Number(data.server?.bankroll_eur || 1000);
+  const unitToEur = bankroll / 100.0;
   const filter = state.liveBetFilter;
   const sportsBets = Array.isArray(data.sports_ledger?.all?.bets) ? data.sports_ledger.all.bets : [];
   const userBets = Array.isArray(data.user_bets?.bets) ? data.user_bets.bets : [];
@@ -1568,72 +1909,99 @@ function renderLiveBetsTable() {
 
   let rows = [];
   if (filter === "real") {
-    rows = userBets.map((b) => ({
-      date: String(b.created_at || "").slice(0, 10),
-      label: b.match_label || "",
-      sub: `${b.sport || ""} · ${b.selection || ""}`,
-      book: b.bookmaker || "",
-      odds: Number(b.odds || 0).toFixed(2),
-      stake: fmtEur(Number(b.stake_eur || 0), false, 1),
-      clv: "Réel",
-      status: b.status || "pending",
-      gain: b.profit_eur != null ? fmtEur(Number(b.profit_eur), true, 2) : "En attente",
-    }));
+    rows = userBets.map((b) => {
+      const st = b.status || "pending";
+      const chipTxt = st === "won" ? "Gagné" : st === "lost" ? "Perdu" : st === "void" ? "Remb." : "À venir";
+      return {
+        date: formatShortDateFr(b.created_at),
+        label: b.match_label || "",
+        sub: `${formatSportFr(b.sport)} · ${b.selection || ""}`,
+        book: b.bookmaker || "",
+        odds: Number(b.odds || 0).toFixed(2),
+        stake: fmtEur(Number(b.stake_eur || 0), false, 2),
+        status: st,
+        resultHtml: `<span class="status-chip ${escapeHtml(st)}">${chipTxt}</span>`,
+        gain: b.profit_eur != null ? fmtEur(Number(b.profit_eur), true, 2) : "—",
+      };
+    });
   } else if (filter === "turf") {
-    rows = turfBets.map((b) => ({
-      date: String(b.date || "").slice(0, 10),
-      label: `Course ${b.course_id || ""} · #${b.num || "?"} ${b.nom || ""}`,
-      sub: `${b.pari || ""} · ${b.fenetre || "T-4"} (${b.mode || "paper"})`,
-      book: b.strategie || "",
-      odds: b.cote_vue != null ? Number(b.cote_vue).toFixed(2) : "—",
-      stake: `${fmtEur(Number(b.mise_eur || 2), false, 0)}`,
-      clv: b.ev != null ? fmtRawPct((Number(b.ev) - 1) * 100, true, 1) : "—",
-      status: b.regle ? (Number(b.profit_eur || 0) >= 0 ? "won" : "lost") : "pending",
-      gain: b.regle && b.profit_eur != null ? fmtEur(Number(b.profit_eur), true, 2) : "Paper",
-    }));
+    rows = turfBets.map((b) => {
+      const st = b.regle ? (Number(b.profit_eur || 0) >= 0 ? "won" : "lost") : "pending";
+      const chipTxt = st === "won" ? "Gagné" : st === "lost" ? "Perdu" : "Test";
+      return {
+        date: formatShortDateFr(b.date),
+        label: `${b.course_id || ""} · #${b.num || "?"} ${b.nom || ""}`,
+        sub: `${b.pari || ""} · ${b.releve || b.fenetre || "T-1"}`,
+        book: "PMU Turf",
+        odds: b.cote_vue != null ? Number(b.cote_vue).toFixed(2) : "—",
+        stake: "0 € (test)",
+        status: st,
+        resultHtml: `<span class="status-chip ${escapeHtml(st)}">${chipTxt}</span>`,
+        gain: b.regle && b.profit_eur != null ? fmtEur(Number(b.profit_eur), true, 2) : "—",
+      };
+    });
   } else {
-    const baseSports = filter === "jouer" ? sportsBets.filter((b) => b.verdict === "JOUER") : sportsBets;
-    rows = baseSports.map((b) => ({
-      date: String(b.created_at || "").slice(0, 10),
-      label: `${b.home || ""} – ${b.away || ""}`,
-      sub: `${b.sport || ""} · ${b.market || ""} ${b.outcome || ""}${b.line != null ? ` (${b.line})` : ""}`,
-      book: `${b.bookmaker_label || b.bookmaker || ""} (${b.verdict || ""})`,
-      odds: Number(b.book_odds || 0).toFixed(2),
-      stake: `+${((b.raw_edge || 0) * 100).toFixed(1)}% · ${((b.kelly_stake_pct || 0) * 100).toFixed(1)}%`,
-      clv: b.clv != null ? fmtPct(Number(b.clv), true, 2) : "—",
-      status: b.status || "pending",
-      gain:
-        b.status === "void"
-          ? (b.score_text ? `Remb. (${b.score_text})` : "Remboursé")
-          : b.profit_units != null
-            ? `${b.profit_units >= 0 ? "+" : ""}${Number(b.profit_units).toFixed(2)} u${b.score_text ? ` · ${b.score_text}` : ""}`
-            : "En attente",
-    }));
+    let baseSports = sportsBets;
+    if (filter === "settled") baseSports = sportsBets.filter((b) => b.status && b.status !== "pending");
+    else if (filter === "pending") baseSports = sportsBets.filter((b) => !b.status || b.status === "pending");
+    else if (filter === "jouer") baseSports = sportsBets.filter((b) => b.verdict === "JOUER");
+
+    if (filter === "all" || filter === "jouer") {
+      baseSports = [...baseSports].sort((a, b) => {
+        const aSettled = a.status && a.status !== "pending" ? 0 : 1;
+        const bSettled = b.status && b.status !== "pending" ? 0 : 1;
+        return aSettled - bSettled;
+      });
+    }
+
+    rows = baseSports.map((b) => {
+      const st = b.status || "pending";
+      const chipTxt = st === "won" ? "Gagné" : st === "lost" ? "Perdu" : st === "void" ? "Remb." : "À venir";
+      const stakeEur = Number(b.kelly_stake_pct || 0) * bankroll;
+      const gainEur = b.profit_units != null ? Number(b.profit_units) * unitToEur : null;
+      const scoreHtml = b.score_text ? ` <span class="mono bet-score">${escapeHtml(b.score_text)}</span>` : "";
+      return {
+        date: formatShortDateFr(b.kickoff || b.created_at),
+        label: `${b.home || ""} – ${b.away || ""}`,
+        sub: `${formatSportFr(b.sport)} · ${formatBetLabelFr(b)}`,
+        book: b.bookmaker_label || b.bookmaker || "",
+        odds: Number(b.book_odds || 0).toFixed(2),
+        stake: fmtEur(stakeEur, false, 2),
+        status: st,
+        resultHtml: `<span class="status-chip ${escapeHtml(st)}">${chipTxt}</span>${scoreHtml}`,
+        gain:
+          st === "void"
+            ? "0,00 €"
+            : gainEur != null
+              ? fmtEur(gainEur, true, 2)
+              : "—",
+      };
+    });
   }
 
   if (rows.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" style="color: var(--ink-muted); padding: 1rem 0.75rem; white-space: normal;">
-          Aucun pari dans cette catégorie pour le moment (consultez « Historique 7 dépôts » pour les 343 paris audités passés).
+        <td colspan="7" style="color: var(--ink-muted); padding: 1.15rem 0.75rem; white-space: normal;">
+          Aucun pari dans cette catégorie pour le moment.
         </td>
       </tr>`;
     return;
   }
 
   tbody.innerHTML = rows
-    .slice(0, 50)
+    .slice(0, 60)
     .map((r) => {
       const cls = r.status === "won" ? "val-pos" : r.status === "lost" ? "val-neg" : "";
       return `
         <tr>
           <td data-label="Date" class="mono">${escapeHtml(r.date)}</td>
-          <td data-label="Match / Course"><strong>${escapeHtml(r.label)}</strong><div class="mono" style="font-size:0.71rem;color:var(--ink-muted);">${escapeHtml(r.sub)}</div></td>
-          <td data-label="Book / Stratégie">${escapeHtml(r.book)}</td>
-          <td data-label="Cote" class="num">${escapeHtml(r.odds)}</td>
-          <td data-label="Edge / Mise" class="num">${escapeHtml(r.stake)}</td>
-          <td data-label="CLV" class="num">${escapeHtml(r.clv)}</td>
-          <td data-label="Statut" class="num ${cls}">${escapeHtml(r.gain)}</td>
+          <td data-label="Match &amp; Pari"><strong>${escapeHtml(r.label)}</strong><div class="bet-sub">${escapeHtml(r.sub)}</div></td>
+          <td data-label="Site">${escapeHtml(r.book)}</td>
+          <td data-label="Cote" class="num mono">${escapeHtml(r.odds)}</td>
+          <td data-label="Mise" class="num mono">${escapeHtml(r.stake)}</td>
+          <td data-label="Résultat">${r.resultHtml}</td>
+          <td data-label="Gain" class="num mono ${cls}">${escapeHtml(r.gain)}</td>
         </tr>`;
     })
     .join("");
@@ -1708,6 +2076,10 @@ function wireControls() {
     });
   });
 
+  document.getElementById("nav-tech-btn")?.addEventListener("click", () => {
+    setActivePage(state.lastTechPage || "accueil");
+  });
+
   document.querySelectorAll("[data-go-page]").forEach((el) => {
     el.addEventListener("click", (e) => {
       if (el.tagName === "A") e.preventDefault();
@@ -1728,6 +2100,12 @@ function wireControls() {
 
   document.getElementById("refresh-live-btn")?.addEventListener("click", () => {
     fetchLiveBilan(true);
+  });
+
+  document.querySelectorAll("[data-refresh-live]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      fetchLiveBilan(true);
+    });
   });
 
   document.querySelectorAll("[data-live-bet-filter]").forEach((btn) => {

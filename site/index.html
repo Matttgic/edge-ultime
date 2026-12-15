@@ -14,33 +14,40 @@
       } catch (_) {}
     })();
   </script>
-  <title>Edge Ultime — Recherche Quantitative, Bilan Live &amp; Production Contabo</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23141413'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='monospace' font-weight='600' font-size='14' fill='%23faf9f5'%3EEU%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="Bilan live Contabo &amp; historiques, audit forensique des 7 dépôts Matttgic, simulation Monte-Carlo 10 000 tirages sur 1 000 €, Pushover 4 niveaux et 22 pièges corrigés." />
+  <title>Edge — Suivi des Paris &amp; Santé des Sources</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111315'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='13' fill='%23ffffff'%3EEU%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Suivi simple des paris simulés et réels, détection en direct et état de santé des collecteurs Contabo." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Aller au contenu principal</a>
 
-  <!-- Barre utilitaire sticky -->
+  <!-- Barre principale épurée (3 pôles : Suivi, Santé, Technique) -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand-mark" href="#accueil" data-go-page="accueil">
+      <a class="brand-mark" href="#bilan" data-go-page="bilan">
         <span class="brand-monogram" aria-hidden="true">EU</span>
-        <span class="brand-title">Edge Ultime</span>
-        <span class="brand-ver">v2.0 · 7 dépôts</span>
+        <span class="brand-title">Edge</span>
       </a>
-      <div class="top-actions">
-        <button type="button" id="topbar-live-pill" class="live-pill offline" data-go-page="bilan" aria-label="Voir l'état live Contabo et le bilan">
-          <span class="dot dot-warn" id="topbar-live-dot"></span>
-          <span id="topbar-live-text">Contabo · Attente synchro</span>
+
+      <nav class="primary-nav" role="tablist" aria-label="Navigation principale">
+        <button type="button" role="tab" class="primary-tab active" data-page-tab="bilan" aria-selected="true">Suivi</button>
+        <button type="button" role="tab" class="primary-tab" data-page-tab="sante" aria-selected="false">
+          <span>Santé</span>
+          <span class="tab-dot warn" id="nav-sante-dot" aria-hidden="true"></span>
         </button>
-        <a class="top-nav-link" data-hide-sm="1" href="https://github.com/Matttgic/edge-ultime/blob/main/docs/GUIDE_TERMIUS_CONTABO.md" target="_blank" rel="noopener">Guide Termius</a>
-        <a class="top-nav-link" href="https://github.com/Matttgic/edge-ultime" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" role="tab" class="primary-tab" id="nav-tech-btn" aria-selected="false">Technique</button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" id="topbar-live-pill" class="live-pill offline" data-go-page="sante" aria-label="Voir la santé du serveur et des sources">
+          <span class="dot dot-warn" id="topbar-live-dot"></span>
+          <span id="topbar-live-text">Synchro…</span>
+        </button>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Basculer le thème d'affichage">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <circle cx="8" cy="8" r="3.2"></circle>
@@ -52,18 +59,14 @@
     </div>
   </header>
 
-  <!-- Navigation multi-pages par onglets (zéro défilement infini) -->
-  <nav class="page-nav" aria-label="Navigation des pages">
+  <!-- Sous-navigation Technique (masquée par défaut sur Suivi et Santé) -->
+  <nav id="tech-subnav" class="tech-subnav" hidden aria-label="Navigation technique">
     <div class="page-nav-inner" role="tablist">
-      <button type="button" role="tab" class="page-tab active" data-page-tab="accueil" aria-selected="true">Vue d'ensemble</button>
-      <button type="button" role="tab" class="page-tab" data-page-tab="bilan" aria-selected="false">
-        <span>Bilan &amp; Live</span>
-        <span class="tab-dot warn" id="nav-bilan-dot" aria-hidden="true"></span>
-      </button>
-      <button type="button" role="tab" class="page-tab" data-page-tab="simulateur" aria-selected="false">Simulateur</button>
+      <button type="button" role="tab" class="page-tab" data-page-tab="accueil" aria-selected="false">Synthèse</button>
+      <button type="button" role="tab" class="page-tab" data-page-tab="simulateur" aria-selected="false">Simulateur 1 000 €</button>
       <button type="button" role="tab" class="page-tab" data-page-tab="piliers" aria-selected="false">6 Piliers</button>
       <button type="button" role="tab" class="page-tab" data-page-tab="contabo" aria-selected="false">Contabo &amp; Pushover</button>
-      <button type="button" role="tab" class="page-tab" data-page-tab="audit" aria-selected="false">Audit &amp; Pièges</button>
+      <button type="button" role="tab" class="page-tab" data-page-tab="audit" aria-selected="false">Audit &amp; 22 Pièges</button>
       <button type="button" role="tab" class="page-tab" data-page-tab="plan" aria-selected="false">Plan &amp; Prompt</button>
     </div>
   </nav>
@@ -71,8 +74,373 @@
   <!-- Conteneur Principal Multi-Pages -->
   <main id="main-content" class="page-shell">
 
-    <!-- ==================== PAGE 1 : VUE D'ENSEMBLE ==================== -->
-    <section id="page-accueil" class="page-view active" data-page="accueil" aria-labelledby="h-accueil">
+    <!-- ==================== VUE PAR DÉFAUT : SUIVI DES PARIS ==================== -->
+    <section id="page-bilan" class="page-view active" data-page="bilan" aria-labelledby="h-bilan">
+      <div class="suivi-container">
+        <div class="suivi-header">
+          <div>
+            <h1 id="h-bilan" class="suivi-title with-info">
+              <span>Suivi des paris</span>
+              <button type="button" class="info-btn" data-info="bilan_live_sync" aria-label="Explication : Synchronisation Contabo vers cette page">i</button>
+            </h1>
+            <p class="suivi-subtitle" id="live-updated-badge">Synchronisation en cours…</p>
+          </div>
+
+          <div class="control-group">
+            <button type="button" id="refresh-live-btn" class="btn-soft">Actualiser</button>
+            <div class="segmented" role="tablist" aria-label="Période du suivi">
+              <button type="button" role="tab" class="seg-btn active" data-subtab-group="bilan" data-subtab="live" aria-selected="true">En direct</button>
+              <button type="button" role="tab" class="seg-btn" data-subtab-group="bilan" data-subtab="historique" aria-selected="false">Historique</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sous-vue En Direct -->
+        <div id="bilan-sub-live" class="subview active" data-subpanel-group="bilan" data-subpanel="live">
+          <!-- 1. Carte Verdict « Est-ce que ça marche ? » -->
+          <article class="verdict-card">
+            <div class="verdict-head">
+              <span class="verdict-eyebrow with-info">
+                <span>Résultat du test en direct (base 1 000 €)</span>
+                <button type="button" class="info-btn" data-info="bilan_live_sync" aria-label="Explication : Comment les gains sont calculés">i</button>
+              </span>
+              <span class="tag tag-info" id="live-verdict-badge">En attente</span>
+            </div>
+
+            <div class="verdict-hero">
+              <div class="verdict-amount" id="live-hero-eur">0,00 €</div>
+              <span class="verdict-roi-pill" id="live-hero-roi">0,0 %</span>
+            </div>
+            <div class="verdict-record" id="live-hero-record">Chargement du bilan…</div>
+
+            <div class="verdict-sentence-row">
+              <p class="verdict-sentence" id="live-verdict-box">
+                Connexion au dernier relevé du serveur Contabo…
+              </p>
+              <button type="button" class="info-btn" data-info="bilan_clv_live" aria-label="Explication : Pourquoi on regarde aussi les cotes battues">i</button>
+            </div>
+
+            <div class="suivi-mini-row" role="region" aria-label="Indicateurs essentiels">
+              <div class="suivi-mini-cell">
+                <div class="kpi-head">
+                  <span class="kpi-label">Avantage marché</span>
+                  <button type="button" class="info-btn" data-info="bilan_clv_live" aria-label="Explication : Avantage sur la cote de clôture">i</button>
+                </div>
+                <div class="suivi-mini-val accent" id="live-kpi-clv">—</div>
+                <div class="kpi-sub" id="live-kpi-clv-sub">0 échantillon pour le moment</div>
+              </div>
+
+              <div class="suivi-mini-cell">
+                <div class="kpi-head">
+                  <span class="kpi-label">Paris suivis</span>
+                  <button type="button" class="info-btn" data-info="bilan_opportunites" aria-label="Explication : Paris suivis automatiquement">i</button>
+                </div>
+                <div class="suivi-mini-val" id="live-kpi-paper-cnt">0</div>
+                <div class="kpi-sub" id="live-kpi-paper-sub">0 terminé · 0 à venir</div>
+              </div>
+
+              <div class="suivi-mini-cell">
+                <div class="kpi-head">
+                  <span class="kpi-label">Mes vrais paris</span>
+                  <button type="button" class="info-btn" data-info="bilan_historique_reels" aria-label="Explication : Mes vrais tickets enregistrés">i</button>
+                </div>
+                <div class="suivi-mini-val" id="live-kpi-real">0 €</div>
+                <div class="kpi-sub" id="live-kpi-real-sub">Aucun vrai ticket saisi</div>
+              </div>
+            </div>
+
+            <div class="verdict-chart">
+              <div class="verdict-chart-head">
+                <span>Évolution cumulée (€)</span>
+                <span class="tag tag-info" id="live-curve-badge">0 pari réglé</span>
+              </div>
+              <div class="chart-frame chart-frame-clean">
+                <svg id="live-equity-svg" class="fan-svg" viewBox="0 0 640 180" role="img" aria-label="Évolution cumulée des paris en euros"></svg>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. À jouer en ce moment -->
+          <article class="surface suivi-card">
+            <div class="panel-head">
+              <h2 class="panel-title with-info">
+                <span>À jouer en ce moment</span>
+                <button type="button" class="info-btn" data-info="bilan_opportunites" aria-label="Explication : Pourquoi aucune alerte ne part à la légère">i</button>
+              </h2>
+              <span class="tag tag-info" id="live-opps-count">0 actif</span>
+            </div>
+            <div id="live-opps-container">
+              <div class="opp-calm-bar">Chargement des opportunités en cours…</div>
+            </div>
+          </article>
+
+          <!-- 3. Les paris suivis -->
+          <section class="surface suivi-card">
+            <div class="suivi-table-head">
+              <h2 class="panel-title">Les paris suivis</h2>
+              <div class="filter-pills" role="group" aria-label="Filtrer les paris">
+                <button type="button" class="seg-btn active" data-live-bet-filter="all">Tous (<span id="cnt-bet-all">0</span>)</button>
+                <button type="button" class="seg-btn" data-live-bet-filter="settled">Terminés (<span id="cnt-bet-settled">0</span>)</button>
+                <button type="button" class="seg-btn" data-live-bet-filter="pending">À venir (<span id="cnt-bet-pending">0</span>)</button>
+                <button type="button" class="seg-btn" data-live-bet-filter="jouer">À jouer (<span id="cnt-bet-jouer">0</span>)</button>
+                <button type="button" class="seg-btn" data-live-bet-filter="real">Vrais paris (<span id="cnt-bet-real">0</span>)</button>
+                <button type="button" class="seg-btn" data-live-bet-filter="turf">Turf (<span id="cnt-bet-turf">0</span>)</button>
+              </div>
+            </div>
+
+            <div tabindex="0" role="region" aria-label="Journal des paris suivis" class="table-wrapper table-wrapper-flat">
+              <table class="ledger-table suivi-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Match &amp; Pari</th>
+                    <th>Site</th>
+                    <th class="num">Cote</th>
+                    <th class="num">Mise</th>
+                    <th>Résultat</th>
+                    <th class="num">Gain</th>
+                  </tr>
+                </thead>
+                <tbody id="live-bets-tbody">
+                  <tr>
+                    <td colspan="7" style="color: var(--ink-muted); padding: 1.1rem;">Chargement du journal des paris…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 4. Turf PMU — Test gratuit -->
+          <article class="surface suivi-card">
+            <div class="panel-head">
+              <h2 class="panel-title with-info">
+                <span>Turf PMU — Test gratuit (0 € engagé)</span>
+                <button type="button" class="info-btn" data-info="bilan_turf_porte1" aria-label="Explication : Test gratuit PMU avant mise réelle">i</button>
+              </h2>
+              <span class="tag tag-warn" id="live-turf-mode-tag">Test à blanc (0 €)</span>
+            </div>
+
+            <div id="live-turf-panel">
+              <div class="gate1-progress-head">
+                <span id="live-turf-gate1-text">0 / 100 courses observées (T-1)</span>
+                <strong class="mono" id="live-turf-t1-roi">ROI : — (objectif ≥ +5,0 %)</strong>
+              </div>
+              <div class="gate1-track"><div class="gate1-fill" id="live-turf-progress-bar" style="width: 0%;"></div></div>
+              <p class="turf-simple-note" id="live-turf-note">
+                Le robot note automatiquement les courses à 1 min du départ sans miser d'argent réel tant que la rentabilité n'est pas confirmée sur 100 courses.
+              </p>
+              <div class="scaling-strip" style="margin-top: 0.75rem;">
+                <div class="scale-mini">
+                  <div class="scale-mini-k">Jours observés</div>
+                  <div class="scale-mini-v" id="live-turf-hist-days">0 j</div>
+                </div>
+                <div class="scale-mini">
+                  <div class="scale-mini-k">Courses notées</div>
+                  <div class="scale-mini-v" id="live-turf-signals">0</div>
+                </div>
+                <div class="scale-mini">
+                  <div class="scale-mini-k">Résultat simulé</div>
+                  <div class="scale-mini-v" id="live-turf-profit">0,00 €</div>
+                </div>
+              </div>
+              <details class="clean-details">
+                <summary>Voir le détail par stratégie Turf</summary>
+                <div id="live-turf-strats" style="margin-top: 0.7rem; font-size: 0.8rem; color: var(--ink-secondary);"></div>
+              </details>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sous-vue Historique 7 dépôts -->
+        <div id="bilan-sub-historique" class="subview" data-subpanel-group="bilan" data-subpanel="historique">
+          <div class="live-kpi-ledger" role="region" aria-label="Synthèse historique des 7 dépôts">
+            <div class="live-kpi-cell">
+              <div class="kpi-head">
+                <span class="kpi-label">P1 Value ≤60s (343 paris)</span>
+                <button type="button" class="info-btn" data-info="p1_oos" aria-label="Explication : P1 historique">i</button>
+              </div>
+              <div class="kpi-value pos" id="hist-kpi-p1-roi">+17,1 %</div>
+              <div class="kpi-sub" id="hist-kpi-p1-sub">+486,7 € gain · CLV +6,18 %</div>
+            </div>
+
+            <div class="live-kpi-cell">
+              <div class="kpi-head">
+                <span class="kpi-label">OOS Post-20/11 (31 paris)</span>
+                <button type="button" class="info-btn" data-info="p1_oos" aria-label="Explication : OOS post-20/11">i</button>
+              </div>
+              <div class="kpi-value pos" id="hist-kpi-oos-roi">+22,0 %</div>
+              <div class="kpi-sub" id="hist-kpi-oos-sub">+61,0 € gain · CLV +3,53 %</div>
+            </div>
+
+            <div class="live-kpi-cell">
+              <div class="kpi-head">
+                <span class="kpi-label">Turf Holdout 2024–25</span>
+                <button type="button" class="info-btn" data-info="pilier_p2" aria-label="Explication : Turf Holdout">i</button>
+              </div>
+              <div class="kpi-value accent">+15 % / +10 %</div>
+              <div class="kpi-sub">31 000 courses · CG (z 3,7) &amp; CP (z 3,2)</div>
+            </div>
+
+            <div class="live-kpi-cell">
+              <div class="kpi-head">
+                <span class="kpi-label">Milieux Euria Phase A</span>
+                <button type="button" class="info-btn" data-info="pilier_p4" aria-label="Explication : Euria Phase A">i</button>
+              </div>
+              <div class="kpi-value pos" id="hist-kpi-p4-roi">+4,21 %</div>
+              <div class="kpi-sub">19 730 épisodes audités · DD 16,4 €</div>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="tbl-hist-books-cap" class="table-wrapper" style="margin-bottom: 1.35rem;">
+            <table class="ledger-table">
+              <caption id="tbl-hist-books-cap">
+                Résultats historiques P1 par bookmaker ANJ (343 paris joués ≤ 60 s · Kelly ⅛ · 05/10 → 08/12/2026)
+              </caption>
+              <thead>
+                <tr>
+                  <th>Bookmaker</th>
+                  <th class="num">Paris</th>
+                  <th class="num">Mises €</th>
+                  <th class="num">Gain €</th>
+                  <th class="num">ROI</th>
+                  <th class="num">CLV Match</th>
+                  <th class="num">DD Max €</th>
+                  <th class="num">Sharpe</th>
+                </tr>
+              </thead>
+              <tbody id="hist-bookmakers-tbody"></tbody>
+            </table>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="tbl-hist-pillars-cap" class="table-wrapper">
+            <table class="ledger-table">
+              <caption id="tbl-hist-pillars-cap">
+                Bilan empirique consolidé des 6 moteurs sur l'ensemble des 7 dépôts Matttgic
+              </caption>
+              <thead>
+                <tr>
+                  <th>Pilier</th>
+                  <th>Échantillon audité</th>
+                  <th>Résultat net mesuré</th>
+                  <th>Statut production</th>
+                </tr>
+              </thead>
+              <tbody id="hist-pillars-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="page-pager">
+          <button type="button" class="btn-ghost" data-go-page="sante">Voir la santé des sources →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VUE DÉDIÉE : SANTÉ DU SYSTÈME ==================== -->
+    <section id="page-sante" class="page-view" data-page="sante" aria-labelledby="h-sante">
+      <div class="suivi-container">
+        <div class="suivi-header">
+          <div>
+            <h1 id="h-sante" class="suivi-title with-info">
+              <span>Santé du système</span>
+              <button type="button" class="info-btn" data-info="sante_sources" aria-label="Explication : Fonctionnement des collecteurs et alertes">i</button>
+            </h1>
+            <p class="suivi-subtitle" id="sante-updated-badge">Synchronisation en cours…</p>
+          </div>
+          <div class="control-group">
+            <button type="button" class="btn-soft" data-refresh-live="1">Actualiser</button>
+          </div>
+        </div>
+
+        <!-- État global -->
+        <div id="sante-global-banner" class="sante-hero pending">
+          <div class="sante-hero-left">
+            <span class="dot dot-warn" id="sante-global-dot"></span>
+            <div>
+              <div class="sante-hero-title" id="sante-global-title">Vérification du serveur Contabo…</div>
+              <div class="sante-hero-sub" id="sante-global-sub">Lecture du dernier rapport de collecte en cours.</div>
+            </div>
+          </div>
+          <div id="sante-sync-cmd-wrap" class="sync-cmd-row" style="display: none; width: 100%; margin-top: 0.75rem;">
+            <code class="deploy-cmd" id="sync-deploy-cmd">sudo bash -c 'git -C /opt/edge-ultime pull --ff-only &amp;&amp; bash /opt/edge-ultime/serveur/installer.sh'</code>
+            <button type="button" id="copy-sync-cmd-btn" class="btn-ghost" style="padding: 0.28rem 0.65rem; font-size: 0.75rem; white-space: nowrap;">Copier</button>
+          </div>
+        </div>
+
+        <!-- Les 2 moteurs Contabo -->
+        <div class="sante-engine-grid">
+          <article class="surface" id="sante-sports-card">
+            <div class="panel-head">
+              <h2 class="panel-title">Moteur Sports</h2>
+              <span class="tag tag-info">En attente</span>
+            </div>
+            <p class="sante-muted">Chargement du heartbeat Sports…</p>
+          </article>
+
+          <article class="surface" id="sante-turf-card">
+            <div class="panel-head">
+              <h2 class="panel-title">Moteur Turf PMU</h2>
+              <span class="tag tag-info">En attente</span>
+            </div>
+            <p class="sante-muted">Chargement du heartbeat Turf…</p>
+          </article>
+        </div>
+
+        <!-- Sources de collecte séparées -->
+        <article class="surface suivi-card">
+          <div class="panel-head">
+            <h2 class="panel-title with-info">
+              <span>Sources de collecte</span>
+              <button type="button" class="info-btn" data-info="sante_sources" aria-label="Explication : Bookmakers FR vs Références marché">i</button>
+            </h2>
+            <span class="tag tag-info" id="live-sources-badge">En attente</span>
+          </div>
+          <div class="sante-sources-split">
+            <div>
+              <div class="sante-col-label">Bookmakers français (ANJ)</div>
+              <div id="sante-books-grid" class="sante-source-list">
+                <div class="empty-inline">En attente de synchronisation…</div>
+              </div>
+            </div>
+            <div>
+              <div class="sante-col-label">Références du marché (Sharps)</div>
+              <div id="sante-sharps-grid" class="sante-source-list">
+                <div class="empty-inline">En attente de synchronisation…</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Alertes Pushover & Comptes ANJ -->
+        <article class="surface suivi-card">
+          <div class="panel-head">
+            <h2 class="panel-title with-info">
+              <span>Notifications Pushover &amp; Comptes ANJ</span>
+              <button type="button" class="info-btn" data-info="pushover_matrice" aria-label="Explication : Alertes Pushover 4 niveaux">i</button>
+              <button type="button" class="info-btn" data-info="pushover_limitation" aria-label="Explication : Détection limitation ANJ">i</button>
+            </h2>
+            <span class="tag tag-info" id="sante-alerts-badge">0 alerte</span>
+          </div>
+          <div id="sante-alerts-summary" class="sante-alerts-wrap">
+            <div class="empty-inline">Aucune alerte récente remontée.</div>
+          </div>
+          <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--rule-light);">
+            <div class="sante-col-label" style="margin-bottom: 0.5rem;">Suivi des limitations sur comptes français</div>
+            <div id="live-anj-grid" class="anj-grid">
+              <div class="empty-inline">Aucune limitation détectée sur les comptes ANJ.</div>
+            </div>
+          </div>
+        </article>
+
+        <div class="page-pager">
+          <button type="button" class="btn-ghost" data-go-page="bilan">← Retour au Suivi</button>
+          <button type="button" class="btn-ghost" data-go-page="accueil">Voir le côté Technique →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CÔTÉ TECHNIQUE : SYNTHÈSE ==================== -->
+    <section id="page-accueil" class="page-view" data-page="accueil" aria-labelledby="h-accueil">
       <div class="masthead">
         <div class="masthead-grid">
           <div>
@@ -85,12 +453,12 @@
               seul le signal validé hors échantillon reste, après élimination de 22 biais statistiques et bugs de prélèvement.
             </p>
             <div class="hero-cta-row">
-              <button type="button" class="btn-primary" data-go-page="bilan">Ouvrir Bilan &amp; Live</button>
+              <button type="button" class="btn-primary" data-go-page="bilan">Retour au Suivi</button>
               <button type="button" class="btn-ghost" data-go-page="simulateur">Simulateur 1 000 €</button>
             </div>
             <p class="hero-hint">
               <button type="button" class="info-btn" data-info="kpi_capital" aria-label="Exemple d'explication contextuelle">i</button>
-              <span>Chaque section est isolée en onglet dédiée : cliquez sur <strong>i</strong> pour voir formules et preuves exactes.</span>
+              <span>Chaque section technique est isolée en onglet dédiée : cliquez sur <strong>i</strong> pour voir formules et preuves exactes.</span>
             </p>
           </div>
 
@@ -153,353 +521,59 @@
         </div>
       </div>
 
-      <!-- Bandeau Live Contabo sur l'accueil -->
+      <!-- Bandeau Live Contabo sur la synthèse technique -->
       <div class="accueil-live-strip" id="accueil-live-strip">
         <div class="accueil-live-left">
           <span class="dot dot-warn" id="accueil-live-dot"></span>
           <div style="min-width: 0;">
             <div style="font-weight: 600; font-size: 0.88rem;" id="accueil-live-title">Statut Contabo : en attente de synchronisation vers la branche <code>donnees</code></div>
             <div style="font-size: 0.8rem; color: var(--ink-secondary);" id="accueil-live-sub">
-              Votre bot scanne sur Contabo mais aucune mise n'est jouée automatiquement : seuls vos tickets validés + le paper trading s'affichent après activation de <code>EDGE_GITHUB_TOKEN</code>.
+              Votre bot scanne sur Contabo sans miser automatiquement.
             </div>
           </div>
         </div>
         <button type="button" class="btn-ghost" style="padding: 0.38rem 0.78rem; font-size: 0.8rem; white-space: nowrap;" data-go-page="bilan">
-          Ouvrir Bilan &amp; Live →
+          Ouvrir le Suivi →
         </button>
       </div>
 
-      <!-- Sommaire éditorial direct des 6 pages dédiées -->
-      <div class="quick-nav-grid" role="region" aria-label="Accès direct par page">
+      <!-- Sommaire éditorial des sections techniques -->
+      <div class="quick-nav-grid" role="region" aria-label="Accès direct par page technique">
         <button type="button" class="quick-card" data-go-page="bilan">
-          <span class="quick-num">01 · Temps réel &amp; Archives</span>
-          <h3>Bilan &amp; Live Contabo</h3>
-          <p>État du VPS, santé des 11 flux, opportunités détectées, courbe Paper, Porte 1 Turf et résultats historiques des 7 dépôts.</p>
+          <span class="quick-num">Vue Quotidienne</span>
+          <h3>Suivi des paris</h3>
+          <p>Gains en euros, verdict en temps réel, paris suivis traduits en clair et test gratuit Turf.</p>
+        </button>
+
+        <button type="button" class="quick-card" data-go-page="sante">
+          <span class="quick-num">Surveillance VPS</span>
+          <h3>Santé des sources</h3>
+          <p>Statut des 2 moteurs Contabo, bookmakers FR, références sharp, Pushover et comptes ANJ.</p>
         </button>
 
         <button type="button" class="quick-card" data-go-page="simulateur">
-          <span class="quick-num">02 · Bootstrap Empirique</span>
+          <span class="quick-num">Bootstrap Empirique</span>
           <h3>Simulateur 1 000 €</h3>
-          <p>10 000 trajectoires Monte-Carlo par blocs (30 j / 180 j / 365 j), curseur capital 500–10 000 € et comparatif 6 profils.</p>
+          <p>10 000 trajectoires Monte-Carlo par blocs (30 j / 180 j / 365 j), curseur capital et 6 profils.</p>
         </button>
 
         <button type="button" class="quick-card" data-go-page="piliers">
-          <span class="quick-num">03 · Architecture de Rendement</span>
+          <span class="quick-num">Architecture de Rendement</span>
           <h3>Les 6 Piliers &amp; Corrélations</h3>
-          <p>Value ≤60s, Turf PMU T-2, Props NBA/NHL, Milieux Euria Phase A, Foot EP+2 et matrice de corrélation journalière.</p>
+          <p>Value ≤60s, Turf PMU T-2, Props NBA/NHL, Milieux Euria Phase A, Foot EP+2 et corrélations.</p>
         </button>
 
         <button type="button" class="quick-card" data-go-page="contabo">
-          <span class="quick-num">04 · Infrastructure 24/7</span>
+          <span class="quick-num">Infrastructure 24/7</span>
           <h3>Contabo &amp; Pushover</h3>
-          <p>Double service systemd 60s/300s, commande d'installation Termius, simulateur Pushover 6 scénarios et routage 4 niveaux.</p>
+          <p>Double service systemd 60s/300s, commande d'installation Termius et routage Pushover 4 niveaux.</p>
         </button>
 
         <button type="button" class="quick-card" data-go-page="audit">
-          <span class="quick-num">05 · Forensique &amp; Correctifs</span>
+          <span class="quick-num">Forensique &amp; Correctifs</span>
           <h3>Audit 7 Dépôts &amp; 22 Pièges</h3>
-          <p>Tri exact des modules Matttgic/ conservés vs rejetés et liste noire des 12 biais statistiques et 10 bugs neutralisés.</p>
+          <p>Tri exact des modules conservés vs rejetés et liste noire des 22 biais et bugs neutralisés.</p>
         </button>
-
-        <button type="button" class="quick-card" data-go-page="plan">
-          <span class="quick-num">06 · Exécution Disciplinée</span>
-          <h3>Plan Jour 1 &amp; Prompt Ultime</h3>
-          <p>Répartition du capital sur 1 000 €, feuille de route jusqu'à 10 000 €, 3 Portes de déblocage et spécification Markdown.</p>
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== PAGE 2 : BILAN & LIVE ==================== -->
-    <section id="page-bilan" class="page-view" data-page="bilan" aria-labelledby="h-bilan">
-      <div class="chapter-head">
-        <div>
-          <span class="chapter-num">01 / Suivi Live &amp; Audits Réels</span>
-          <h2 id="h-bilan" class="with-info">
-            <span>Bilan Live Contabo &amp; Résultats Historiques</span>
-            <button type="button" class="info-btn" data-info="bilan_live_sync" aria-label="Explication : Synchronisation Contabo vers GitHub Pages">i</button>
-          </h2>
-          <p class="chapter-sub">
-            Suivi en direct du moteur unifié sur Contabo (paper trading, CLV jouable, Porte 1 Turf) et bilan vérifié hors échantillon des 7 dépôts.
-          </p>
-        </div>
-
-        <div class="control-group">
-          <div class="segmented" role="tablist" aria-label="Sous-vues du bilan">
-            <button type="button" role="tab" class="seg-btn active" data-subtab-group="bilan" data-subtab="live" aria-selected="true">Live Contabo</button>
-            <button type="button" role="tab" class="seg-btn" data-subtab-group="bilan" data-subtab="historique" aria-selected="false">Historique 7 dépôts</button>
-          </div>
-          <span class="tag tag-info" id="live-updated-badge">Synchro : —</span>
-          <button type="button" id="refresh-live-btn" class="btn-ghost" style="padding: 0.34rem 0.7rem; font-size: 0.78rem;">Rafraîchir</button>
-        </div>
-      </div>
-
-      <!-- Sous-vue 2A : Live Contabo -->
-      <div id="bilan-sub-live" class="subview active" data-subpanel-group="bilan" data-subpanel="live">
-        <div id="live-status-banner" class="status-banner pending">
-          <div class="status-banner-main">
-            <div style="font-weight: 600; font-size: 0.94rem;">En attente de la première synchronisation automatique depuis Contabo</div>
-            <p style="margin: 0.35rem 0 0; font-size: 0.84rem; color: var(--ink-secondary); max-width: 74ch;">
-              Votre bot tourne déjà sur Contabo (<code>c0acbec</code>), mais deux choses expliquent « 0 pari » :
-              <strong>(1)</strong> le moteur n'exécute jamais de mise automatique sans vous prévenir sur Pushover,
-              et <strong>(2)</strong> la synchro vers cet onglet (<code>EDGE_GITHUB_TOKEN</code> → branche <code>donnees</code>) vient d'être ajoutée dans cette mise à jour.
-            </p>
-            <div class="sync-cmd-row">
-              <code class="deploy-cmd" id="sync-deploy-cmd">sudo bash -c 'git -C /opt/edge-ultime pull --ff-only &amp;&amp; bash /opt/edge-ultime/serveur/installer.sh'</code>
-              <button type="button" id="copy-sync-cmd-btn" class="btn-ghost" style="padding: 0.28rem 0.65rem; font-size: 0.75rem; white-space: nowrap;">Copier</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4 KPI Live en grand livre ouvert -->
-        <div class="live-kpi-ledger" role="region" aria-label="KPI Live Contabo">
-          <div class="live-kpi-cell">
-            <div class="kpi-head">
-              <span class="kpi-label">Paris paper suivis</span>
-              <button type="button" class="info-btn" data-info="bilan_opportunites" aria-label="Explication : Paris paper suivis">i</button>
-            </div>
-            <div class="kpi-value" id="live-kpi-paper-cnt">0</div>
-            <div class="kpi-sub" id="live-kpi-paper-sub">0 JOUER · 0 en attente · 0 réglés</div>
-          </div>
-
-          <div class="live-kpi-cell">
-            <div class="kpi-head">
-              <span class="kpi-label">P&amp;L &amp; ROI Paper</span>
-              <button type="button" class="info-btn" data-info="p1_oos" aria-label="Explication : ROI Paper">i</button>
-            </div>
-            <div class="kpi-value" id="live-kpi-roi">0,0 %</div>
-            <div class="kpi-sub" id="live-kpi-profit-sub">+0,0 u · EV attendue +0,0 u</div>
-          </div>
-
-          <div class="live-kpi-cell">
-            <div class="kpi-head">
-              <span class="kpi-label">CLV Moy. / Jouable (+3m)</span>
-              <button type="button" class="info-btn" data-info="bilan_clv_live" aria-label="Explication : CLV Live et CLV Jouable">i</button>
-            </div>
-            <div class="kpi-value accent" id="live-kpi-clv">—</div>
-            <div class="kpi-sub" id="live-kpi-clv-sub">0 échantillons valides</div>
-          </div>
-
-          <div class="live-kpi-cell">
-            <div class="kpi-head">
-              <span class="kpi-label">Mes Paris Réels</span>
-              <button type="button" class="info-btn" data-info="bilan_historique_reels" aria-label="Explication : Mes paris réels">i</button>
-            </div>
-            <div class="kpi-value" id="live-kpi-real">0 €</div>
-            <div class="kpi-sub" id="live-kpi-real-sub">0 ticket · Ajoutez via edge-ultime add-bet</div>
-          </div>
-        </div>
-
-        <!-- Santé des 11 sources + Porte 1 Turf -->
-        <div class="bilan-top-grid">
-          <article class="surface">
-            <div class="panel-head">
-              <h3 class="panel-title">Santé des 11 sources &amp; Anti-Limitation ANJ</h3>
-              <span class="tag tag-info" id="live-sources-badge">En attente</span>
-            </div>
-            <div id="live-sources-grid" class="sources-grid">
-              <div class="empty-inline">Aucune remontée de flux enregistrée pour le moment dans <code>live_bilan.json</code>.</div>
-            </div>
-            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--rule-light);">
-              <div class="scale-mini-k with-info" style="margin-bottom: 0.45rem;">
-                <span>Limitation ANJ (réponses 1-tap Pushover)</span>
-                <button type="button" class="info-btn" data-info="pushover_limitation" aria-label="Explication : Détection limitation ANJ">i</button>
-              </div>
-              <div id="live-anj-grid" class="anj-grid">
-                <div class="empty-inline">0 alerte plafonnée journalisée.</div>
-              </div>
-            </div>
-          </article>
-
-          <article class="surface">
-            <div class="panel-head">
-              <h3 class="panel-title with-info">
-                <span>Porte 1 — Turf PMU Paper</span>
-                <button type="button" class="info-btn" data-info="bilan_turf_porte1" aria-label="Explication : Porte 1 Turf T-1">i</button>
-              </h3>
-              <span class="tag tag-warn" id="live-turf-mode-tag">MODE PAPER (0 €)</span>
-            </div>
-            <div id="live-turf-panel">
-              <div class="gate1-progress-head">
-                <span id="live-turf-gate1-text">0 / 100 paris T-1 réglés</span>
-                <strong class="mono" id="live-turf-t1-roi">ROI T-1 : — (cible ≥ +5,0 %)</strong>
-              </div>
-              <div class="gate1-track"><div class="gate1-fill" id="live-turf-progress-bar" style="width: 0%;"></div></div>
-              <div class="scaling-strip" style="margin-top: 0.9rem;">
-                <div class="scale-mini">
-                  <div class="scale-mini-k">Historique PMU</div>
-                  <div class="scale-mini-v" id="live-turf-hist-days">0 j</div>
-                </div>
-                <div class="scale-mini">
-                  <div class="scale-mini-k">Signaux T-2 / T-1</div>
-                  <div class="scale-mini-v" id="live-turf-signals">0</div>
-                </div>
-                <div class="scale-mini">
-                  <div class="scale-mini-k">P&amp;L Paper simulé</div>
-                  <div class="scale-mini-v" id="live-turf-profit">+0,0 €</div>
-                </div>
-              </div>
-              <div id="live-turf-strats" style="margin-top: 0.85rem; font-size: 0.8rem; color: var(--ink-secondary);"></div>
-            </div>
-          </article>
-        </div>
-
-        <!-- Opportunités actives en ce moment -->
-        <div tabindex="0" role="region" aria-labelledby="tbl-live-opps-cap" class="table-wrapper" style="margin-bottom: 1.35rem;">
-          <table class="ledger-table">
-            <caption id="tbl-live-opps-cap" class="with-info" style="width: 100%; display: flex; justify-content: space-between;">
-              <span class="with-info">
-                <span>Opportunités actives du dernier cycle</span>
-                <button type="button" class="info-btn" data-info="bilan_opportunites" aria-label="Explication : Filtre strict des opportunités">i</button>
-              </span>
-              <span class="tag tag-info" id="live-opps-count">0 active</span>
-            </caption>
-            <thead>
-              <tr>
-                <th>Match &amp; Sélection</th>
-                <th>Bookmaker</th>
-                <th class="num">Cote / Juste</th>
-                <th class="num">Edge brut</th>
-                <th class="num">Kelly</th>
-                <th>Fraîcheur / Sources</th>
-                <th>Verdict</th>
-              </tr>
-            </thead>
-            <tbody id="live-opps-tbody">
-              <tr>
-                <td colspan="7" style="color: var(--ink-muted); padding: 1.1rem;">
-                  Aucune opportunité active publiée — en attente du prochain cycle complet Contabo ou marché calme sous les seuils stricts.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Courbe d'équité + Journal des paris -->
-        <div class="surface" style="margin-bottom: 1.35rem;">
-          <div class="panel-head">
-            <h3 class="panel-title">Courbe P&amp;L cumulé vs EV (Paper Sports)</h3>
-            <span class="tag tag-info" id="live-curve-badge">0 pari réglé</span>
-          </div>
-          <div class="chart-frame">
-            <svg id="live-equity-svg" class="fan-svg" viewBox="0 0 640 190" role="img" aria-label="Courbe P&L cumulé Sports Paper"></svg>
-          </div>
-        </div>
-
-        <div tabindex="0" role="region" aria-labelledby="tbl-live-bets-cap" class="table-wrapper">
-          <table class="ledger-table">
-            <caption id="tbl-live-bets-cap">
-              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;">
-                <span>Journal des paris suivis (Paper Sports, Réels &amp; Turf)</span>
-                <div class="segmented" role="group" aria-label="Filtrer les paris du bilan">
-                  <button type="button" class="seg-btn active" data-live-bet-filter="all">Tous</button>
-                  <button type="button" class="seg-btn" data-live-bet-filter="jouer">JOUER</button>
-                  <button type="button" class="seg-btn" data-live-bet-filter="real">Mes paris réels</button>
-                  <button type="button" class="seg-btn" data-live-bet-filter="turf">Turf Paper</button>
-                </div>
-              </div>
-            </caption>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Match / Course</th>
-                <th>Book / Stratégie</th>
-                <th class="num">Cote</th>
-                <th class="num">Edge / Mise</th>
-                <th class="num">CLV</th>
-                <th>Statut / Gain</th>
-              </tr>
-            </thead>
-            <tbody id="live-bets-tbody">
-              <tr>
-                <td colspan="7" style="color: var(--ink-muted); padding: 1.1rem;">Aucun pari journalisé dans le snapshot local pour l'instant.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Sous-vue 2B : Résultats Historiques Vérifiés (7 dépôts) -->
-      <div id="bilan-sub-historique" class="subview" data-subpanel-group="bilan" data-subpanel="historique">
-        <div class="live-kpi-ledger" role="region" aria-label="Synthèse historique des 7 dépôts">
-          <div class="live-kpi-cell">
-            <div class="kpi-head">
-              <span class="kpi-label">P1 Value ≤60s (343 paris)</span>
-              <button type="button" class="info-btn" data-info="p1_oos" aria-label="Explication : P1 historique">i</button>
-            </div>
-            <div class="kpi-value pos" id="hist-kpi-p1-roi">+17,1 %</div>
-            <div class="kpi-sub" id="hist-kpi-p1-sub">+486,7 € gain · CLV +6,18 %</div>
-          </div>
-
-          <div class="live-kpi-cell">
-            <div class="kpi-head">
-              <span class="kpi-label">OOS Post-20/11 (31 paris)</span>
-              <button type="button" class="info-btn" data-info="p1_oos" aria-label="Explication : OOS post-20/11">i</button>
-            </div>
-            <div class="kpi-value pos" id="hist-kpi-oos-roi">+22,0 %</div>
-            <div class="kpi-sub" id="hist-kpi-oos-sub">+61,0 € gain · CLV +3,53 %</div>
-          </div>
-
-          <div class="live-kpi-cell">
-            <div class="kpi-head">
-              <span class="kpi-label">Turf Holdout 2024–25</span>
-              <button type="button" class="info-btn" data-info="pilier_p2" aria-label="Explication : Turf Holdout">i</button>
-            </div>
-            <div class="kpi-value accent">+15 % / +10 %</div>
-            <div class="kpi-sub">31 000 courses · CG (z 3,7) &amp; CP (z 3,2)</div>
-          </div>
-
-          <div class="live-kpi-cell">
-            <div class="kpi-head">
-              <span class="kpi-label">Milieux Euria Phase A</span>
-              <button type="button" class="info-btn" data-info="pilier_p4" aria-label="Explication : Euria Phase A">i</button>
-            </div>
-            <div class="kpi-value pos" id="hist-kpi-p4-roi">+4,21 %</div>
-            <div class="kpi-sub">19 730 épisodes audités · DD 16,4 €</div>
-          </div>
-        </div>
-
-        <div tabindex="0" role="region" aria-labelledby="tbl-hist-books-cap" class="table-wrapper" style="margin-bottom: 1.35rem;">
-          <table class="ledger-table">
-            <caption id="tbl-hist-books-cap">
-              Résultats historiques P1 par bookmaker ANJ (343 paris joués ≤ 60 s · Kelly ⅛ · 05/10 → 08/12/2026)
-            </caption>
-            <thead>
-              <tr>
-                <th>Bookmaker</th>
-                <th class="num">Paris</th>
-                <th class="num">Mises €</th>
-                <th class="num">Gain €</th>
-                <th class="num">ROI</th>
-                <th class="num">CLV Match</th>
-                <th class="num">DD Max €</th>
-                <th class="num">Sharpe</th>
-              </tr>
-            </thead>
-            <tbody id="hist-bookmakers-tbody"></tbody>
-          </table>
-        </div>
-
-        <div tabindex="0" role="region" aria-labelledby="tbl-hist-pillars-cap" class="table-wrapper">
-          <table class="ledger-table">
-            <caption id="tbl-hist-pillars-cap">
-              Bilan empirique consolidé des 6 moteurs sur l'ensemble des 7 dépôts Matttgic
-            </caption>
-            <thead>
-              <tr>
-                <th>Pilier</th>
-                <th>Échantillon audité</th>
-                <th>Résultat net mesuré</th>
-                <th>Statut production</th>
-              </tr>
-            </thead>
-            <tbody id="hist-pillars-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="page-pager">
-        <button type="button" class="btn-ghost" data-go-page="accueil">← Vue d'ensemble</button>
-        <button type="button" class="btn-ghost" data-go-page="simulateur">Simulateur 1 000 € →</button>
       </div>
     </section>
 
@@ -1063,7 +1137,7 @@
 
       <div class="page-pager">
         <button type="button" class="btn-ghost" data-go-page="audit">← Audit &amp; Pièges</button>
-        <button type="button" class="btn-ghost" data-go-page="accueil">Retour à l'accueil →</button>
+        <button type="button" class="btn-ghost" data-go-page="bilan">Retour au Suivi →</button>
       </div>
     </section>
 
@@ -1071,10 +1145,10 @@
 
   <footer class="site-footer">
     <div>
-      <strong>Matttgic/edge-ultime</strong> · Backtest <code>python3 -m backtest.rapport</code> · Live <code>edge-ultime bilan</code> · Suite <code>pytest</code> vérifiée.
+      <strong>Edge · Matttgic/edge-ultime</strong> · Suivi temps réel Contabo &amp; recherche quantitative vérifiée.
     </div>
     <div class="mono">
-      Décision guidée par CLV jouable (+3 min) &amp; validation OOS · <a href="https://github.com/Matttgic/edge-ultime/blob/main/docs/CONTABO_ET_PUSHOVER.md" target="_blank" rel="noopener">Docs Contabo &amp; Pushover</a>
+      <a href="https://github.com/Matttgic/edge-ultime/blob/main/docs/CONTABO_ET_PUSHOVER.md" target="_blank" rel="noopener">Docs Contabo &amp; Pushover</a> · <a href="https://github.com/Matttgic/edge-ultime" target="_blank" rel="noopener">GitHub</a>
     </div>
   </footer>
 
@@ -1093,6 +1167,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
