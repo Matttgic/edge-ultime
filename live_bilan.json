@@ -1,14 +1,36 @@
 {
   "schema_version": 1,
   "status": "live",
-  "updated_at": "2026-12-16T07:47:46.627102+00:00",
+  "updated_at": "2026-12-16T07:58:17.634552+00:00",
   "server": {
     "bankroll_eur": 1000.0,
     "periode_s": 60,
     "publication_s": 300,
     "turf_mode": "paper",
-    "cycles_done": 1394,
+    "cycles_done": 1396,
     "last_cycles": [
+      {
+        "id": 1620,
+        "mode": "complete",
+        "finished_at": "2026-12-16T07:58:17.444285+00:00",
+        "duration_s": 317.61,
+        "sharp_quotes": 51380,
+        "book_quotes": 77403,
+        "matched_matches": 537,
+        "opportunities_count": 0,
+        "sniper_refreshed": 0
+      },
+      {
+        "id": 1618,
+        "mode": "fast",
+        "finished_at": "2026-12-16T07:52:26.218180+00:00",
+        "duration_s": 272.6,
+        "sharp_quotes": 37003,
+        "book_quotes": 49266,
+        "matched_matches": 457,
+        "opportunities_count": 0,
+        "sniper_refreshed": 0
+      },
       {
         "id": 1617,
         "mode": "complete",
@@ -96,38 +118,16 @@
         "matched_matches": 533,
         "opportunities_count": 0,
         "sniper_refreshed": 0
-      },
-      {
-        "id": 1604,
-        "mode": "complete",
-        "finished_at": "2026-12-16T07:05:54.965037+00:00",
-        "duration_s": 339.28,
-        "sharp_quotes": 48969,
-        "book_quotes": 73818,
-        "matched_matches": 531,
-        "opportunities_count": 0,
-        "sniper_refreshed": 0
-      },
-      {
-        "id": 1602,
-        "mode": "complete",
-        "finished_at": "2026-12-16T06:59:44.711600+00:00",
-        "duration_s": 279.16,
-        "sharp_quotes": 49004,
-        "book_quotes": 73366,
-        "matched_matches": 532,
-        "opportunities_count": 0,
-        "sniper_refreshed": 0
       }
     ],
     "sports_heartbeat": {
       "service": "edge-ultime-sports",
-      "updated_at": "2026-12-16T07:47:46.626177+00:00",
-      "cycle_id": 1617,
+      "updated_at": "2026-12-16T07:58:17.633936+00:00",
+      "cycle_id": 1620,
       "mode": "complete",
-      "duration_s": 289.3,
-      "sharp_quotes": 50886,
-      "book_quotes": 77210,
+      "duration_s": 317.61,
+      "sharp_quotes": 51380,
+      "book_quotes": 77403,
       "matched_matches": 537,
       "opportunities_jouer": 0,
       "opportunities_surveiller": 0,
@@ -141,15 +141,15 @@
       "turf_mode": "paper",
       "pinnfeed": {
         "enabled": true,
-        "quotes": 3456,
-        "age_s": 23,
+        "quotes": 3478,
+        "age_s": 22,
         "error": "basketball: HTTP 403 (sport_not_in_plan)",
         "requetes": 2
       }
     },
     "turf_heartbeat": {
       "service": "edge-ultime-turf",
-      "updated_at": "2026-12-16T07:47:37.645812+00:00",
+      "updated_at": "2026-12-16T07:58:12.056875+00:00",
       "turf_mode": "paper",
       "stake_eur": 2.0,
       "max_bets_day": 22,
@@ -174,52 +174,52 @@
       "display_name": "Matchbook Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 2503,
-      "matches_count": 117,
-      "latency_ms": 5617,
+      "quotes_count": 2645,
+      "matches_count": 116,
+      "latency_ms": 4379,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "pinnacle",
       "display_name": "Pinnacle",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 45823,
-      "matches_count": 996,
-      "latency_ms": 9626,
-      "age_median_s": 584,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "quotes_count": 46193,
+      "matches_count": 997,
+      "latency_ms": 10521,
+      "age_median_s": 282,
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "polymarket",
       "display_name": "Polymarket (Corroboration)",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 2500,
-      "matches_count": 174,
-      "latency_ms": 6626,
+      "quotes_count": 2483,
+      "matches_count": 169,
+      "latency_ms": 4801,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "smarkets",
       "display_name": "Smarkets Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 60,
-      "matches_count": 19,
-      "latency_ms": 6117,
+      "quotes_count": 59,
+      "matches_count": 18,
+      "latency_ms": 6875,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "betclic",
@@ -228,11 +228,11 @@
       "ok": true,
       "quotes_count": 11102,
       "matches_count": 300,
-      "latency_ms": 19318,
+      "latency_ms": 20875,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "netbet",
@@ -241,63 +241,63 @@
       "ok": false,
       "quotes_count": 0,
       "matches_count": 0,
-      "latency_ms": 731,
+      "latency_ms": 1509,
       "age_median_s": null,
       "last_ok_at": null,
-      "last_error": "football: HTTP 403; basket: HTTP 403",
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "last_error": "basket: HTTP 403; hockey: HTTP 403",
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "olybet",
       "display_name": "OlyBet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 13155,
-      "matches_count": 299,
-      "latency_ms": 3820,
+      "quotes_count": 13192,
+      "matches_count": 300,
+      "latency_ms": 4808,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "pmu",
       "display_name": "PMU",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 12215,
+      "quotes_count": 12221,
       "matches_count": 251,
-      "latency_ms": 13526,
+      "latency_ms": 14947,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "unibet_psel",
       "display_name": "Unibet / Parions Sport",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 3511,
+      "quotes_count": 3711,
       "matches_count": 332,
-      "latency_ms": 33206,
+      "latency_ms": 33907,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "vbet",
       "display_name": "Vbet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 14097,
+      "quotes_count": 14047,
       "matches_count": 316,
-      "latency_ms": 4138,
+      "latency_ms": 4946,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     },
     {
       "source_name": "winamax",
@@ -306,11 +306,11 @@
       "ok": true,
       "quotes_count": 23130,
       "matches_count": 327,
-      "latency_ms": 31025,
+      "latency_ms": 32719,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T07:42:57.114685+00:00",
+      "last_ok_at": "2026-12-16T07:52:59.831840+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T07:42:57.114685+00:00"
+      "updated_at": "2026-12-16T07:52:59.831840+00:00"
     }
   ],
   "current_opportunities": [],
@@ -740,13 +740,13 @@
         {
           "id": 906,
           "bet_key": "07ddd8dc2173dd",
-          "clv": -0.04815,
-          "playable_clv": -0.04815,
+          "clv": -0.0389,
+          "playable_clv": -0.0389,
           "status": "pending",
           "profit_units": null,
           "book_odds": 8.0,
           "playable_odds": 8.0,
-          "closing_fair_prob": 0.118981,
+          "closing_fair_prob": 0.120137,
           "fair_prob": 0.1301,
           "raw_edge": 0.04084,
           "eff_edge": 0.0174,
@@ -1580,13 +1580,13 @@
         {
           "id": 482,
           "bet_key": "541cde2a3ea727",
-          "clv": 0.04151,
-          "playable_clv": 0.04151,
+          "clv": 0.03313,
+          "playable_clv": 0.03313,
           "status": "pending",
           "profit_units": null,
           "book_odds": 4.05,
           "playable_odds": 4.05,
-          "closing_fair_prob": 0.257162,
+          "closing_fair_prob": 0.255094,
           "fair_prob": 0.26844,
           "raw_edge": 0.08718,
           "eff_edge": 0.05077,
@@ -1615,13 +1615,13 @@
         {
           "id": 483,
           "bet_key": "69d62dd22ded84",
-          "clv": -0.00615,
-          "playable_clv": -0.00615,
+          "clv": -0.01366,
+          "playable_clv": -0.01366,
           "status": "pending",
           "profit_units": null,
           "book_odds": 4.45,
           "playable_odds": 4.45,
-          "closing_fair_prob": 0.223338,
+          "closing_fair_prob": 0.22165,
           "fair_prob": 0.24223,
           "raw_edge": 0.07791,
           "eff_edge": 0.0441,
@@ -1650,13 +1650,13 @@
         {
           "id": 484,
           "bet_key": "58e3f17f421f6b",
-          "clv": 0.02865,
-          "playable_clv": 0.02865,
+          "clv": 0.02038,
+          "playable_clv": 0.02038,
           "status": "pending",
           "profit_units": null,
           "book_odds": 4.0,
           "playable_odds": 4.0,
-          "closing_fair_prob": 0.257162,
+          "closing_fair_prob": 0.255094,
           "fair_prob": 0.26844,
           "raw_edge": 0.07376,
           "eff_edge": 0.04111,
@@ -1685,13 +1685,13 @@
         {
           "id": 485,
           "bet_key": "584f4785aedd53",
-          "clv": -0.02848,
-          "playable_clv": -0.02848,
+          "clv": -0.03582,
+          "playable_clv": -0.03582,
           "status": "pending",
           "profit_units": null,
           "book_odds": 4.35,
           "playable_odds": 4.35,
-          "closing_fair_prob": 0.223338,
+          "closing_fair_prob": 0.22165,
           "fair_prob": 0.24223,
           "raw_edge": 0.05369,
           "eff_edge": 0.02666,
@@ -2183,8 +2183,8 @@
         "profit_u": 0.96,
         "expected_u": 0.12,
         "roi_pct": 19.34,
-        "avg_clv_pct": 2.87,
-        "avg_playable_clv_pct": 0.37,
+        "avg_clv_pct": 2.76,
+        "avg_playable_clv_pct": 0.26,
         "clv_samples": 20,
         "clv_beat_rate_pct": 75.0
       },
@@ -2192,7 +2192,7 @@
         {
           "tier": "< 60s",
           "count": 10,
-          "avg_clv_pct": 0.61
+          "avg_clv_pct": 0.29
         },
         {
           "tier": "> 180s",
@@ -2207,7 +2207,7 @@
         {
           "tier": "Bourse Live (0s)",
           "count": 2,
-          "avg_clv_pct": -1.38
+          "avg_clv_pct": -0.92
         }
       ],
       "by_bookmaker": [
@@ -2217,7 +2217,7 @@
           "settled": 10,
           "roi_pct": -6.06,
           "profit_u": -0.14,
-          "avg_clv_pct": -3.92
+          "avg_clv_pct": -3.79
         },
         {
           "bookmaker": "Betclic",
@@ -2225,7 +2225,7 @@
           "settled": 4,
           "roi_pct": 153.66,
           "profit_u": 0.75,
-          "avg_clv_pct": 5.04
+          "avg_clv_pct": 4.72
         },
         {
           "bookmaker": "Unibet / Parions Sport",
@@ -2233,7 +2233,7 @@
           "settled": 1,
           "roi_pct": 310.0,
           "profit_u": 0.42,
-          "avg_clv_pct": 11.15
+          "avg_clv_pct": 10.76
         },
         {
           "bookmaker": "Winamax",
@@ -2259,7 +2259,7 @@
           "settled": 8,
           "roi_pct": 157.45,
           "profit_u": 1.81,
-          "avg_clv_pct": 0.4
+          "avg_clv_pct": 0.23
         },
         {
           "sport": "basket",
