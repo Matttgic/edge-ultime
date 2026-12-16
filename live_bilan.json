@@ -1,14 +1,25 @@
 {
   "schema_version": 1,
   "status": "live",
-  "updated_at": "2026-12-16T05:22:45.373748+00:00",
+  "updated_at": "2026-12-16T05:28:13.362241+00:00",
   "server": {
     "bankroll_eur": 1000.0,
     "periode_s": 60,
     "publication_s": 300,
     "turf_mode": "paper",
-    "cycles_done": 1368,
+    "cycles_done": 1369,
     "last_cycles": [
+      {
+        "id": 1577,
+        "mode": "complete",
+        "finished_at": "2026-12-16T05:28:13.142754+00:00",
+        "duration_s": 320.92,
+        "sharp_quotes": 47492,
+        "book_quotes": 68691,
+        "matched_matches": 518,
+        "opportunities_count": 1,
+        "sniper_refreshed": 0
+      },
       {
         "id": 1576,
         "mode": "complete",
@@ -107,30 +118,19 @@
         "matched_matches": 498,
         "opportunities_count": 0,
         "sniper_refreshed": 0
-      },
-      {
-        "id": 1563,
-        "mode": "fast",
-        "finished_at": "2026-12-16T04:37:37.507630+00:00",
-        "duration_s": 231.36,
-        "sharp_quotes": 45782,
-        "book_quotes": 41505,
-        "matched_matches": 423,
-        "opportunities_count": 0,
-        "sniper_refreshed": 0
       }
     ],
     "sports_heartbeat": {
       "service": "edge-ultime-sports",
-      "updated_at": "2026-12-16T05:22:45.373167+00:00",
-      "cycle_id": 1576,
+      "updated_at": "2026-12-16T05:28:13.361003+00:00",
+      "cycle_id": 1577,
       "mode": "complete",
-      "duration_s": 301.69,
-      "sharp_quotes": 46674,
-      "book_quotes": 68703,
-      "matched_matches": 511,
+      "duration_s": 320.92,
+      "sharp_quotes": 47492,
+      "book_quotes": 68691,
+      "matched_matches": 518,
       "opportunities_jouer": 0,
-      "opportunities_surveiller": 0,
+      "opportunities_surveiller": 1,
       "opportunities_piege": 0,
       "middles_count": 0,
       "surebets_count": 0,
@@ -142,14 +142,14 @@
       "pinnfeed": {
         "enabled": true,
         "quotes": 2961,
-        "age_s": 25,
-        "error": "basketball: HTTP 403 (sport_not_in_plan)",
-        "requetes": 2
+        "age_s": 24,
+        "error": null,
+        "requetes": 3
       }
     },
     "turf_heartbeat": {
       "service": "edge-ultime-turf",
-      "updated_at": "2026-12-16T05:22:38.464647+00:00",
+      "updated_at": "2026-12-16T05:28:05.713948+00:00",
       "turf_mode": "paper",
       "stake_eur": 2.0,
       "max_bets_day": 22,
@@ -174,52 +174,52 @@
       "display_name": "Matchbook Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 2455,
+      "quotes_count": 2390,
       "matches_count": 106,
-      "latency_ms": 4831,
+      "latency_ms": 5478,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "pinnacle",
       "display_name": "Pinnacle",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 42165,
-      "matches_count": 894,
-      "latency_ms": 7152,
-      "age_median_s": 70,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "quotes_count": 43033,
+      "matches_count": 935,
+      "latency_ms": 7355,
+      "age_median_s": 338,
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "polymarket",
       "display_name": "Polymarket (Corroboration)",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 2001,
-      "matches_count": 149,
-      "latency_ms": 5185,
+      "quotes_count": 2017,
+      "matches_count": 152,
+      "latency_ms": 6077,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "smarkets",
       "display_name": "Smarkets Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 53,
+      "quotes_count": 52,
       "matches_count": 15,
-      "latency_ms": 4908,
+      "latency_ms": 8287,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "betclic",
@@ -228,11 +228,11 @@
       "ok": true,
       "quotes_count": 8392,
       "matches_count": 289,
-      "latency_ms": 19777,
+      "latency_ms": 20999,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "netbet",
@@ -241,37 +241,37 @@
       "ok": false,
       "quotes_count": 0,
       "matches_count": 0,
-      "latency_ms": 238,
+      "latency_ms": 440,
       "age_median_s": null,
       "last_ok_at": null,
-      "last_error": "hockey: HTTP 403; tennis: HTTP 403",
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "last_error": "hockey: HTTP 403; football: HTTP 403",
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "olybet",
       "display_name": "OlyBet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 12359,
+      "quotes_count": 12380,
       "matches_count": 285,
-      "latency_ms": 4610,
+      "latency_ms": 5290,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "pmu",
       "display_name": "PMU",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 11222,
-      "matches_count": 229,
-      "latency_ms": 12481,
+      "quotes_count": 11241,
+      "matches_count": 230,
+      "latency_ms": 15668,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "unibet_psel",
@@ -280,50 +280,115 @@
       "ok": true,
       "quotes_count": 2106,
       "matches_count": 317,
-      "latency_ms": 34592,
+      "latency_ms": 34123,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "vbet",
       "display_name": "Vbet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 13303,
+      "quotes_count": 13301,
       "matches_count": 302,
-      "latency_ms": 4309,
+      "latency_ms": 5262,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     },
     {
       "source_name": "winamax",
       "display_name": "Winamax",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 21321,
+      "quotes_count": 21271,
       "matches_count": 312,
-      "latency_ms": 28167,
+      "latency_ms": 31073,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T05:17:43.496886+00:00",
+      "last_ok_at": "2026-12-16T05:22:52.221811+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T05:17:43.496886+00:00"
+      "updated_at": "2026-12-16T05:22:52.221811+00:00"
     }
   ],
-  "current_opportunities": [],
+  "current_opportunities": [
+    {
+      "id": "0539e4e7777d12",
+      "sport": "football",
+      "league": "Coupe du Portugal",
+      "home": "Uniao De Leiria",
+      "away": "FC Porto",
+      "kickoff": "2026-12-17T19:00:00Z",
+      "bookmaker": "betclic",
+      "bookmaker_label": "Betclic",
+      "market": "HANDICAP",
+      "period": "MATCH",
+      "line": 1.5,
+      "outcome": "DOM",
+      "book_odds": 2.3,
+      "fair_odds": 2.2406,
+      "raw_edge": 0.02649,
+      "eff_edge": 0.00708,
+      "verdict": "SURVEILLER",
+      "confidence": 37,
+      "kelly_stake_pct": 0.00068,
+      "kelly_stake_eur": 1.0,
+      "sharp_sources": [
+        "pinnacle"
+      ],
+      "sharp_age_s": 266,
+      "freshness_tier": "PINNACLE_CACHE",
+      "steam_warning": false,
+      "url": "https://www.betclic.fr/football-sfootball/coupe-du-portugal-c1/uniao-de-leiria-fc-porto-m1308670400942081"
+    }
+  ],
   "sports_ledger": {
     "all": {
       "bets": [
+        {
+          "id": 1170,
+          "bet_key": "0539e4e7777d12",
+          "clv": null,
+          "playable_clv": null,
+          "status": "pending",
+          "profit_units": null,
+          "book_odds": 2.3,
+          "playable_odds": null,
+          "closing_fair_prob": null,
+          "fair_prob": 0.4463,
+          "raw_edge": 0.02649,
+          "eff_edge": 0.00708,
+          "kelly_stake_pct": 0.00068,
+          "sharp_age_s": 266,
+          "verdict": "SURVEILLER",
+          "bookmaker": "betclic",
+          "bookmaker_label": "Betclic",
+          "sport": "football",
+          "league": "Coupe du Portugal",
+          "home": "Uniao De Leiria",
+          "away": "FC Porto",
+          "market": "HANDICAP",
+          "period": "MATCH",
+          "outcome": "DOM",
+          "line": 1.5,
+          "created_at": "2026-12-16T05:22:52.221811+00:00",
+          "kickoff": "2026-12-17T19:00:00+00:00",
+          "settled_at": null,
+          "score_text": null,
+          "result_source": null,
+          "closing_source": null,
+          "closing_frozen": 0,
+          "url": "https://www.betclic.fr/football-sfootball/coupe-du-portugal-c1/uniao-de-leiria-fc-porto-m1308670400942081"
+        },
         {
           "id": 1149,
           "bet_key": "266e052ce21d5c",
           "clv": 0.02539,
           "playable_clv": 0.02539,
-          "status": "pending",
-          "profit_units": null,
+          "status": "lost",
+          "profit_units": -0.164,
           "book_odds": 1.48,
           "playable_odds": 1.48,
           "closing_fair_prob": 0.692829,
@@ -345,9 +410,9 @@
           "line": 5.0,
           "created_at": "2026-12-16T01:18:16.031189+00:00",
           "kickoff": "2026-12-16T02:30:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-16T05:22:52.221811+00:00",
+          "score_text": "1-3",
+          "result_source": "flashscore+livescore+nhl_official",
           "closing_source": "pinnacle",
           "closing_frozen": 0,
           "url": "https://www.olybet.fr/sportsbook/pre-match/match/IceHockey"
@@ -427,8 +492,8 @@
           "bet_key": "cc5219a3ce13ad",
           "clv": 0.03808,
           "playable_clv": 0.03808,
-          "status": "pending",
-          "profit_units": null,
+          "status": "lost",
+          "profit_units": -0.471,
           "book_odds": 1.35,
           "playable_odds": 1.35,
           "closing_fair_prob": 0.76895,
@@ -450,9 +515,9 @@
           "line": 4.5,
           "created_at": "2026-12-15T23:18:30.289212+00:00",
           "kickoff": "2026-12-16T02:30:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-16T05:22:52.221811+00:00",
+          "score_text": "1-3",
+          "result_source": "flashscore+livescore+nhl_official",
           "closing_source": "pinnacle",
           "closing_frozen": 0,
           "url": "https://www.olybet.fr/sportsbook/pre-match/match/IceHockey"
@@ -740,13 +805,13 @@
         {
           "id": 904,
           "bet_key": "0af1ba31b0a1b0",
-          "clv": 0.02441,
-          "playable_clv": 0.02441,
+          "clv": 0.01673,
+          "playable_clv": 0.01673,
           "status": "pending",
           "profit_units": null,
           "book_odds": 2.4,
           "playable_odds": 2.4,
-          "closing_fair_prob": 0.426838,
+          "closing_fair_prob": 0.423638,
           "fair_prob": 0.42889,
           "raw_edge": 0.02933,
           "eff_edge": 0.00912,
@@ -2139,17 +2204,17 @@
         }
       ],
       "kpis": {
-        "total": 52,
+        "total": 53,
         "won": 13,
-        "lost": 5,
+        "lost": 7,
         "void": 1,
-        "pending": 33,
-        "staked_u": 4.31,
-        "profit_u": 1.59,
-        "expected_u": 0.11,
-        "roi_pct": 36.91,
-        "avg_clv_pct": 2.77,
-        "avg_playable_clv_pct": 0.41,
+        "pending": 32,
+        "staked_u": 4.95,
+        "profit_u": 0.96,
+        "expected_u": 0.12,
+        "roi_pct": 19.34,
+        "avg_clv_pct": 2.73,
+        "avg_playable_clv_pct": 0.37,
         "clv_samples": 20,
         "clv_beat_rate_pct": 85.0
       },
@@ -2172,7 +2237,7 @@
         {
           "tier": "Bourse Live (0s)",
           "count": 2,
-          "avg_clv_pct": -1.19
+          "avg_clv_pct": -1.57
         }
       ],
       "by_bookmaker": [
@@ -2182,11 +2247,11 @@
           "settled": 10,
           "roi_pct": -6.06,
           "profit_u": -0.14,
-          "avg_clv_pct": -3.87
+          "avg_clv_pct": -3.98
         },
         {
           "bookmaker": "Betclic",
-          "count": 12,
+          "count": 13,
           "settled": 4,
           "roi_pct": 153.66,
           "profit_u": 0.75,
@@ -2211,20 +2276,20 @@
         {
           "bookmaker": "OlyBet",
           "count": 6,
-          "settled": 3,
-          "roi_pct": 38.83,
-          "profit_u": 0.55,
+          "settled": 5,
+          "roi_pct": -4.0,
+          "profit_u": -0.08,
           "avg_clv_pct": 3.79
         }
       ],
       "by_sport": [
         {
           "sport": "football",
-          "count": 25,
+          "count": 26,
           "settled": 8,
           "roi_pct": 157.45,
           "profit_u": 1.81,
-          "avg_clv_pct": 1.15
+          "avg_clv_pct": 1.09
         },
         {
           "sport": "basket",
@@ -2237,9 +2302,9 @@
         {
           "sport": "hockey",
           "count": 18,
-          "settled": 5,
-          "roi_pct": 51.27,
-          "profit_u": 0.91,
+          "settled": 7,
+          "roi_pct": 11.43,
+          "profit_u": 0.28,
           "avg_clv_pct": 5.77
         },
         {
@@ -2359,6 +2424,18 @@
           "date": "2026-12-16",
           "profit_u": 1.59,
           "expected_u": 0.11
+        },
+        {
+          "idx": 19,
+          "date": "2026-12-16",
+          "profit_u": 1.12,
+          "expected_u": 0.11
+        },
+        {
+          "idx": 20,
+          "date": "2026-12-16",
+          "profit_u": 0.96,
+          "expected_u": 0.12
         }
       ]
     },
