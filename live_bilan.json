@@ -1,14 +1,25 @@
 {
   "schema_version": 1,
   "status": "live",
-  "updated_at": "2026-12-16T15:11:53.405614+00:00",
+  "updated_at": "2026-12-16T15:17:45.050991+00:00",
   "server": {
     "bankroll_eur": 1000.0,
     "periode_s": 60,
     "publication_s": 300,
     "turf_mode": "paper",
-    "cycles_done": 1469,
+    "cycles_done": 1470,
     "last_cycles": [
+      {
+        "id": 1762,
+        "mode": "complete",
+        "finished_at": "2026-12-16T15:17:44.769447+00:00",
+        "duration_s": 322.34,
+        "sharp_quotes": 58501,
+        "book_quotes": 96683,
+        "matched_matches": 666,
+        "opportunities_count": 0,
+        "sniper_refreshed": 0
+      },
       {
         "id": 1760,
         "mode": "complete",
@@ -107,31 +118,20 @@
         "matched_matches": 619,
         "opportunities_count": 0,
         "sniper_refreshed": 0
-      },
-      {
-        "id": 1742,
-        "mode": "complete",
-        "finished_at": "2026-12-16T14:19:02.491657+00:00",
-        "duration_s": 348.78,
-        "sharp_quotes": 54165,
-        "book_quotes": 90187,
-        "matched_matches": 619,
-        "opportunities_count": 0,
-        "sniper_refreshed": 0
       }
     ],
     "sports_heartbeat": {
       "service": "edge-ultime-sports",
-      "updated_at": "2026-12-16T15:11:53.404706+00:00",
-      "cycle_id": 1760,
+      "updated_at": "2026-12-16T15:17:45.050315+00:00",
+      "cycle_id": 1762,
       "mode": "complete",
-      "duration_s": 346.94,
-      "sharp_quotes": 58347,
-      "book_quotes": 96566,
-      "matched_matches": 661,
+      "duration_s": 322.34,
+      "sharp_quotes": 58501,
+      "book_quotes": 96683,
+      "matched_matches": 666,
       "opportunities_jouer": 0,
       "opportunities_surveiller": 0,
-      "opportunities_piege": 5,
+      "opportunities_piege": 0,
       "middles_count": 0,
       "surebets_count": 0,
       "ep2_count": 0,
@@ -141,15 +141,15 @@
       "turf_mode": "paper",
       "pinnfeed": {
         "enabled": true,
-        "quotes": 4274,
-        "age_s": 22,
+        "quotes": 4263,
+        "age_s": 23,
         "error": "basketball: HTTP 403 (sport_not_in_plan)",
         "requetes": 2
       }
     },
     "turf_heartbeat": {
       "service": "edge-ultime-turf",
-      "updated_at": "2026-12-16T15:11:49.273186+00:00",
+      "updated_at": "2026-12-16T15:17:34.749564+00:00",
       "turf_mode": "paper",
       "stake_eur": 2.0,
       "max_bets_day": 22,
@@ -161,7 +161,7 @@
         "T-1": 22
       },
       "active_courses": 51,
-      "snapshots_taken": 1,
+      "snapshots_taken": 0,
       "signals_recorded": 0,
       "push_sent": 0,
       "settled_yesterday": 0,
@@ -174,39 +174,39 @@
       "display_name": "Matchbook Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 2889,
-      "matches_count": 149,
-      "latency_ms": 6598,
+      "quotes_count": 2958,
+      "matches_count": 156,
+      "latency_ms": 5119,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "pinnacle",
       "display_name": "Pinnacle",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 52115,
+      "quotes_count": 52154,
       "matches_count": 1048,
-      "latency_ms": 10761,
-      "age_median_s": 520,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "latency_ms": 9169,
+      "age_median_s": 420,
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "polymarket",
       "display_name": "Polymarket (Corroboration)",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 3303,
+      "quotes_count": 3349,
       "matches_count": 167,
-      "latency_ms": 6311,
+      "latency_ms": 6788,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "smarkets",
@@ -214,25 +214,25 @@
       "role": "sharp",
       "ok": true,
       "quotes_count": 40,
-      "matches_count": 19,
-      "latency_ms": 5995,
+      "matches_count": 18,
+      "latency_ms": 5519,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "betclic",
       "display_name": "Betclic",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 11841,
+      "quotes_count": 11937,
       "matches_count": 320,
-      "latency_ms": 23684,
+      "latency_ms": 23039,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "netbet",
@@ -241,37 +241,37 @@
       "ok": false,
       "quotes_count": 0,
       "matches_count": 0,
-      "latency_ms": 1408,
+      "latency_ms": 855,
       "age_median_s": null,
       "last_ok_at": null,
-      "last_error": "tennis: HTTP 403; football: HTTP 403",
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "last_error": "tennis: HTTP 403; basket: HTTP 403",
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "olybet",
       "display_name": "OlyBet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 16904,
-      "matches_count": 382,
-      "latency_ms": 6251,
+      "quotes_count": 16917,
+      "matches_count": 385,
+      "latency_ms": 6180,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "pmu",
       "display_name": "PMU",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 18260,
+      "quotes_count": 18258,
       "matches_count": 335,
-      "latency_ms": 19926,
+      "latency_ms": 18674,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "unibet_psel",
@@ -280,186 +280,40 @@
       "ok": true,
       "quotes_count": 3191,
       "matches_count": 405,
-      "latency_ms": 33700,
+      "latency_ms": 33847,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "vbet",
       "display_name": "Vbet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 17912,
-      "matches_count": 401,
-      "latency_ms": 6506,
+      "quotes_count": 17923,
+      "matches_count": 404,
+      "latency_ms": 5754,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     },
     {
       "source_name": "winamax",
       "display_name": "Winamax",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 28458,
+      "quotes_count": 28457,
       "matches_count": 406,
-      "latency_ms": 34708,
+      "latency_ms": 33753,
       "age_median_s": null,
-      "last_ok_at": "2026-12-16T15:06:06.184214+00:00",
+      "last_ok_at": "2026-12-16T15:12:22.428525+00:00",
       "last_error": null,
-      "updated_at": "2026-12-16T15:06:06.184214+00:00"
+      "updated_at": "2026-12-16T15:12:22.428525+00:00"
     }
   ],
-  "current_opportunities": [
-    {
-      "id": "15f9a382986cbc",
-      "sport": "basket",
-      "league": "NBA",
-      "home": "TOR Raptors",
-      "away": "SA Spurs",
-      "kickoff": "2026-12-17T00:30:00Z",
-      "bookmaker": "unibet_psel",
-      "bookmaker_label": "Unibet / Parions Sport",
-      "market": "HANDICAP",
-      "period": "MATCH",
-      "line": -1.5,
-      "outcome": "DOM",
-      "book_odds": 2.15,
-      "fair_odds": 2.0202,
-      "raw_edge": 0.06425,
-      "eff_edge": 0.03426,
-      "verdict": "PIEGE",
-      "confidence": 25,
-      "kelly_stake_pct": 0.00372,
-      "kelly_stake_eur": 4.0,
-      "sharp_sources": [
-        "polymarket"
-      ],
-      "sharp_age_s": 0,
-      "freshness_tier": "POLYMARKET_ONLY",
-      "steam_warning": false,
-      "url": "https://www.unibet.fr/paris-basketball/usa/nba/3401901/tor-raptors-vs-sa-spurs"
-    },
-    {
-      "id": "7da9aefd9a123d",
-      "sport": "basket",
-      "league": "NBA",
-      "home": "TOR Raptors",
-      "away": "SA Spurs",
-      "kickoff": "2026-12-17T00:30:00Z",
-      "bookmaker": "unibet_psel",
-      "bookmaker_label": "Unibet / Parions Sport",
-      "market": "HANDICAP",
-      "period": "MATCH",
-      "line": -3.5,
-      "outcome": "DOM",
-      "book_odds": 2.5,
-      "fair_odds": 2.3529,
-      "raw_edge": 0.0625,
-      "eff_edge": 0.033,
-      "verdict": "PIEGE",
-      "confidence": 25,
-      "kelly_stake_pct": 0.00275,
-      "kelly_stake_eur": 3.0,
-      "sharp_sources": [
-        "polymarket"
-      ],
-      "sharp_age_s": 0,
-      "freshness_tier": "POLYMARKET_ONLY",
-      "steam_warning": false,
-      "url": "https://www.unibet.fr/paris-basketball/usa/nba/3401901/tor-raptors-vs-sa-spurs"
-    },
-    {
-      "id": "22f40e74615b21",
-      "sport": "basket",
-      "league": "NBA",
-      "home": "TOR Raptors",
-      "away": "SA Spurs",
-      "kickoff": "2026-12-17T00:30:00Z",
-      "bookmaker": "unibet_psel",
-      "bookmaker_label": "Unibet / Parions Sport",
-      "market": "HANDICAP",
-      "period": "MATCH",
-      "line": -6.5,
-      "outcome": "DOM",
-      "book_odds": 3.1,
-      "fair_odds": 2.9412,
-      "raw_edge": 0.054,
-      "eff_edge": 0.02688,
-      "verdict": "PIEGE",
-      "confidence": 23,
-      "kelly_stake_pct": 0.0016,
-      "kelly_stake_eur": 2.0,
-      "sharp_sources": [
-        "polymarket"
-      ],
-      "sharp_age_s": 0,
-      "freshness_tier": "POLYMARKET_ONLY",
-      "steam_warning": false,
-      "url": "https://www.unibet.fr/paris-basketball/usa/nba/3401901/tor-raptors-vs-sa-spurs"
-    },
-    {
-      "id": "2385a1fa9d9c52",
-      "sport": "basket",
-      "league": "NBA",
-      "home": "TOR Raptors",
-      "away": "SA Spurs",
-      "kickoff": "2026-12-17T00:30:00Z",
-      "bookmaker": "unibet_psel",
-      "bookmaker_label": "Unibet / Parions Sport",
-      "market": "HANDICAP",
-      "period": "MATCH",
-      "line": -2.5,
-      "outcome": "DOM",
-      "book_odds": 2.3,
-      "fair_odds": 2.1978,
-      "raw_edge": 0.0465,
-      "eff_edge": 0.02148,
-      "verdict": "PIEGE",
-      "confidence": 21,
-      "kelly_stake_pct": 0.00207,
-      "kelly_stake_eur": 3.0,
-      "sharp_sources": [
-        "polymarket"
-      ],
-      "sharp_age_s": 0,
-      "freshness_tier": "POLYMARKET_ONLY",
-      "steam_warning": false,
-      "url": "https://www.unibet.fr/paris-basketball/usa/nba/3401901/tor-raptors-vs-sa-spurs"
-    },
-    {
-      "id": "84bf5ef38c30eb",
-      "sport": "basket",
-      "league": "NBA",
-      "home": "TOR Raptors",
-      "away": "SA Spurs",
-      "kickoff": "2026-12-17T00:30:00Z",
-      "bookmaker": "unibet_psel",
-      "bookmaker_label": "Unibet / Parions Sport",
-      "market": "HANDICAP",
-      "period": "MATCH",
-      "line": -4.5,
-      "outcome": "DOM",
-      "book_odds": 2.65,
-      "fair_odds": 2.5641,
-      "raw_edge": 0.0335,
-      "eff_edge": 0.01212,
-      "verdict": "PIEGE",
-      "confidence": 18,
-      "kelly_stake_pct": 0.00092,
-      "kelly_stake_eur": 1.0,
-      "sharp_sources": [
-        "polymarket"
-      ],
-      "sharp_age_s": 0,
-      "freshness_tier": "POLYMARKET_ONLY",
-      "steam_warning": false,
-      "url": "https://www.unibet.fr/paris-basketball/usa/nba/3401901/tor-raptors-vs-sa-spurs"
-    }
-  ],
+  "current_opportunities": [],
   "sports_ledger": {
     "all": {
       "bets": [
@@ -1761,13 +1615,13 @@
         {
           "id": 482,
           "bet_key": "541cde2a3ea727",
-          "clv": -0.01176,
-          "playable_clv": -0.01176,
+          "clv": -0.01286,
+          "playable_clv": -0.01286,
           "status": "pending",
           "profit_units": null,
           "book_odds": 4.05,
           "playable_odds": 4.05,
-          "closing_fair_prob": 0.244009,
+          "closing_fair_prob": 0.243738,
           "fair_prob": 0.26844,
           "raw_edge": 0.08718,
           "eff_edge": 0.05077,
@@ -1796,13 +1650,13 @@
         {
           "id": 483,
           "bet_key": "69d62dd22ded84",
-          "clv": -0.08264,
-          "playable_clv": -0.08264,
+          "clv": -0.08311,
+          "playable_clv": -0.08311,
           "status": "pending",
           "profit_units": null,
           "book_odds": 4.45,
           "playable_odds": 4.45,
-          "closing_fair_prob": 0.206149,
+          "closing_fair_prob": 0.206043,
           "fair_prob": 0.24223,
           "raw_edge": 0.07791,
           "eff_edge": 0.0441,
@@ -1831,13 +1685,13 @@
         {
           "id": 484,
           "bet_key": "58e3f17f421f6b",
-          "clv": -0.02396,
-          "playable_clv": -0.02396,
+          "clv": -0.02505,
+          "playable_clv": -0.02505,
           "status": "pending",
           "profit_units": null,
           "book_odds": 4.0,
           "playable_odds": 4.0,
-          "closing_fair_prob": 0.244009,
+          "closing_fair_prob": 0.243738,
           "fair_prob": 0.26844,
           "raw_edge": 0.07376,
           "eff_edge": 0.04111,
@@ -1866,13 +1720,13 @@
         {
           "id": 485,
           "bet_key": "584f4785aedd53",
-          "clv": -0.10325,
-          "playable_clv": -0.10325,
+          "clv": -0.10371,
+          "playable_clv": -0.10371,
           "status": "pending",
           "profit_units": null,
           "book_odds": 4.35,
           "playable_odds": 4.35,
-          "closing_fair_prob": 0.206149,
+          "closing_fair_prob": 0.206043,
           "fair_prob": 0.24223,
           "raw_edge": 0.05369,
           "eff_edge": 0.02666,
@@ -2364,8 +2218,8 @@
         "profit_u": 0.96,
         "expected_u": 0.12,
         "roi_pct": 19.34,
-        "avg_clv_pct": 0.87,
-        "avg_playable_clv_pct": -1.7,
+        "avg_clv_pct": 0.86,
+        "avg_playable_clv_pct": -1.71,
         "clv_samples": 21,
         "clv_beat_rate_pct": 57.1
       },
@@ -2373,7 +2227,7 @@
         {
           "tier": "< 60s",
           "count": 11,
-          "avg_clv_pct": -1.9
+          "avg_clv_pct": -1.93
         },
         {
           "tier": "> 180s",
@@ -2406,7 +2260,7 @@
           "settled": 4,
           "roi_pct": 153.66,
           "profit_u": 0.75,
-          "avg_clv_pct": 4.6
+          "avg_clv_pct": 4.57
         },
         {
           "bookmaker": "Unibet / Parions Sport",
@@ -2414,7 +2268,7 @@
           "settled": 1,
           "roi_pct": 310.0,
           "profit_u": 0.42,
-          "avg_clv_pct": 4.12
+          "avg_clv_pct": 4.09
         },
         {
           "bookmaker": "Winamax",
@@ -2440,7 +2294,7 @@
           "settled": 8,
           "roi_pct": 157.45,
           "profit_u": 1.81,
-          "avg_clv_pct": -2.37
+          "avg_clv_pct": -2.39
         },
         {
           "sport": "basket",
