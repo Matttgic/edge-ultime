@@ -1,14 +1,25 @@
 {
   "schema_version": 1,
   "status": "live",
-  "updated_at": "2026-12-18T17:46:43.740103+00:00",
+  "updated_at": "2026-12-18T18:30:16.265639+00:00",
   "server": {
     "bankroll_eur": 1000.0,
     "periode_s": 60,
     "publication_s": 300,
     "turf_mode": "paper",
-    "cycles_done": 1799,
+    "cycles_done": 1800,
     "last_cycles": [
+      {
+        "id": 2636,
+        "mode": "complete",
+        "finished_at": "2026-12-18T18:30:15.948145+00:00",
+        "duration_s": 1178.11,
+        "sharp_quotes": 55200,
+        "book_quotes": 127142,
+        "matched_matches": 802,
+        "opportunities_count": 2,
+        "sniper_refreshed": 1
+      },
       {
         "id": 2601,
         "mode": "complete",
@@ -107,33 +118,22 @@
         "matched_matches": 890,
         "opportunities_count": 4,
         "sniper_refreshed": 2
-      },
-      {
-        "id": 2446,
-        "mode": "complete",
-        "finished_at": "2026-12-18T12:51:56.902938+00:00",
-        "duration_s": 429.07,
-        "sharp_quotes": 76096,
-        "book_quotes": 117603,
-        "matched_matches": 733,
-        "opportunities_count": 4,
-        "sniper_refreshed": 1
       }
     ],
     "sports_heartbeat": {
       "service": "edge-ultime-sports",
-      "updated_at": "2026-12-18T17:46:43.738767+00:00",
-      "cycle_id": 2601,
+      "updated_at": "2026-12-18T18:30:16.263768+00:00",
+      "cycle_id": 2636,
       "mode": "complete",
-      "duration_s": 432.72,
-      "sharp_quotes": 56325,
-      "book_quotes": 127042,
-      "matched_matches": 817,
+      "duration_s": 1178.11,
+      "sharp_quotes": 55200,
+      "book_quotes": 127142,
+      "matched_matches": 802,
       "opportunities_jouer": 0,
       "opportunities_surveiller": 2,
-      "opportunities_piege": 3,
+      "opportunities_piege": 1,
       "middles_count": 0,
-      "surebets_count": 0,
+      "surebets_count": 1,
       "ep2_count": 0,
       "sniper_refreshed": 1,
       "pushover_sent": 0,
@@ -141,15 +141,15 @@
       "turf_mode": "paper",
       "pinnfeed": {
         "enabled": true,
-        "quotes": 8128,
-        "age_s": 26,
+        "quotes": 8097,
+        "age_s": 21,
         "error": "basketball: HTTP 403 (sport_not_in_plan)",
         "requetes": 2
       }
     },
     "turf_heartbeat": {
       "service": "edge-ultime-turf",
-      "updated_at": "2026-12-18T17:46:26.192331+00:00",
+      "updated_at": "2026-12-18T18:30:11.937952+00:00",
       "turf_mode": "paper",
       "stake_eur": 2.0,
       "max_bets_day": 22,
@@ -174,65 +174,65 @@
       "display_name": "Matchbook Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 5819,
-      "matches_count": 200,
-      "latency_ms": 6231,
+      "quotes_count": 5891,
+      "matches_count": 199,
+      "latency_ms": 6960,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "pinnacle",
       "display_name": "Pinnacle",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 47115,
-      "matches_count": 1537,
-      "latency_ms": 7273,
-      "age_median_s": 622,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "quotes_count": 45928,
+      "matches_count": 1500,
+      "latency_ms": 11752,
+      "age_median_s": 670,
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "polymarket",
       "display_name": "Polymarket (Corroboration)",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 3258,
-      "matches_count": 195,
-      "latency_ms": 6052,
+      "quotes_count": 3249,
+      "matches_count": 202,
+      "latency_ms": 7232,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "smarkets",
       "display_name": "Smarkets Exchange",
       "role": "sharp",
       "ok": true,
-      "quotes_count": 65,
+      "quotes_count": 64,
       "matches_count": 17,
-      "latency_ms": 5828,
+      "latency_ms": 5435,
       "age_median_s": 0,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "betclic",
       "display_name": "Betclic",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 13676,
-      "matches_count": 371,
-      "latency_ms": 27756,
+      "quotes_count": 13557,
+      "matches_count": 370,
+      "latency_ms": 26749,
       "age_median_s": null,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "netbet",
@@ -241,79 +241,108 @@
       "ok": false,
       "quotes_count": 0,
       "matches_count": 0,
-      "latency_ms": 486,
+      "latency_ms": 1006,
       "age_median_s": null,
       "last_ok_at": null,
-      "last_error": "football: HTTP 403; tennis: HTTP 403",
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "last_error": "football: HTTP 403; basket: HTTP 403",
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "olybet",
       "display_name": "OlyBet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 19977,
-      "matches_count": 417,
-      "latency_ms": 6483,
+      "quotes_count": 19954,
+      "matches_count": 415,
+      "latency_ms": 7117,
       "age_median_s": null,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "pmu",
       "display_name": "PMU",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 25491,
-      "matches_count": 469,
-      "latency_ms": 27587,
+      "quotes_count": 25496,
+      "matches_count": 468,
+      "latency_ms": 25807,
       "age_median_s": null,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "unibet_psel",
       "display_name": "Unibet / Parions Sport",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 5932,
+      "quotes_count": 5976,
       "matches_count": 580,
-      "latency_ms": 34697,
+      "latency_ms": 33379,
       "age_median_s": null,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "vbet",
       "display_name": "Vbet",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 19343,
-      "matches_count": 417,
-      "latency_ms": 5681,
+      "quotes_count": 19408,
+      "matches_count": 415,
+      "latency_ms": 6289,
       "age_median_s": null,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     },
     {
       "source_name": "winamax",
       "display_name": "Winamax",
       "role": "bookmaker",
       "ok": true,
-      "quotes_count": 42769,
-      "matches_count": 615,
-      "latency_ms": 36100,
+      "quotes_count": 42923,
+      "matches_count": 614,
+      "latency_ms": 34910,
       "age_median_s": null,
-      "last_ok_at": "2026-12-18T17:39:30.646622+00:00",
+      "last_ok_at": "2026-12-18T18:10:37.838962+00:00",
       "last_error": null,
-      "updated_at": "2026-12-18T17:39:30.646622+00:00"
+      "updated_at": "2026-12-18T18:10:37.838962+00:00"
     }
   ],
   "current_opportunities": [
+    {
+      "id": "f7cb70a2d730ab",
+      "sport": "football",
+      "league": "Coupe de France",
+      "home": "Cosne US",
+      "away": "AJ Auxerre",
+      "kickoff": "2026-12-19T17:00:00Z",
+      "bookmaker": "betclic",
+      "bookmaker_label": "Betclic",
+      "market": "RESULTAT_1N2",
+      "period": "MATCH",
+      "line": null,
+      "outcome": "NUL",
+      "book_odds": 15.0,
+      "fair_odds": 12.832,
+      "raw_edge": 0.16895,
+      "eff_edge": 0.10964,
+      "verdict": "PIEGE",
+      "confidence": 33,
+      "kelly_stake_pct": 0.00098,
+      "kelly_stake_eur": 1.0,
+      "sharp_sources": [
+        "polymarket"
+      ],
+      "sharp_age_s": 0,
+      "freshness_tier": "POLYMARKET_ONLY",
+      "steam_warning": false,
+      "url": "https://www.betclic.fr/football-sfootball/coupe-de-france-c1/cosne-us-aj-auxerre-m1296996515201024"
+    },
     {
       "id": "db87acdd223dd7",
       "sport": "football",
@@ -332,104 +361,17 @@
       "raw_edge": 0.05657,
       "eff_edge": 0.02873,
       "verdict": "SURVEILLER",
-      "confidence": 70,
+      "confidence": 71,
       "kelly_stake_pct": 0.00263,
       "kelly_stake_eur": 3.0,
       "sharp_sources": [
         "pinnacle",
         "polymarket"
       ],
-      "sharp_age_s": 26,
+      "sharp_age_s": 21,
       "freshness_tier": "PINNACLE_SNIPER",
       "steam_warning": false,
       "url": "https://www.pmu.fr/sport/event/1030055840"
-    },
-    {
-      "id": "e99f2592201d2f",
-      "sport": "basket",
-      "league": "NBA",
-      "home": "TOR Raptors",
-      "away": "GS Warriors",
-      "kickoff": "2026-12-19T00:00:00Z",
-      "bookmaker": "unibet_psel",
-      "bookmaker_label": "Unibet / Parions Sport",
-      "market": "HANDICAP",
-      "period": "MATCH",
-      "line": 1.5,
-      "outcome": "EXT",
-      "book_odds": 2.0,
-      "fair_odds": 1.9048,
-      "raw_edge": 0.05,
-      "eff_edge": 0.024,
-      "verdict": "PIEGE",
-      "confidence": 22,
-      "kelly_stake_pct": 0.003,
-      "kelly_stake_eur": 3.0,
-      "sharp_sources": [
-        "polymarket"
-      ],
-      "sharp_age_s": 0,
-      "freshness_tier": "POLYMARKET_ONLY",
-      "steam_warning": false,
-      "url": "https://www.unibet.fr/paris-basketball/usa/nba/3401888/tor-raptors-vs-gs-warriors"
-    },
-    {
-      "id": "43cfcd4ce4f510",
-      "sport": "basket",
-      "league": "NBA",
-      "home": "TOR Raptors",
-      "away": "GS Warriors",
-      "kickoff": "2026-12-19T00:00:00Z",
-      "bookmaker": "unibet_psel",
-      "bookmaker_label": "Unibet / Parions Sport",
-      "market": "HANDICAP",
-      "period": "MATCH",
-      "line": 3.5,
-      "outcome": "EXT",
-      "book_odds": 2.25,
-      "fair_odds": 2.1505,
-      "raw_edge": 0.04625,
-      "eff_edge": 0.0213,
-      "verdict": "PIEGE",
-      "confidence": 21,
-      "kelly_stake_pct": 0.00213,
-      "kelly_stake_eur": 3.0,
-      "sharp_sources": [
-        "polymarket"
-      ],
-      "sharp_age_s": 0,
-      "freshness_tier": "POLYMARKET_ONLY",
-      "steam_warning": false,
-      "url": "https://www.unibet.fr/paris-basketball/usa/nba/3401888/tor-raptors-vs-gs-warriors"
-    },
-    {
-      "id": "af6c94752efa29",
-      "sport": "basket",
-      "league": "NBA",
-      "home": "TOR Raptors",
-      "away": "GS Warriors",
-      "kickoff": "2026-12-19T00:00:00Z",
-      "bookmaker": "unibet_psel",
-      "bookmaker_label": "Unibet / Parions Sport",
-      "market": "HANDICAP",
-      "period": "MATCH",
-      "line": 2.5,
-      "outcome": "EXT",
-      "book_odds": 2.1,
-      "fair_odds": 2.0202,
-      "raw_edge": 0.0395,
-      "eff_edge": 0.01644,
-      "verdict": "PIEGE",
-      "confidence": 20,
-      "kelly_stake_pct": 0.00187,
-      "kelly_stake_eur": 2.0,
-      "sharp_sources": [
-        "polymarket"
-      ],
-      "sharp_age_s": 0,
-      "freshness_tier": "POLYMARKET_ONLY",
-      "steam_warning": false,
-      "url": "https://www.unibet.fr/paris-basketball/usa/nba/3401888/tor-raptors-vs-gs-warriors"
     },
     {
       "id": "10916e86eebbe3",
@@ -1589,8 +1531,8 @@
           "bet_key": "bf19d052c1c66d",
           "clv": -0.07569,
           "playable_clv": -0.14467,
-          "status": "pending",
-          "profit_units": null,
+          "status": "lost",
+          "profit_units": -0.249,
           "book_odds": 1.34,
           "playable_odds": 1.24,
           "closing_fair_prob": 0.689786,
@@ -1612,9 +1554,9 @@
           "line": null,
           "created_at": "2026-12-17T13:47:51.126382+00:00",
           "kickoff": "2026-12-18T16:00:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-18T18:10:37.838962+00:00",
+          "score_text": "1-1",
+          "result_source": "flashscore+livescore",
           "closing_source": "matchbook",
           "closing_frozen": 0,
           "url": "https://www.winamax.fr/paris-sportifs/match/76163386"
@@ -1624,8 +1566,8 @@
           "bet_key": "28b68b1f8578ed",
           "clv": -0.20509,
           "playable_clv": -0.31921,
-          "status": "pending",
-          "profit_units": null,
+          "status": "lost",
+          "profit_units": -0.205,
           "book_odds": 2.02,
           "playable_odds": 1.73,
           "closing_fair_prob": 0.393519,
@@ -1647,9 +1589,9 @@
           "line": -1.5,
           "created_at": "2026-12-17T13:47:51.126382+00:00",
           "kickoff": "2026-12-18T16:00:00+00:00",
-          "settled_at": null,
-          "score_text": null,
-          "result_source": null,
+          "settled_at": "2026-12-18T18:10:37.838962+00:00",
+          "score_text": "1-1",
+          "result_source": "flashscore+livescore",
           "closing_source": "matchbook",
           "closing_frozen": 0,
           "url": "https://www.betclic.fr/football-sfootball/caf-ligue-des-champions-c1/pyramids-al-hilal-omdurman-m1310369417007104"
@@ -2392,13 +2334,13 @@
         {
           "id": 1138,
           "bet_key": "ca2ad1113cf3f0",
-          "clv": 0.14964,
-          "playable_clv": 0.14964,
+          "clv": 0.05781,
+          "playable_clv": 0.05781,
           "status": "pending",
           "profit_units": null,
           "book_odds": 1.51,
           "playable_odds": 1.51,
-          "closing_fair_prob": 0.761348,
+          "closing_fair_prob": 0.700534,
           "fair_prob": 0.68317,
           "raw_edge": 0.03159,
           "eff_edge": 0.01075,
@@ -3968,15 +3910,15 @@
       "kpis": {
         "total": 106,
         "won": 39,
-        "lost": 24,
+        "lost": 26,
         "void": 1,
-        "pending": 42,
-        "staked_u": 14.91,
-        "profit_u": 6.63,
+        "pending": 40,
+        "staked_u": 15.37,
+        "profit_u": 6.18,
         "expected_u": 0.38,
-        "roi_pct": 44.46,
-        "avg_clv_pct": 0.43,
-        "avg_playable_clv_pct": -3.08,
+        "roi_pct": 40.2,
+        "avg_clv_pct": 0.2,
+        "avg_playable_clv_pct": -3.32,
         "clv_samples": 39,
         "clv_beat_rate_pct": 59.0
       },
@@ -3989,7 +3931,7 @@
         {
           "tier": "> 180s",
           "count": 9,
-          "avg_clv_pct": 9.19
+          "avg_clv_pct": 8.17
         },
         {
           "tier": "60-180s",
@@ -4014,10 +3956,10 @@
         {
           "bookmaker": "Betclic",
           "count": 23,
-          "settled": 14,
-          "roi_pct": 64.2,
-          "profit_u": 1.73,
-          "avg_clv_pct": 1.42
+          "settled": 15,
+          "roi_pct": 52.61,
+          "profit_u": 1.53,
+          "avg_clv_pct": 0.59
         },
         {
           "bookmaker": "Unibet / Parions Sport",
@@ -4030,9 +3972,9 @@
         {
           "bookmaker": "Winamax",
           "count": 10,
-          "settled": 2,
-          "roi_pct": 0.99,
-          "profit_u": 0.02,
+          "settled": 3,
+          "roi_pct": -12.09,
+          "profit_u": -0.23,
           "avg_clv_pct": -0.77
         },
         {
@@ -4048,10 +3990,10 @@
         {
           "sport": "football",
           "count": 46,
-          "settled": 26,
-          "roi_pct": 20.32,
-          "profit_u": 0.97,
-          "avg_clv_pct": -2.69
+          "settled": 28,
+          "roi_pct": 9.83,
+          "profit_u": 0.51,
+          "avg_clv_pct": -3.06
         },
         {
           "sport": "basket",
@@ -4453,32 +4395,44 @@
         },
         {
           "idx": 59,
-          "date": "2026-12-17",
-          "profit_u": 5.63,
+          "date": "2026-12-18",
+          "profit_u": 5.29,
           "expected_u": 0.34
         },
         {
           "idx": 60,
-          "date": "2026-12-17",
-          "profit_u": 5.53,
+          "date": "2026-12-18",
+          "profit_u": 5.04,
           "expected_u": 0.34
         },
         {
           "idx": 61,
-          "date": "2026-12-18",
-          "profit_u": 5.64,
+          "date": "2026-12-17",
+          "profit_u": 5.18,
           "expected_u": 0.34
         },
         {
           "idx": 62,
           "date": "2026-12-17",
-          "profit_u": 6.15,
-          "expected_u": 0.36
+          "profit_u": 5.07,
+          "expected_u": 0.34
         },
         {
           "idx": 63,
+          "date": "2026-12-18",
+          "profit_u": 5.18,
+          "expected_u": 0.35
+        },
+        {
+          "idx": 64,
           "date": "2026-12-17",
-          "profit_u": 6.63,
+          "profit_u": 5.69,
+          "expected_u": 0.37
+        },
+        {
+          "idx": 65,
+          "date": "2026-12-17",
+          "profit_u": 6.18,
           "expected_u": 0.38
         }
       ]
